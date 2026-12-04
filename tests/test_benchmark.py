@@ -1,0 +1,217 @@
+"""Benchmark scorer tests (ADR-0006) on synthetic corpora with known answers.
+
+The real corpus is only checked for label integrity here; its scores live in
+benchmarks/results.json and are never asserted by tests (that would invite tuning).
+"""
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+from pydantic import ValidationError
+
+from janus.benchmark import Counts, Label, LabelFile, load_labels, match, run_benchmark
+from janus.core.classifier import default_classifier
+from janus.core.models import Primitive
+
+CORPUS = Path(__file__).parent.parent / "benchmarks" / "corpus"
+
+PY = """\
+import hashlib
+from cryptography.hazmat.primitives.asymmetric import rsa
+
+def make(bits):
+    return rsa.generate_private_key(public_exponent=65537, key_size=bits)
+
+def legacy():
+    return rsa.generate_private_key(public_exponent=65537, key_size=1024)
+
+def digest(b):
+    return hashlib.md5(b).hexdigest()
+"""
+
+
+def _label(**kw: Any) -> dict[str, Any]:
+    base: dict[str, Any] = {"detector": "source", "file": "app.py"}
+    return {**base, **kw}
+
+
+def _item(root: Path, name: str, files: dict[str, str], labels: list[dict[str, Any]],
+          clean: list[str] | None = None) -> Path:  # fmt: skip
+    d = root / name
+    for rel, text in files.items():
+        (d / rel).parent.mkdir(parents=True, exist_ok=True)
+        (d / rel).write_text(text, encoding="utf-8")
+    doc = {
+        "schema_version": 1,
+        "item": name,
+        "policy_version": default_classifier().rules_version,
+        "description": "synthetic",
+        "clean_files": clean or [],
+        "labels": [{"id": f"{name}-{i}", **lb} for i, lb in enumerate(labels, 1)],
+    }
+    (d / "labels.yaml").write_text(yaml.safe_dump(doc), encoding="utf-8")
+    return d
+
+
+def test_scores_known_corpus(tmp_path: Path) -> None:
+    _item(
+        tmp_path,
+        "a",
+        {
+            "app.py": PY,
+            "clean.py": "import hashlib\nhashlib.sha1(b'x')\n",
+            "requirements.txt": "rsa==4.9\nrequests==2.0\n",
+        },
+        [
+            # cross-function: detected, key size unresolved (still QUANTUM_VULNERABLE)
+            _label(line=5, rule_id="rsa", key_size=4096, risk="QUANTUM_VULNERABLE"),
+            _label(line=8, rule_id="rsa", key_size=1024, risk="BROKEN_CLASSICAL"),
+            _label(line=11, rule_id="md5", risk="BROKEN_CLASSICAL"),
+            _label(line=11, name="pbkdf2", risk="UNKNOWN", tags=["no-rule"]),  # never found
+            {"detector": "deps", "file": "requirements.txt", "line": 1, "package": "rsa"},
+        ],
+        clean=["clean.py"],
+    )
+    res = run_benchmark(tmp_path)
+    assert res["corpus"] == {
+        "path": tmp_path.name,
+        "items": 1,
+        "labels": 5,
+        "files": 3,
+        "label_policy_versions": [default_classifier().rules_version],
+    }
+    src = res["per_detector"]["source"]
+    assert (src["tp"], src["fp"], src["fn"]) == (3, 1, 1)  # FP = sha1 in the clean file
+    assert res["per_detector"]["deps"] == {
+        "tp": 1, "fp": 0, "fn": 0, "precision": 1.0, "recall": 1.0, "f1": 1.0,
+    }  # fmt: skip
+    assert res["overall"]["tp"] == 4
+    assert res["clean_file_false_positives"] == 1
+    assert [m["expected"] for m in res["misses"]] == ["pbkdf2"]
+    assert res["misses"][0]["reason"] == "not detected"
+    assert res["per_tag"]["no-rule"]["recall"] == 0.0
+    assert res["key_size_accuracy"] == {"correct": 1, "total": 2, "accuracy": 0.5}
+    assert res["risk_mismatches"] == []
+    risk = res["per_risk_class"]
+    assert (risk["BROKEN_CLASSICAL"]["tp"], risk["BROKEN_CLASSICAL"]["fp"]) == (2, 1)
+    assert (risk["QUANTUM_VULNERABLE"]["tp"], risk["UNKNOWN"]["fn"]) == (1, 1)
+    assert res["label_policy_drift"] == []
+    assert res["items"]["a"]["labels"] == 5
+
+
+def test_risk_mismatch_counts_fp_and_fn_per_class(tmp_path: Path) -> None:
+    # The true key is 1024 bits (BROKEN); JANUS cannot resolve `bits` -> QUANTUM_VULNERABLE.
+    _item(tmp_path, "m", {"app.py": PY}, [
+        _label(line=5, rule_id="rsa", key_size=1024, risk="BROKEN_CLASSICAL"),
+    ])  # fmt: skip
+    res = run_benchmark(tmp_path)
+    mismatch = res["risk_mismatches"][0]
+    assert (mismatch["risk"], mismatch["got_risk"]) == ("BROKEN_CLASSICAL", "QUANTUM_VULNERABLE")
+    assert res["per_risk_class"]["BROKEN_CLASSICAL"]["fn"] == 1
+    assert res["per_risk_class"]["QUANTUM_VULNERABLE"]["fp"] == 1
+    assert res["per_detector"]["source"]["tp"] == 1  # still a detection
+
+
+def test_wrong_rule_on_right_line_is_fp_plus_fn(tmp_path: Path) -> None:
+    _item(tmp_path, "b", {"app.py": PY}, [_label(line=11, rule_id="sha1", risk="BROKEN_CLASSICAL")])
+    res = run_benchmark(tmp_path)
+    assert res["misses"][0]["reason"] == "detected as md5"
+    assert res["per_detector"]["source"]["fp"] == 3  # md5 + both rsa lines unlabelled
+
+
+def test_policy_drift_is_reported(tmp_path: Path) -> None:
+    _item(tmp_path, "c", {"app.py": PY}, [_label(line=11, rule_id="md5", risk="PQC_SAFE")])
+    drift = run_benchmark(tmp_path)["label_policy_drift"]
+    assert [(d["label"], d["policy_risk"]) for d in drift] == [("c-1", "BROKEN_CLASSICAL")]
+
+
+def test_counts_handle_zero_denominators() -> None:
+    assert Counts().as_dict() == {
+        "tp": 0, "fp": 0, "fn": 0, "precision": None, "recall": None, "f1": None,
+    }  # fmt: skip
+    assert Counts(tp=0, fp=2, fn=1).as_dict()["f1"] is None
+    assert Counts(tp=1, fp=1, fn=0).as_dict()["precision"] == 0.5
+
+
+def test_matching_prefers_exact_key_size() -> None:
+    from janus.benchmark import Prediction
+
+    labels = [
+        Label(id="l1", detector="source", file="f", line=1, rule_id="rsa", key_size=2048,
+              risk="QUANTUM_VULNERABLE"),
+        Label(id="l2", detector="source", file="f", line=1, rule_id="rsa", key_size=1024,
+              risk="BROKEN_CLASSICAL"),
+    ]  # fmt: skip
+    preds = [
+        Prediction(0, "source", "f", 1, "rsa", "rsa", 1024, None, None),
+        Prediction(1, "source", "f", 1, "rsa", "rsa", 2048, None, None),
+    ]
+    pairs = match(labels, preds)
+    assert (pairs["l1"].index, pairs["l2"].index) == (1, 0)
+
+
+@pytest.mark.parametrize(
+    ("label", "message"),
+    [
+        ({"detector": "deps", "file": "f"}, "need 'package'"),
+        ({"detector": "source", "file": "f", "risk": "UNKNOWN"}, "exactly one"),
+        ({"detector": "source", "file": "f", "rule_id": "x", "name": "y", "risk": "UNKNOWN"},
+         "exactly one"),
+        ({"detector": "source", "file": "f", "rule_id": "md5"}, "need 'risk'"),
+    ],
+)  # fmt: skip
+def test_label_validation(label: dict[str, Any], message: str) -> None:
+    with pytest.raises(ValidationError, match=message):
+        Label.model_validate({"id": "x", **label})
+
+
+def test_duplicate_label_ids_rejected() -> None:
+    lb = {"id": "dup", "detector": "deps", "file": "f", "package": "p"}
+    with pytest.raises(ValidationError, match="duplicate label ids"):
+        LabelFile.model_validate(
+            {"schema_version": 1, "item": "i", "policy_version": "v", "description": "d",
+             "labels": [lb, lb]}
+        )  # fmt: skip
+
+
+# ------------------------------------------------------------------ real corpus integrity
+
+
+def _corpus_label_files() -> list[Path]:
+    return sorted(CORPUS.glob("*/labels.yaml"))
+
+
+def test_real_corpus_labels_are_well_formed() -> None:
+    files = _corpus_label_files()
+    assert len(files) >= 6
+    clf = default_classifier()
+    for path in files:
+        doc = load_labels(path)
+        assert doc.item == path.parent.name
+        for clean in doc.clean_files:
+            assert (path.parent / clean).is_file(), clean
+        for lb in doc.labels:
+            target = path.parent / lb.file
+            assert target.is_file(), (lb.id, lb.file)
+            n_lines = len(target.read_text(encoding="utf-8").splitlines())
+            assert all(1 <= ln <= n_lines for ln in (lb.lines or ())), lb.id
+            if lb.detector == "deps":
+                assert lb.package in target.read_text(encoding="utf-8"), lb.id
+                continue
+            c = clf.classify(
+                lb.rule_id or lb.name,
+                key_size=lb.key_size,
+                parameter_set=lb.parameter_set,
+                usage=Primitive(lb.usage) if lb.usage else None,
+            )
+            assert (c.rule_id, c.quantum_risk) == (lb.rule_id, lb.risk), lb.id
+
+
+def test_real_corpus_is_not_a_copy_of_the_fixtures() -> None:
+    fixtures = Path(__file__).parent / "fixtures"
+    fixture_texts = {p.read_bytes() for p in fixtures.rglob("*") if p.is_file()}
+    corpus_files = [p for p in CORPUS.rglob("*") if p.is_file() and p.name != "labels.yaml"]
+    assert corpus_files
+    assert not [p for p in corpus_files if p.read_bytes() in fixture_texts]

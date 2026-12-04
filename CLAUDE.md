@@ -39,7 +39,8 @@ systems by 2031-12-31) and NSA CNSA 2.0.
 ```
 make install     # uv sync
 make ci          # lint + format check + mypy --strict + pytest (coverage gate)
-make metrics     # regenerate metrics/metrics.json from real runs
+make benchmark   # score detectors on benchmarks/corpus -> benchmarks/results.json + README block
+make metrics     # regenerate metrics/metrics.json (runs benchmark too) from real runs
 uv run janus --help
 uv run janus scan ./tests/fixtures/source
 ```
@@ -49,15 +50,26 @@ uv run janus scan ./tests/fixtures/source
 - `src/janus/rules/source_apis.yaml`: API call → observation mapping (ADR-0004).
 - `src/janus/rules/crypto_libraries.yaml`: package → crypto library mapping (ADR-0005).
 - Fixtures use `expect: rule_id[:key_size]` comment markers; tests compare exact multisets.
+- `src/janus/cbom/schema/`: vendored CycloneDX 1.6.2 schemas, pinned by SHA-256 (ADR-0007).
+  Never edit them; to upgrade, vendor new files and update the ADR table and `SCHEMA_SHA256`.
 - Never commit private keys. Cert/key fixtures are generated in `tests/conftest.py`; only
   public certificates live in `tests/fixtures/certs/`.
 ```
 ```
 
+## Benchmark rules (ADR-0006)
+- `benchmarks/corpus/` is new code, never copied from `tests/fixtures/`.
+- Labels are written from the code and the policy, and committed BEFORE JANUS runs on a new
+  item. Never edit labels to match output; a real labelling mistake is fixed in its own
+  commit that explains why.
+- Do not tune detectors to the corpus inside the phase that adds it. Misses go to
+  `benchmarks/results.json` for later phases.
+- Tests never assert benchmark scores. README numbers come from `make benchmark`.
+
 ## Phase status
 - [x] Phase 1: skeleton, core models, rules (algorithms.yaml), classifier, CLI stubs, CI (verified 2026-12-04)
 - [x] Phase 2: source / dependency / cert / config detectors (verified 2026-12-04)
-- [ ] Phase 3: benchmark corpus v1, CycloneDX 1.6 CBOM, Markdown report
+- [x] Phase 3: benchmark corpus v1, CycloneDX 1.6 CBOM, Markdown report (verified 2026-12-04)
 - [ ] Phase 4: binary + firmware detectors (Docker)
 - [ ] Phase 5: risk engine, graph, migration plan
 - [ ] Phase 6: TLS scanner, SARIF, HTML report, history/diff

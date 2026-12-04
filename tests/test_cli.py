@@ -36,7 +36,8 @@ def test_version() -> None:
 @pytest.mark.parametrize(
     ("args", "phase"),
     [
-        (["report", "scan.json"], 3),
+        (["report", "scan.json", "-f", "sarif"], 6),
+        (["report", "scan.json", "-f", "html"], 6),
         (["plan", "scan.json"], 5),
         (["diff", "a.json", "b.json"], 6),
     ],
@@ -80,3 +81,50 @@ def test_scan_missing_target() -> None:
     result = runner.invoke(app, ["scan", "/definitely/not/here"])
     assert result.exit_code == 2
     assert "does not exist" in result.output
+
+
+def _scan_json(tmp_path: Path, target: Path) -> Path:
+    out = tmp_path / "scan.json"
+    assert runner.invoke(app, ["scan", str(target), "-f", "none", "-o", str(out)]).exit_code == 0
+    return out
+
+
+def test_report_cyclonedx_from_scan_json(tmp_path: Path) -> None:
+    scan_json = _scan_json(tmp_path, FIXTURES / "config")
+    cbom = tmp_path / "cbom.cdx.json"
+    result = runner.invoke(app, ["report", str(scan_json), "-o", str(cbom)])
+    assert result.exit_code == 0, result.output
+    doc = json.loads(cbom.read_text(encoding="utf-8"))
+    n_findings = len(json.loads(scan_json.read_text(encoding="utf-8"))["findings"])
+    occurrences = sum(len(c["evidence"]["occurrences"]) for c in doc["components"])
+    assert (doc["bomFormat"], doc["specVersion"], occurrences) == ("CycloneDX", "1.6", n_findings)
+
+
+def test_report_markdown_from_directory() -> None:
+    result = runner.invoke(app, ["report", str(FIXTURES / "source" / "go"), "-f", "markdown"])
+    assert result.exit_code == 0, result.output
+    assert result.output.startswith("# JANUS cryptographic inventory")
+    assert "## Summary by quantum risk" in result.output
+
+
+@pytest.mark.parametrize("fmt", ["cyclonedx", "markdown"])
+def test_scan_report_formats_to_stdout(fmt: str) -> None:
+    result = runner.invoke(app, ["scan", str(FIXTURES / "config" / "nginx.conf"), "-f", fmt])
+    assert result.exit_code == 0, result.output
+    if fmt == "cyclonedx":
+        assert json.loads(result.output)["specVersion"] == "1.6"
+    else:
+        assert "JANUS cryptographic inventory" in result.output
+
+
+def test_report_rejects_bad_format_and_bad_json(tmp_path: Path) -> None:
+    assert runner.invoke(app, ["report", ".", "-f", "xml"]).exit_code == 2
+    bogus = tmp_path / "bogus.json"
+    bogus.write_text('{"not": "a scan"}', encoding="utf-8")
+    result = runner.invoke(app, ["report", str(bogus)])
+    assert result.exit_code == 2
+    assert "not a JANUS ScanResult" in result.output
+
+
+def test_report_missing_target() -> None:
+    assert runner.invoke(app, ["report", "/definitely/not/here"]).exit_code == 2

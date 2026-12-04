@@ -17,6 +17,7 @@ classifiers = [
 ]
 dependencies = [
     "cryptography>=44",
+    "jsonschema>=4.23",
     "pydantic>=2.10",
     "pyyaml>=6.0.2",
     "rich>=13",
@@ -41,6 +42,7 @@ dev = [
     "pytest>=8.3",
     "pytest-cov>=6.0",
     "ruff>=0.9",
+    "types-jsonschema>=4.26.0.20261006",
     "types-pyyaml>=6.0.12",
 ]
 

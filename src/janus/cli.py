@@ -1,23 +1,29 @@
 """JANUS command-line interface.
 
 Thin shell over the engine (ADR-0001): no detection or classification logic lives here.
-Phase 1 provides the command surface; commands are implemented in later phases.
+Commands not built yet exit with code 3 and name the phase that adds them.
 """
 
 from pathlib import Path
 from typing import Annotated, NoReturn
 
 import typer
+from pydantic import ValidationError
 from rich.console import Console
 from rich.table import Table
 
 from janus import __version__
+from janus.cbom import CbomValidationError
 from janus.core.models import QuantumRisk, ScanResult
 from janus.core.rules import load_ruleset
 from janus.engine import scan as run_scan
+from janus.report import REPORT_FORMATS, ReportFormat, render
 
+EXIT_FAILURE = 1
 EXIT_USAGE = 2
 EXIT_NOT_IMPLEMENTED = 3
+SCAN_FORMATS = ("table", "json", *REPORT_FORMATS, "none")
+LATER_REPORT_FORMATS = {"sarif": 6, "html": 6}
 
 app = typer.Typer(
     name="janus",
@@ -90,6 +96,29 @@ def _print_table(result: ScanResult, console: Console) -> None:
         console.print(f"[yellow]warning[/]: {err.detector} {err.path}: {err.message}")
 
 
+def _run_scan(target: Path) -> ScanResult:
+    try:
+        return run_scan(target)
+    except FileNotFoundError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(code=EXIT_USAGE) from exc
+
+
+def _emit(text: str, output: Path | None) -> None:
+    if output is None:
+        typer.echo(text, nl=not text.endswith("\n"))
+    else:
+        output.write_text(text, encoding="utf-8")
+
+
+def _render(result: ScanResult, fmt: ReportFormat) -> str:
+    try:
+        return render(result, fmt)
+    except CbomValidationError as exc:  # pragma: no cover - guarded by round-trip tests
+        typer.echo(f"error: refusing to write an invalid CBOM: {exc}", err=True)
+        raise typer.Exit(code=EXIT_FAILURE) from exc
+
+
 @app.command()
 def scan(
     target: Annotated[
@@ -99,34 +128,56 @@ def scan(
         Path | None, typer.Option("--output", "-o", help="Write the ScanResult JSON here.")
     ] = None,
     fmt: Annotated[
-        str, typer.Option("--format", "-f", help="Console output: table | json | none")
+        str,
+        typer.Option(
+            "--format", "-f", help="Console output: table | json | cyclonedx | markdown | none"
+        ),
     ] = "table",
 ) -> None:
     """Scan a target for cryptography and classify every finding by quantum risk."""
-    if fmt not in ("table", "json", "none"):
-        raise typer.BadParameter("must be one of: table, json, none", param_hint="--format")
-    try:
-        result = run_scan(target)
-    except FileNotFoundError as exc:
-        typer.echo(f"error: {exc}", err=True)
-        raise typer.Exit(code=EXIT_USAGE) from exc
+    if fmt not in SCAN_FORMATS:
+        raise typer.BadParameter(
+            f"must be one of: {', '.join(SCAN_FORMATS)}", param_hint="--format"
+        )
+    result = _run_scan(target)
     if output is not None:
         output.write_text(result.model_dump_json(indent=2) + "\n", encoding="utf-8")
     if fmt == "json":
         typer.echo(result.model_dump_json(indent=2))
     elif fmt == "table":
         _print_table(result, Console(width=200))
+    elif fmt in REPORT_FORMATS:
+        _emit(_render(result, fmt), None)
 
 
 @app.command()
 def report(
-    scan_file: Annotated[Path, typer.Argument(help="ScanResult JSON produced by `janus scan`.")],
+    source: Annotated[
+        Path,
+        typer.Argument(help="ScanResult JSON from `janus scan -o`, or a directory/file to scan."),
+    ],
     fmt: Annotated[
         str, typer.Option("--format", "-f", help="cyclonedx | markdown | sarif | html")
     ] = "cyclonedx",
+    output: Annotated[
+        Path | None, typer.Option("--output", "-o", help="Write the report here (default stdout).")
+    ] = None,
 ) -> None:
-    """Render a scan as a CycloneDX 1.6 CBOM, Markdown, SARIF or HTML report."""
-    _not_implemented("report", 3)
+    """Render a scan as a CycloneDX 1.6 CBOM or a Markdown report."""
+    if fmt in LATER_REPORT_FORMATS:
+        _not_implemented(f"report --format {fmt}", LATER_REPORT_FORMATS[fmt])
+    if fmt not in REPORT_FORMATS:
+        allowed = ", ".join((*REPORT_FORMATS, *LATER_REPORT_FORMATS))
+        raise typer.BadParameter(f"must be one of: {allowed}", param_hint="--format")
+    if source.is_file() and source.suffix == ".json":
+        try:
+            result = ScanResult.model_validate_json(source.read_text(encoding="utf-8"))
+        except ValidationError as exc:
+            typer.echo(f"error: {source} is not a JANUS ScanResult: {exc}", err=True)
+            raise typer.Exit(code=EXIT_USAGE) from exc
+    else:
+        result = _run_scan(source)
+    _emit(_render(result, fmt), output)
 
 
 @app.command()

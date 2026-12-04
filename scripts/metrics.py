@@ -1,7 +1,8 @@
 """Regenerate metrics/metrics.json from real runs. The README may only cite numbers from here.
 
-Collects: test counts, coverage, rules version/entry counts, detector data sizes.
-Later phases add benchmark (benchmarks/results.json) and lab (lab/results.json) summaries.
+Collects: test counts, coverage, rules version/entry counts, detector data sizes and the
+benchmark summary (it runs scripts/benchmark.py, which writes benchmarks/results.json).
+Phase 7 adds the lab (lab/results.json) summary.
 """
 
 import json
@@ -19,6 +20,7 @@ from janus.detectors.source.rules import load_source_rules
 ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build"
 OUT = ROOT / "metrics" / "metrics.json"
+BENCHMARK = ROOT / "benchmarks" / "results.json"
 
 
 def _git_commit() -> str | None:
@@ -68,7 +70,22 @@ def _run_tests() -> tuple[dict[str, int], float]:
     return tests, round(float(coverage["percent_covered"]), 2)
 
 
+def _run_benchmark() -> dict[str, object]:
+    subprocess.run([sys.executable, "scripts/benchmark.py"], cwd=ROOT, check=True)
+    res = json.loads(BENCHMARK.read_text(encoding="utf-8"))
+    return {
+        "source": "benchmarks/results.json",
+        "corpus": res["corpus"],
+        "overall": res["overall"],
+        "per_detector": res["per_detector"],
+        "key_size_accuracy": res["key_size_accuracy"],
+        "clean_file_false_positives": res["clean_file_false_positives"],
+        "misses": len(res["misses"]),
+    }
+
+
 def main() -> int:
+    benchmark = _run_benchmark()
     tests, coverage = _run_tests()
     rules = load_ruleset()
     metrics = {
@@ -83,6 +100,7 @@ def main() -> int:
             "source_api_rules": load_source_rules().rule_count(),
             "crypto_libraries": len(load_catalog().libraries),
         },
+        "benchmark": benchmark,
     }
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
