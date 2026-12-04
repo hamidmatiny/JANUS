@@ -61,6 +61,7 @@ class ApiRule(_Strict):
     key_size_unit: Literal["bits", "bytes"] = "bits"
     key_size_followup: FollowUp | None = None
     parameter_set: ArgSpec | None = None
+    parameter_set_unit: Literal["bits", "bytes"] = "bits"  # bytes -> converted to bits
     mode: ArgSpec | None = None
     primitive: Primitive = Primitive.UNKNOWN
     asset_type: CryptoAssetType = CryptoAssetType.ALGORITHM

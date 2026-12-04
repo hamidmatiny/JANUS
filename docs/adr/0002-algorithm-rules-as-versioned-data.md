@@ -31,7 +31,8 @@ Option 2. `src/janus/rules/algorithms.yaml` contains:
   optional `replacement` and a mandatory `source` note.
 - `overrides`: an ordered list of `{when: {...}, quantum_risk?, cnsa2_compliant?, note?}`.
   The first override whose conditions all hold wins. Conditions are `key_size_lt`,
-  `key_size_gte`, `key_size_in`, `parameter_set_in` and `usage_in`.
+  `key_size_gte`, `key_size_in`, `parameter_set_in`, `parameter_set_lt` (numeric parameter
+  sets only, e.g. BLAKE2b output bits; added in rules 2026.12.3) and `usage_in`.
 
 - `usage_names` (added in rules 2026.12.2): a display-name template per base primitive and
   usage, e.g. `hash: {mac: "HMAC-{name}", kdf: "{name} (KDF)"}`. When an algorithm is used as

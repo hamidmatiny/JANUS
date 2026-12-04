@@ -21,7 +21,7 @@
 # usage_contexts: calls whose ARGUMENTS re-type a nested hash observation, e.g.
 #   PBKDF2HMAC(algorithm=hashes.SHA1()) -> sha1 used as kdf; HMAC(EVP_sha1(), ...) -> mac.
 schema_version: 1
-version: "2026.12.1"
+version: "2026.12.2"
 
 c_libraries:
   openssl: ["openssl/"]
@@ -34,7 +34,11 @@ languages:
   python:
     - source: "Python standard library: hashlib, hmac, ssl (docs.python.org)"
       rules:
-        - call_regex: '^hashlib\.(?P<name>md5|sha1|sha224|sha256|sha384|sha512|sha3_224|sha3_256|sha3_384|sha3_512|shake_128|shake_256|blake2b|blake2s)$'
+        - call_regex: '^hashlib\.(?P<name>md5|sha1|sha224|sha256|sha384|sha512|sha3_224|sha3_256|sha3_384|sha3_512|shake_128|shake_256)$'
+          primitive: hash
+        - call_regex: '^hashlib\.(?P<name>blake2b|blake2s)$'
+          parameter_set: {kwarg: digest_size}
+          parameter_set_unit: bytes
           primitive: hash
         - calls: [hashlib.new]
           name: {arg: 0, kwarg: name}
@@ -95,7 +99,11 @@ languages:
             - cryptography.hazmat.primitives.asymmetric.x448.X448PrivateKey.from_private_bytes
           algorithm: X448
           primitive: key-agree
-        - call_regex: '^cryptography\.hazmat\.primitives\.hashes\.(?P<name>MD5|SHA1|SHA224|SHA256|SHA384|SHA512|SHA512_224|SHA512_256|SHA3_224|SHA3_256|SHA3_384|SHA3_512|SHAKE128|SHAKE256|BLAKE2b|BLAKE2s|SM3)$'
+        - call_regex: '^cryptography\.hazmat\.primitives\.hashes\.(?P<name>BLAKE2b|BLAKE2s)$'
+          parameter_set: {arg: 0, kwarg: digest_size}
+          parameter_set_unit: bytes
+          primitive: hash
+        - call_regex: '^cryptography\.hazmat\.primitives\.hashes\.(?P<name>MD5|SHA1|SHA224|SHA256|SHA384|SHA512|SHA512_224|SHA512_256|SHA3_224|SHA3_256|SHA3_384|SHA3_512|SHAKE128|SHAKE256|SM3)$'
           primitive: hash
         - calls: [cryptography.hazmat.primitives.ciphers.algorithms.AES]
           algorithm: AES
@@ -161,7 +169,10 @@ languages:
           primitive: signature
         - calls: [Crypto.PublicKey.ECC.generate, Cryptodome.PublicKey.ECC.generate]
           name: {kwarg: curve}
-        - call_regex: '^Crypto(?:dome)?\.Hash\.(?P<name>MD2|MD4|MD5|SHA1|SHA224|SHA256|SHA384|SHA512|SHA3_224|SHA3_256|SHA3_384|SHA3_512|RIPEMD160|BLAKE2b|BLAKE2s)\.new$'
+        - call_regex: '^Crypto(?:dome)?\.Hash\.(?P<name>BLAKE2b|BLAKE2s)\.new$'
+          parameter_set: {kwarg: digest_bits}
+          primitive: hash
+        - call_regex: '^Crypto(?:dome)?\.Hash\.(?P<name>MD2|MD4|MD5|SHA1|SHA224|SHA256|SHA384|SHA512|SHA3_224|SHA3_256|SHA3_384|SHA3_512|RIPEMD160)\.new$'
           primitive: hash
         - calls:
             - Crypto.Signature.pkcs1_15.new

@@ -345,3 +345,23 @@ def test_hash_inside_hmac_or_kdf_takes_that_usage(
         for c in [clf.classify_asset(o.crypto)]
     ]
     assert got == [(display, risk)]
+
+
+@pytest.mark.parametrize(
+    ("line", "display", "risk"),
+    [
+        (7, "BLAKE2b-256", QuantumRisk.QUANTUM_WEAKENED),
+        (8, "BLAKE2b", QuantumRisk.PQC_SAFE),  # default output is 512 bits
+        (9, "BLAKE2b-384", QuantumRisk.PQC_SAFE),
+        (10, "BLAKE2s-128", QuantumRisk.QUANTUM_WEAKENED),
+        (11, "BLAKE2b-512", QuantumRisk.PQC_SAFE),
+        (12, "BLAKE2b-160", QuantumRisk.QUANTUM_WEAKENED),
+    ],
+)
+def test_blake2_output_size_is_honoured(line: int, display: str, risk: QuantumRisk) -> None:
+    path = FIXTURES / "source" / "python" / "blake2_sizes.py"
+    clf = default_classifier()
+    [c] = [
+        clf.classify_asset(o.crypto) for o in DET.detect(path, path.name) if o.location.line == line
+    ]
+    assert (c.display_name, c.quantum_risk) == (display, risk)

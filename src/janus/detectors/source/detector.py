@@ -580,6 +580,8 @@ class _FileAnalysis:
         )
         key_size = self._key_size(rule, call, fqn, pos, kw)
         param = self._text_spec(rule.parameter_set, call, fqn, pos, kw)
+        if param is not None and rule.parameter_set_unit == "bytes" and param.isdigit():
+            param = str(int(param) * 8)  # e.g. blake2b(digest_size=32) -> 256-bit output
         mode = self._text_spec(rule.mode, call, fqn, pos, kw)
         row, col = call.start_point
         line = self.lines[row] if row < len(self.lines) else ""

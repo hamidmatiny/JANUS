@@ -39,6 +39,7 @@ class Condition(_Strict):
     key_size_gte: int | None = None
     key_size_in: list[int] | None = None
     parameter_set_in: list[str] | None = None
+    parameter_set_lt: int | None = None  # numeric parameter sets only (e.g. digest bits)
     usage_in: list[Primitive] | None = None
 
     @model_validator(mode="after")
@@ -59,6 +60,12 @@ class Condition(_Strict):
         if self.parameter_set_in is not None and (
             parameter_set is None
             or parameter_set.lower() not in {p.lower() for p in self.parameter_set_in}
+        ):
+            return False
+        if self.parameter_set_lt is not None and not (
+            parameter_set is not None
+            and parameter_set.isdigit()
+            and int(parameter_set) < self.parameter_set_lt
         ):
             return False
         return self.usage_in is None or usage in self.usage_in

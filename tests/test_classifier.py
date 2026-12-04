@@ -199,6 +199,25 @@ def test_unmatched_reports_usage_and_oid(clf: Classifier) -> None:
     assert clf.classify("   ").quantum_risk is U
 
 
+@pytest.mark.parametrize(
+    ("name", "param", "risk"),
+    [
+        ("blake2b", None, S),  # default 512-bit output
+        ("blake2b", "512", S),
+        ("blake2b", "384", S),
+        ("blake2b", "256", W),
+        ("blake2b", "128", W),
+        ("blake2b-160", None, W),
+        ("blake2s", "128", W),
+        ("blake2s256", None, W),
+    ],
+)
+def test_blake2_risk_follows_output_bits(
+    clf: Classifier, name: str, param: str | None, risk: QuantumRisk
+) -> None:
+    assert clf.classify(name, parameter_set=param).quantum_risk is risk
+
+
 def test_usage_reported_as_primitive(clf: Classifier) -> None:
     assert clf.classify("RSA", usage=Primitive.SIGNATURE).primitive is Primitive.SIGNATURE
     assert clf.classify("RSA").primitive is Primitive.PKE
@@ -292,7 +311,11 @@ def test_every_override_path_yields_valid_classification(clf: Classifier) -> Non
                 if w.key_size_lt
                 else w.key_size_gte or (w.key_size_in[0] if w.key_size_in else None)
             )
-            params = w.parameter_set_in[0] if w.parameter_set_in else None
+            params = (
+                w.parameter_set_in[0]
+                if w.parameter_set_in
+                else (str(w.parameter_set_lt - 1) if w.parameter_set_lt else None)
+            )
             usage = w.usage_in[0] if w.usage_in else None
             c = clf.classify(rule.id, key_size=key_size, parameter_set=params, usage=usage)
             assert c.quantum_risk is (ov.quantum_risk or rule.quantum_risk), rule.id

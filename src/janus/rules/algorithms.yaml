@@ -17,7 +17,7 @@
 #   [131A]   NIST SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths
 #   [IR8547] NIST IR 8547 (ipd), Transition to Post-Quantum Cryptography Standards
 schema_version: 1
-version: "2026.12.2"
+version: "2026.12.3"
 updated: 2026-12-04
 
 usage_names:
@@ -517,8 +517,9 @@ algorithms:
     quantum_risk: QUANTUM_WEAKENED
     cnsa2_compliant: false
     aliases: [blake2s, blake2s-256, blake2s256]
+    patterns: ['^blake2s-?(?P<parameter_set>\d{2,3})$']
     replacement: "SHA-384"
-    source: "RFC 7693; max 256-bit output."
+    source: "RFC 7693; output 8-256 bits, so always below CNSA 2.0 hash strength."
 
   - id: blake2b
     name: BLAKE2b
@@ -526,12 +527,13 @@ algorithms:
     quantum_risk: PQC_SAFE
     cnsa2_compliant: false
     aliases: [blake2b]
-    patterns: ['^blake2b-?(?P<parameter_set>160|256|384|512)$']
+    patterns: ['^blake2b-?(?P<parameter_set>\d{2,3})$']
     overrides:
-      - when: {parameter_set_in: ["160", "256"]}
+      - when: {parameter_set_lt: 384}
         quantum_risk: QUANTUM_WEAKENED
+        note: "BLAKE2b output below 384 bits is below CNSA 2.0 hash strength, as for SHA-256."
     replacement: "SHA-512"
-    source: "RFC 7693; up to 512-bit output; not a CNSA 2.0 algorithm."
+    source: "RFC 7693; output 8-512 bits (parameter set = output bits, default 512); not a CNSA 2.0 algorithm."
 
   # ======================================================================
   # Post-quantum (NIST PQC, SP 800-208 stateful hash-based)

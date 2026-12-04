@@ -165,6 +165,11 @@ def test_condition_semantics() -> None:
     combined = Condition(key_size_in=[128], usage_in=[Primitive.AE])
     assert combined.matches(128, None, Primitive.AE)
     assert not combined.matches(128, None, None)
+    numeric = Condition(parameter_set_lt=384)
+    assert numeric.matches(None, "256", None)
+    assert not numeric.matches(None, "384", None)
+    assert not numeric.matches(None, None, None)  # unknown never matches
+    assert not numeric.matches(None, "SHA-256", None)  # non-numeric never matches
 
 
 # --------------------------------------------------------------------- file loading errors
