@@ -22,6 +22,18 @@ class Observation:
     confidence: float = 1.0
 
 
+class PartialDetection(Exception):  # noqa: N818 - it is a result carrier, not only an error
+    """Raised when a detector could only partly analyse a file.
+
+    The engine records ``message`` as a ScanError *and* keeps ``observations`` (e.g. an ELF
+    whose headers are malformed still gets its raw bytes scanned for constants).
+    """
+
+    def __init__(self, message: str, observations: list[Observation]) -> None:
+        super().__init__(message)
+        self.observations = observations
+
+
 class Detector(ABC):
     """Base class for every detector."""
 

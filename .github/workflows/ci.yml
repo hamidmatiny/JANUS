@@ -42,3 +42,32 @@ jobs:
 
       - name: pytest (coverage gate >= 85%)
         run: uv run pytest
+
+  sandbox:
+    name: firmware sandbox (Docker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Must equal UNBLOB_IMAGE in src/janus/detectors/firmware/sandbox.py (ADR-0009);
+      # tests/test_firmware_limits.py fails if the two drift apart.
+      UNBLOB_IMAGE: ghcr.io/onekey-sec/unblob@sha256:b1c02f12550cec15516f1e5acc8dcb0a1422462f576a431ae83269c41fb02b53
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up uv + Python 3.12
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install dependencies (locked)
+        run: uv sync --locked
+
+      - name: Pull the pinned unblob image
+        run: docker pull --platform linux/amd64 "$UNBLOB_IMAGE"
+
+      - name: Sandboxed extraction tests (real container)
+        env:
+          JANUS_DOCKER_TESTS: "1"
+        run: uv run pytest --no-cov -v tests/test_firmware_docker.py

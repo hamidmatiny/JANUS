@@ -45,17 +45,27 @@ def _location(f: Finding) -> str:
     return f"{loc}:{f.location.line}" if f.location.line else loc
 
 
+IMPLEMENTATION_KINDS = frozenset({"constant", "string", "static-symbol"})
+
+
+def _kind(f: Finding) -> str:
+    return f.crypto_asset.properties.get("evidence_kind", "")
+
+
 def _algorithm(f: Finding) -> str:
     c = f.classification
     label = c.display_name
     if c.key_size and str(c.key_size) not in label:
         label = f"{label} ({c.key_size}-bit)"
+    if _kind(f) in IMPLEMENTATION_KINDS:
+        label = f"{label} (implementation present)"
     return label
 
 
 def render_markdown(result: ScanResult) -> str:
     """Render ``result`` as a Markdown document (deterministic for a given result)."""
-    findings = result.findings
+    linked = [f for f in result.findings if _kind(f) == "linked-library"]
+    findings = [f for f in result.findings if _kind(f) != "linked-library"]
     counts = Counter(f.quantum_risk for f in findings)
     cnsa = sum(f.cnsa2_compliant for f in findings)
     out: list[str] = [
@@ -64,7 +74,8 @@ def render_markdown(result: ScanResult) -> str:
         f"- **Target:** `{_cell(result.target)}`",
         f"- **Scanned:** {result.started_at.isoformat(timespec='seconds')}",
         f"- **JANUS:** {result.janus_version} · **rules:** {result.rules_version}",
-        f"- **Findings:** {len(findings)} · **scan errors:** {len(result.errors)}",
+        f"- **Findings:** {len(findings)} · **linked crypto libraries:** {len(linked)} "
+        f"· **scan errors:** {len(result.errors)}",
         "",
         "## Summary by quantum risk",
         "",
@@ -123,6 +134,23 @@ def render_markdown(result: ScanResult) -> str:
             f"| `{_cell(_location(f))}` | {_cell(_algorithm(f))} | {f.detector} "
             f"| {_cell(f.evidence)} |"
             for f in group
+        ]
+
+    if linked:
+        out += [
+            "",
+            "## Dynamically linked crypto libraries (DT_NEEDED)",
+            "",
+            "Reported separately: linking a library is not evidence that any particular "
+            "algorithm is used. Imported APIs appear above as findings.",
+            "",
+            "| Binary | Library | Soname |",
+            "|---|---|---|",
+        ]
+        out += [
+            f"| `{_cell(f.location.path)}` | {_cell(f.crypto_asset.library)} "
+            f"| `{_cell(f.crypto_asset.name)}` |"
+            for f in linked
         ]
 
     if result.errors:

@@ -18,6 +18,7 @@ from typing import Any
 
 from janus import __version__
 from janus.benchmark import run_benchmark
+from janus.detectors.firmware.safe_extract import ExtractionLimits
 
 ROOT = Path(__file__).resolve().parent.parent
 SETS = {
@@ -116,7 +117,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     name = "holdout" if args.holdout else "dev"
     corpus, out = SETS[name]
-    res = run_benchmark(corpus)
+    # Firmware items are unpacked in the sandbox (ADR-0009); binary items need `make binaries`.
+    res = run_benchmark(corpus, extract_firmware=ExtractionLimits())
     doc: dict[str, Any] = {
         "set": name,
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),

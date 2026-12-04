@@ -23,13 +23,14 @@
 # usage_contexts: calls whose ARGUMENTS re-type a nested hash observation, e.g.
 #   PBKDF2HMAC(algorithm=hashes.SHA1()) -> sha1 used as kdf; HMAC(EVP_sha1(), ...) -> mac.
 schema_version: 1
-version: "2026.12.3"
+version: "2026.12.4"
 
 c_libraries:
   openssl: ["openssl/"]
   mbedtls: ["mbedtls/", "psa/"]
   wolfssl: ["wolfssl/", "cyassl/"]
   liboqs: ["oqs/"]
+  libsodium: ["sodium.h", "sodium/"]
 
 languages:
   # ==================================================================== PYTHON
@@ -677,6 +678,42 @@ languages:
         - calls: [wc_MlKemKey_Init]
           name: {arg: 1, transform: ["strip:^WC_"]}
           primitive: kem
+
+    - source: "libsodium API (doc.libsodium.org)"
+      library: libsodium
+      rules:
+        - call_regex: '^crypto_box(?:_easy|_keypair|_seed_keypair|_seal|_seal_open|_open_easy|_beforenm|_detached|_open_detached)?$'
+          algorithm: X25519  # crypto_box = X25519 + XSalsa20-Poly1305
+          primitive: key-agree
+        - call_regex: '^crypto_(?:kx_(?:keypair|seed_keypair|client_session_keys|server_session_keys)|scalarmult(?:_curve25519)?(?:_base)?)$'
+          algorithm: X25519
+          primitive: key-agree
+        - call_regex: '^crypto_sign(?:_ed25519)?(?:_keypair|_seed_keypair|_detached|_verify_detached|_open)?$'
+          algorithm: Ed25519
+          primitive: signature
+        - call_regex: '^crypto_aead_aes256gcm_(?:encrypt|decrypt|keygen|beforenm)(?:_detached)?$'
+          algorithm: AES-256-GCM
+          primitive: ae
+        - call_regex: '^crypto_aead_x?chacha20poly1305_(?:ietf_)?(?:encrypt|decrypt|keygen)(?:_detached)?$'
+          algorithm: ChaCha20-Poly1305
+          primitive: ae
+        - call_regex: '^crypto_secretbox(?:_easy|_open_easy|_detached|_open_detached|_keygen)?$'
+          algorithm: XSalsa20-Poly1305
+          primitive: ae
+        - call_regex: '^crypto_generichash(?:_init|_update|_final|_keygen)?$'
+          algorithm: BLAKE2b
+          parameter_set: {arg: 1}
+          parameter_set_unit: bytes
+          primitive: hash
+        - calls: [crypto_hash_sha256]
+          algorithm: SHA-256
+          primitive: hash
+        - calls: [crypto_hash, crypto_hash_sha512]
+          algorithm: SHA-512
+          primitive: hash
+        - call_regex: '^crypto_pwhash(?:_str)?(?:_verify)?$'
+          algorithm: Argon2id
+          primitive: kdf
 
     - source: "liboqs C API (openquantumsafe.org/liboqs)"
       library: liboqs

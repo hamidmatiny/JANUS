@@ -16,6 +16,8 @@ systems by 2031-12-31) and NSA CNSA 2.0.
    phase: STOP, print the exact verification commands, and wait for the user to paste back real
    output. Do not start the next phase until the user confirms.
 3. **Never claim** a test passed or a number was achieved without seeing the real output.
+   Every "Expected" value in a verification list must be copied from a command actually run in
+   this session. Never write expected output from reasoning.
 4. **No invented numbers.** Every metric in the README (precision/recall, test counts,
    coverage %, throughput, lab timings) must come from a command that was actually run and must
    be regenerable with `make metrics`. Generated files: `metrics/metrics.json`,
@@ -30,6 +32,9 @@ systems by 2031-12-31) and NSA CNSA 2.0.
    classification change.
 
 ## Quality bar
+- Every new test must be shown to fail when the behaviour it checks is broken: break the code
+  or invert the assertion, run it, restore. Mention this in the phase summary for non-trivial
+  tests.
 - Python 3.12, `uv` for dependencies (commit `uv.lock`).
 - `ruff check` + `ruff format`, `mypy --strict src/`. Type-hint everything.
 - `pytest`, ≥85 % line coverage on `src/janus/` (enforced via `--cov-fail-under=85`).
@@ -39,6 +44,7 @@ systems by 2031-12-31) and NSA CNSA 2.0.
 ```
 make install     # uv sync
 make ci          # lint + format check + mypy --strict + pytest (coverage gate)
+make binaries    # rebuild benchmark binaries/firmware (pinned container) + verify SHA-256 manifest
 make benchmark   # score detectors on benchmarks/corpus -> benchmarks/results.json + README block
 make metrics     # regenerate metrics/metrics.json (runs benchmark too) from real runs
 uv run janus --help
@@ -50,12 +56,22 @@ uv run janus scan ./tests/fixtures/source
 - `src/janus/rules/source_apis.yaml`: API call → observation mapping (ADR-0004).
 - `src/janus/rules/crypto_libraries.yaml`: package → crypto library mapping (ADR-0005).
 - Fixtures use `expect: rule_id[:key_size]` comment markers; tests compare exact multisets.
+- `src/janus/rules/binary_constants.yaml` / `binary_libraries.yaml`: constant tables and crypto
+  sonames/banners for binaries (ADR-0008). Constant values are re-derived by tests.
 - `src/janus/cbom/schema/`: vendored CycloneDX 1.6.2 schemas, pinned by SHA-256 (ADR-0007).
   Never edit them; to upgrade, vendor new files and update the ADR table and `SCHEMA_SHA256`.
 - Never commit private keys. Cert/key fixtures are generated in `tests/conftest.py`; only
   public certificates live in `tests/fixtures/certs/`.
 ```
 ```
+
+## Binary / firmware rules (ADR-0008, ADR-0009)
+- unblob runs ONLY inside the pinned container via `janus.detectors.firmware.sandbox`; never on
+  the host. Extraction limits can be lowered, never raised. Every limit has a test.
+- Binary evidence kinds are never merged: linked-library is reported separately; constants,
+  banners and static symbols mean "implementation present", not usage.
+- Benchmark binaries are our own code, built reproducibly (`benchmarks/binaries`, digest-pinned
+  image, `--platform linux/amd64`, SOURCE_DATE_EPOCH). Only the SHA-256 manifest is committed.
 
 ## Benchmark rules (ADR-0006)
 - `benchmarks/corpus/` is new code, never copied from `tests/fixtures/`.
@@ -70,7 +86,7 @@ uv run janus scan ./tests/fixtures/source
 - [x] Phase 1: skeleton, core models, rules (algorithms.yaml), classifier, CLI stubs, CI (verified 2026-12-04)
 - [x] Phase 2: source / dependency / cert / config detectors (verified 2026-12-04)
 - [x] Phase 3: benchmark corpus v1, CycloneDX 1.6 CBOM, Markdown report (verified 2026-12-04)
-- [ ] Phase 4: binary + firmware detectors (Docker)
+- [x] Phase 4: binary + firmware detectors (Docker) (verified 2026-12-04)
 - [ ] Phase 5: risk engine, graph, migration plan
 - [ ] Phase 6: TLS scanner, SARIF, HTML report, history/diff
 - [ ] Phase 7: PQC migration verification lab

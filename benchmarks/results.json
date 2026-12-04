@@ -1,28 +1,37 @@
 {
   "set": "dev",
-  "generated_at": "2026-12-04T15:57:48+00:00",
-  "git_commit": "aef91d5",
+  "generated_at": "2026-12-04T18:04:29+00:00",
+  "git_commit": "1fa6bf0",
   "janus_version": "0.1.0",
   "schema_version": 1,
   "rules_version": "2026.12.4",
   "corpus": {
     "path": "corpus",
-    "items": 6,
-    "labels": 115,
-    "files": 24,
+    "items": 7,
+    "labels": 142,
+    "files": 30,
     "label_policy_versions": [
-      "2026.12.2"
+      "2026.12.2",
+      "2026.12.4"
     ]
   },
   "overall": {
-    "tp": 106,
+    "tp": 133,
     "fp": 4,
     "fn": 9,
-    "precision": 0.9636,
-    "recall": 0.9217,
-    "f1": 0.9422
+    "precision": 0.9708,
+    "recall": 0.9366,
+    "f1": 0.9534
   },
   "per_detector": {
+    "binary": {
+      "tp": 13,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
     "certs": {
       "tp": 6,
       "fp": 0,
@@ -47,6 +56,14 @@
       "recall": 1.0,
       "f1": 1.0
     },
+    "firmware": {
+      "tp": 14,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
     "source": {
       "tp": 55,
       "fp": 4,
@@ -58,36 +75,36 @@
   },
   "per_risk_class": {
     "BROKEN_CLASSICAL": {
-      "tp": 9,
+      "tp": 15,
       "fp": 0,
       "fn": 1,
       "precision": 1.0,
-      "recall": 0.9,
-      "f1": 0.9474
+      "recall": 0.9375,
+      "f1": 0.9677
     },
     "QUANTUM_VULNERABLE": {
-      "tp": 39,
+      "tp": 46,
       "fp": 2,
       "fn": 2,
-      "precision": 0.9512,
-      "recall": 0.9512,
-      "f1": 0.9512
+      "precision": 0.9583,
+      "recall": 0.9583,
+      "f1": 0.9583
     },
     "QUANTUM_WEAKENED": {
-      "tp": 18,
+      "tp": 23,
       "fp": 0,
-      "fn": 4,
+      "fn": 6,
       "precision": 1.0,
-      "recall": 0.8182,
-      "f1": 0.9
+      "recall": 0.7931,
+      "f1": 0.8846
     },
     "PQC_SAFE": {
-      "tp": 20,
-      "fp": 0,
+      "tp": 24,
+      "fp": 1,
       "fn": 0,
-      "precision": 1.0,
+      "precision": 0.96,
       "recall": 1.0,
-      "f1": 1.0
+      "f1": 0.9796
     },
     "HYBRID": {
       "tp": 3,
@@ -99,16 +116,66 @@
     },
     "UNKNOWN": {
       "tp": 5,
-      "fp": 2,
+      "fp": 3,
       "fn": 2,
-      "precision": 0.7143,
+      "precision": 0.625,
       "recall": 0.7143,
-      "f1": 0.7143
+      "f1": 0.6667
+    }
+  },
+  "per_kind": {
+    "implementation": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "linked-library": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "usage": {
+      "tp": 126,
+      "fp": 4,
+      "fn": 9,
+      "precision": 0.9692,
+      "recall": 0.9333,
+      "f1": 0.9509
     }
   },
   "per_tag": {
+    "O2": {
+      "tp": 16,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "Os": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
     "alias": {
       "tp": 9,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "arg-only": {
+      "tp": 3,
       "fp": 0,
       "fn": 0,
       "precision": 1.0,
@@ -140,12 +207,20 @@
       "f1": 1.0
     },
     "dynamic": {
-      "tp": 0,
+      "tp": 14,
       "fp": 0,
       "fn": 1,
-      "precision": null,
-      "recall": 0.0,
-      "f1": null
+      "precision": 1.0,
+      "recall": 0.9333,
+      "f1": 0.9655
+    },
+    "firmware-squashfs": {
+      "tp": 14,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
     },
     "fully-qualified": {
       "tp": 1,
@@ -179,6 +254,22 @@
       "recall": 0.0,
       "f1": null
     },
+    "static": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "stripped": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
     "wrapper": {
       "tp": 2,
       "fp": 0,
@@ -189,12 +280,42 @@
     }
   },
   "key_size_accuracy": {
-    "correct": 29,
-    "total": 34,
-    "accuracy": 0.8529
+    "correct": 33,
+    "total": 42,
+    "accuracy": 0.7857
   },
   "clean_file_false_positives": 0,
   "items": {
+    "bin-dev": {
+      "labels": 27,
+      "findings": 27,
+      "overall": {
+        "tp": 27,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "per_detector": {
+        "binary": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "firmware": {
+          "tp": 14,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      }
+    },
     "c-device": {
       "labels": 8,
       "findings": 9,
@@ -382,6 +503,8 @@
       "label": "java-auth-14",
       "detector": "source",
       "file": "src/main/java/com/example/auth/KeyService.java",
+      "inner": null,
+      "kind": "usage",
       "line": 77,
       "expected": "sha256",
       "key_size": null,
@@ -397,6 +520,8 @@
       "label": "node-api-03",
       "detector": "source",
       "file": "src/crypto.js",
+      "inner": null,
+      "kind": "usage",
       "line": 19,
       "expected": "sha1",
       "key_size": null,
@@ -413,6 +538,8 @@
       "label": "node-api-04",
       "detector": "source",
       "file": "src/crypto.js",
+      "inner": null,
+      "kind": "usage",
       "line": 27,
       "expected": "rsa",
       "key_size": null,
@@ -428,6 +555,8 @@
       "label": "node-api-05",
       "detector": "source",
       "file": "src/crypto.js",
+      "inner": null,
+      "kind": "usage",
       "line": 27,
       "expected": "sha256",
       "key_size": null,
@@ -443,6 +572,8 @@
       "label": "node-api-07",
       "detector": "source",
       "file": "src/session.ts",
+      "inner": null,
+      "kind": "usage",
       "line": 5,
       "expected": "scrypt",
       "key_size": null,
@@ -458,6 +589,8 @@
       "label": "py-billing-05",
       "detector": "source",
       "file": "billing/crypto_utils.py",
+      "inner": null,
+      "kind": "usage",
       "line": 35,
       "expected": "rsa",
       "key_size": null,
@@ -473,6 +606,8 @@
       "label": "py-billing-09",
       "detector": "source",
       "file": "billing/crypto_utils.py",
+      "inner": null,
+      "kind": "usage",
       "line": 50,
       "expected": "aes",
       "key_size": 128,
@@ -488,6 +623,8 @@
       "label": "py-billing-10",
       "detector": "source",
       "file": "billing/crypto_utils.py",
+      "inner": null,
+      "kind": "usage",
       "line": 50,
       "expected": "sha256",
       "key_size": null,
@@ -503,6 +640,8 @@
       "label": "py-billing-12",
       "detector": "source",
       "file": "billing/crypto_utils.py",
+      "inner": null,
+      "kind": "usage",
       "line": 54,
       "expected": "pbkdf2",
       "key_size": null,
@@ -519,6 +658,8 @@
       "item": "c-device",
       "detector": "source",
       "file": "src/crypto_port.c",
+      "inner": null,
+      "kind": "usage",
       "line": 31,
       "got": "rsa",
       "key_size": null,
@@ -530,6 +671,8 @@
       "item": "java-auth",
       "detector": "source",
       "file": "src/main/java/com/example/auth/KeyService.java",
+      "inner": null,
+      "kind": "usage",
       "line": 36,
       "got": "ec",
       "key_size": 384,
@@ -541,6 +684,8 @@
       "item": "java-auth",
       "detector": "source",
       "file": "src/main/java/com/example/auth/KeyService.java",
+      "inner": null,
+      "kind": "usage",
       "line": 77,
       "got": "java.security.messagedigest.getinstance(<dynamic>)",
       "key_size": null,
@@ -552,6 +697,8 @@
       "item": "node-api",
       "detector": "source",
       "file": "src/crypto.js",
+      "inner": null,
+      "kind": "usage",
       "line": 19,
       "got": "crypto.createhash(<dynamic>)",
       "key_size": null,
@@ -560,7 +707,47 @@
       "evidence": "return createHash(alg).update(data).digest('hex');"
     }
   ],
-  "risk_mismatches": [],
+  "risk_mismatches": [
+    {
+      "item": "bin-dev",
+      "label": "bin-dev-09",
+      "detector": "binary",
+      "file": "artifacts/sodium-dyn",
+      "inner": null,
+      "kind": "usage",
+      "line": null,
+      "expected": "blake2b",
+      "key_size": null,
+      "risk": "QUANTUM_WEAKENED",
+      "tags": [
+        "dynamic",
+        "O2",
+        "arg-only"
+      ],
+      "note": "crypto_generichash with a 32-byte output: size only in the argument",
+      "got_risk": "PQC_SAFE",
+      "got_key_size": null
+    },
+    {
+      "item": "bin-dev",
+      "label": "bin-dev-12",
+      "detector": "binary",
+      "file": "artifacts/cipher-static",
+      "inner": null,
+      "kind": "implementation",
+      "line": null,
+      "expected": "aes",
+      "key_size": 128,
+      "risk": "QUANTUM_WEAKENED",
+      "tags": [
+        "static",
+        "Os"
+      ],
+      "note": "own AES-128, S-box + inverse S-box tables",
+      "got_risk": "UNKNOWN",
+      "got_key_size": null
+    }
+  ],
   "label_policy_drift": [],
   "scan_errors": []
 }

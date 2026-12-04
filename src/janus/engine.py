@@ -9,10 +9,13 @@ from pathlib import Path
 from janus import __version__
 from janus.core.classifier import Classifier, default_classifier
 from janus.core.models import Asset, Finding, ScanError, ScanResult, finding_id
-from janus.detectors.base import Detector
+from janus.detectors.base import Detector, PartialDetection
+from janus.detectors.binary.detector import BinaryAnalyzer, BinaryDetector
 from janus.detectors.certs.detector import CertificateDetector
 from janus.detectors.config.detector import ConfigDetector
 from janus.detectors.deps.detector import DependencyDetector
+from janus.detectors.firmware.detector import FirmwareDetector
+from janus.detectors.firmware.safe_extract import ExtractionLimits
 from janus.detectors.source.detector import SourceDetector
 
 DEFAULT_EXCLUDES = frozenset(
@@ -35,8 +38,17 @@ DEFAULT_EXCLUDES = frozenset(
 )
 
 
-def default_detectors() -> list[Detector]:
-    return [SourceDetector(), DependencyDetector(), CertificateDetector(), ConfigDetector()]
+def default_detectors(extract_firmware: ExtractionLimits | None = None) -> list[Detector]:
+    """All detectors. Firmware is unpacked (sandboxed, ADR-0009) only if limits are given."""
+    analyzer = BinaryAnalyzer()
+    return [
+        SourceDetector(),
+        DependencyDetector(),
+        CertificateDetector(),
+        ConfigDetector(),
+        BinaryDetector(analyzer),
+        FirmwareDetector(extract_firmware, analyzer=analyzer),
+    ]
 
 
 def iter_files(root: Path, excludes: frozenset[str] = DEFAULT_EXCLUDES) -> Iterator[Path]:
@@ -57,12 +69,13 @@ def scan(
     *,
     detectors: Sequence[Detector] | None = None,
     classifier: Classifier | None = None,
+    extract_firmware: ExtractionLimits | None = None,
 ) -> ScanResult:
     """Scan ``target`` (file or directory) and return a classified ScanResult."""
     target = target.resolve()
     if not target.exists():
         raise FileNotFoundError(f"scan target does not exist: {target}")
-    dets = list(detectors) if detectors is not None else default_detectors()
+    dets = list(detectors) if detectors is not None else default_detectors(extract_firmware)
     clf = classifier or default_classifier()
     started = datetime.now(UTC)
     root = target if target.is_dir() else target.parent
@@ -77,6 +90,9 @@ def scan(
                 if not det.accepts(path):
                     continue
                 observations = list(det.detect(path, rel))
+            except PartialDetection as exc:
+                errors.append(ScanError(detector=det.name, path=rel, message=str(exc)))
+                observations = exc.observations
             except Exception as exc:  # one bad file must never abort the whole scan
                 errors.append(
                     ScanError(detector=det.name, path=rel, message=f"{type(exc).__name__}: {exc}")

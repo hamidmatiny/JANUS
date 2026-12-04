@@ -220,6 +220,9 @@ class _Builder:
         if api:
             occ["symbol"] = api
         ctx = [f"detector={f.detector}"]
+        kind = f.crypto_asset.properties.get("evidence_kind")
+        if kind:
+            ctx.append(f"evidence_kind={kind}")
         if f.crypto_asset.library:
             lib = f.crypto_asset.library
             ver = f.crypto_asset.library_version

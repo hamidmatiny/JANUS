@@ -42,10 +42,10 @@ binaries-manifest: ## (Re)write the SHA-256 manifest from a fresh build (only wh
 	$(DOCKER_BUILD_RUN)
 	cd $(BENCH_OUT) && find . -type f | LC_ALL=C sort | xargs shasum -a 256 > ../../benchmarks/binaries/manifest.sha256
 
-benchmark: ## Score the dev set (benchmarks/corpus) -> benchmarks/results.json (+ README block)
+benchmark: binaries ## Score the dev set (benchmarks/corpus) -> benchmarks/results.json (+ README block)
 	uv run python scripts/benchmark.py
 
-holdout: ## Score the held-out set at phase boundaries only (ADR-0006 am. 1)
+holdout: binaries ## Score the held-out set at phase boundaries only (ADR-0006 am. 1)
 	uv run python scripts/benchmark.py --holdout
 
 metrics: ## Regenerate metrics/metrics.json from real runs

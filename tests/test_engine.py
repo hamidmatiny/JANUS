@@ -105,7 +105,9 @@ def test_detector_errors_become_scan_errors(tmp_path: Path) -> None:
 
 
 def test_default_detectors() -> None:
-    assert [d.name for d in default_detectors()] == ["source", "deps", "certs", "config"]
+    assert [d.name for d in default_detectors()] == [
+        "source", "deps", "certs", "config", "binary", "firmware",
+    ]  # fmt: skip
 
 
 def test_base_helpers(tmp_path: Path) -> None:

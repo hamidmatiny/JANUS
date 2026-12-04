@@ -4,6 +4,7 @@ Thin shell over the engine (ADR-0001): no detection or classification logic live
 Commands not built yet exit with code 3 and name the phase that adds them.
 """
 
+from collections import Counter
 from pathlib import Path
 from typing import Annotated, NoReturn
 
@@ -14,11 +15,13 @@ from rich.table import Table
 
 from janus import __version__
 from janus.cbom import CbomValidationError
-from janus.core.models import QuantumRisk, ScanResult
+from janus.core.models import Finding, QuantumRisk, ScanResult
 from janus.core.rules import load_ruleset
+from janus.detectors.firmware.safe_extract import ExtractionLimits
 from janus.engine import scan as run_scan
 from janus.report import REPORT_FORMATS, ReportFormat, render
 
+IMPLEMENTATION_KINDS = frozenset({"constant", "string", "static-symbol"})
 EXIT_FAILURE = 1
 EXIT_USAGE = 2
 EXIT_NOT_IMPLEMENTED = 3
@@ -72,33 +75,51 @@ _RISK_STYLE = {
 }
 
 
+def _evidence_kind(f: Finding) -> str:
+    return f.crypto_asset.properties.get("evidence_kind", "")
+
+
 def _print_table(result: ScanResult, console: Console) -> None:
+    linked = [f for f in result.findings if _evidence_kind(f) == "linked-library"]
+    findings = [f for f in result.findings if _evidence_kind(f) != "linked-library"]
     table = Table(title=f"JANUS scan: {result.target}", show_lines=False)
     for col in ("Location", "Algorithm", "Key size", "Risk", "CNSA 2.0", "Detector"):
         table.add_column(col, overflow="fold")
-    for f in result.findings:
+    for f in findings:
         loc = f.location.path or f.location.endpoint or ""
         if f.location.line:
             loc += f":{f.location.line}"
         risk = f.quantum_risk
+        algo = f.classification.display_name
+        if _evidence_kind(f) in IMPLEMENTATION_KINDS:
+            algo += " (implementation present)"
         table.add_row(
             loc,
-            f.classification.display_name,
+            algo,
             str(f.classification.key_size or "-"),
             f"[{_RISK_STYLE[risk]}]{risk.value}[/]",
             "yes" if f.cnsa2_compliant else "no",
             f.detector,
         )
     console.print(table)
-    counts = ", ".join(f"{risk.value}={n}" for risk, n in result.counts_by_risk().items())
-    console.print(f"{len(result.findings)} findings ({counts}); rules {result.rules_version}")
+    counts = Counter(f.quantum_risk for f in findings)
+    summary = ", ".join(f"{r.value}={counts.get(r, 0)}" for r in QuantumRisk)
+    console.print(f"{len(findings)} findings ({summary}); rules {result.rules_version}")
+    if linked:
+        libs = Table(title="Dynamically linked crypto libraries (DT_NEEDED)")
+        for col in ("Binary", "Library", "Soname"):
+            libs.add_column(col, overflow="fold")
+        for f in linked:
+            libs.add_row(f.location.path or "", f.crypto_asset.library or "", f.crypto_asset.name)
+        console.print(libs)
+        console.print(f"{len(linked)} linked crypto libraries (reported separately, not usage)")
     for err in result.errors:
         console.print(f"[yellow]warning[/]: {err.detector} {err.path}: {err.message}")
 
 
-def _run_scan(target: Path) -> ScanResult:
+def _run_scan(target: Path, *, extract_firmware: bool = False) -> ScanResult:
     try:
-        return run_scan(target)
+        return run_scan(target, extract_firmware=ExtractionLimits() if extract_firmware else None)
     except FileNotFoundError as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(code=EXIT_USAGE) from exc
@@ -133,13 +154,21 @@ def scan(
             "--format", "-f", help="Console output: table | json | cyclonedx | markdown | none"
         ),
     ] = "table",
+    extract_firmware: Annotated[
+        bool,
+        typer.Option(
+            "--extract-firmware",
+            help="Unpack firmware images with unblob inside a locked-down Docker container "
+            "(ADR-0009). Without it, firmware is only scanned as raw bytes.",
+        ),
+    ] = False,
 ) -> None:
     """Scan a target for cryptography and classify every finding by quantum risk."""
     if fmt not in SCAN_FORMATS:
         raise typer.BadParameter(
             f"must be one of: {', '.join(SCAN_FORMATS)}", param_hint="--format"
         )
-    result = _run_scan(target)
+    result = _run_scan(target, extract_firmware=extract_firmware)
     if output is not None:
         output.write_text(result.model_dump_json(indent=2) + "\n", encoding="utf-8")
     if fmt == "json":

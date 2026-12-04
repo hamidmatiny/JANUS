@@ -18,6 +18,10 @@ from janus.core.models import Primitive
 BENCH = Path(__file__).parent.parent / "benchmarks"
 CORPUS = BENCH / "corpus"
 HOLDOUT = BENCH / "holdout"
+MANIFEST = {
+    line.split()[1].rsplit("/", 1)[-1]
+    for line in (BENCH / "binaries" / "manifest.sha256").read_text(encoding="utf-8").splitlines()
+}
 
 PY = """\
 import hashlib
@@ -190,14 +194,25 @@ def test_real_corpus_labels_are_well_formed(root: Path) -> None:
         doc = load_labels(path)
         assert doc.item == path.parent.name
         for clean in doc.clean_files:
-            assert (path.parent / clean).is_file(), clean
+            if clean.startswith("artifacts/"):
+                assert Path(clean).name in MANIFEST, clean
+            else:
+                assert (path.parent / clean).is_file(), clean
         for lb in doc.labels:
             target = path.parent / lb.file
-            assert target.is_file(), (lb.id, lb.file)
-            n_lines = len(target.read_text(encoding="utf-8").splitlines())
-            assert all(1 <= ln <= n_lines for ln in (lb.lines or ())), lb.id
+            if lb.file.startswith("artifacts/"):
+                # built reproducibly, gitignored: must be in the committed SHA-256 manifest
+                assert target.name in MANIFEST, (lb.id, lb.file)
+            else:
+                assert target.is_file(), (lb.id, lb.file)
+                n_lines = len(target.read_text(encoding="utf-8").splitlines())
+                assert all(1 <= ln <= n_lines for ln in (lb.lines or ())), lb.id
+            if lb.kind == "linked-library":
+                continue
             if lb.detector == "deps":
                 assert lb.package in target.read_text(encoding="utf-8"), lb.id
+                continue
+            if lb.rule_id is None and lb.name is None:  # pragma: no cover - validator guards
                 continue
             c = clf.classify(
                 lb.rule_id or lb.name,
@@ -227,3 +242,16 @@ def test_holdout_has_enough_labels_and_the_hard_case_tags() -> None:
     tags = {t for lb in labels for t in lb.tags}
     assert {"cross-function", "wrapper", "alias", "constant", "mixed-config", "no-rule"} <= tags
     assert all(load_labels(p).clean_files for p in HOLDOUT.glob("*/labels.yaml"))
+
+
+def test_binary_labels_cover_the_requested_build_variety() -> None:
+    tags = {
+        t
+        for p in (CORPUS / "bin-dev" / "labels.yaml", HOLDOUT / "bin-holdout" / "labels.yaml")
+        for lb in load_labels(p).labels
+        for t in lb.tags
+    }
+    assert {"O0", "O2", "Os", "static", "dynamic", "stripped"} <= tags
+    holdout_files = {lb.file for lb in load_labels(HOLDOUT / "bin-holdout" / "labels.yaml").labels}
+    dev_files = {lb.file for lb in load_labels(CORPUS / "bin-dev" / "labels.yaml").labels}
+    assert not holdout_files & dev_files  # different programs/artifacts

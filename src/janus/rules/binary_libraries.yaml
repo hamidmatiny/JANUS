@@ -1,0 +1,49 @@
+# JANUS crypto shared libraries and static-library banners (ADR-0008). Recognition data only.
+#   id       : matches source_apis.yaml c_libraries ids where one exists (API-rule gate)
+#   sonames  : regexes over DT_NEEDED entries (dynamic linkage -> evidence_kind linked-library)
+#   banners  : regexes over printable strings in the file (static linkage -> evidence_kind string);
+#              group 1, if present, is the version
+schema_version: 1
+version: "2026.12.0"
+
+libraries:
+  - id: openssl
+    name: OpenSSL
+    sonames: ['^libcrypto\.so(?:\.|$)', '^libssl\.so(?:\.|$)']
+    banners: ['OpenSSL (\d+\.\d+\.\d+[a-z]?) +\d{1,2} [A-Z][a-z]{2} \d{4}']
+    source: "OPENSSL_VERSION_TEXT format (include/openssl/opensslv.h)."
+  - id: mbedtls
+    name: Mbed TLS
+    sonames: ['^libmbedcrypto\.so(?:\.|$)', '^libmbedtls\.so(?:\.|$)', '^libmbedx509\.so(?:\.|$)']
+    banners: ['[Mm]bed TLS (\d+\.\d+\.\d+)']
+    source: "MBEDTLS_VERSION_STRING_FULL (include/mbedtls/build_info.h)."
+  - id: wolfssl
+    name: wolfSSL
+    sonames: ['^libwolfssl\.so(?:\.|$)']
+    banners: []
+    source: "wolfSSL shared library name."
+  - id: libsodium
+    name: libsodium
+    sonames: ['^libsodium\.so(?:\.|$)']
+    banners: []
+    source: "libsodium shared library name."
+  - id: liboqs
+    name: liboqs
+    sonames: ['^liboqs\.so(?:\.|$)']
+    banners: []
+    source: "Open Quantum Safe liboqs shared library name."
+  - id: gnutls
+    name: GnuTLS
+    sonames: ['^libgnutls\.so(?:\.|$)']
+    banners: []
+    source: "GnuTLS shared library name."
+  - id: nettle
+    name: Nettle
+    sonames: ['^libnettle\.so(?:\.|$)', '^libhogweed\.so(?:\.|$)']
+    banners: []
+    source: "Nettle / hogweed shared library names."
+  - id: libgcrypt
+    name: Libgcrypt
+    sonames: ['^libgcrypt\.so(?:\.|$)']
+    banners: []
+    source: "Libgcrypt shared library name."

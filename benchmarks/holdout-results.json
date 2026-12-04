@@ -1,28 +1,37 @@
 {
   "set": "holdout",
-  "generated_at": "2026-12-04T15:57:48+00:00",
-  "git_commit": "aef91d5",
+  "generated_at": "2026-12-04T17:59:56+00:00",
+  "git_commit": "1fa6bf0",
   "janus_version": "0.1.0",
   "schema_version": 1,
   "rules_version": "2026.12.4",
   "corpus": {
     "path": "holdout",
-    "items": 6,
-    "labels": 96,
-    "files": 23,
+    "items": 7,
+    "labels": 125,
+    "files": 29,
     "label_policy_versions": [
-      "2026.12.2"
+      "2026.12.2",
+      "2026.12.4"
     ]
   },
   "overall": {
-    "tp": 81,
+    "tp": 108,
     "fp": 2,
-    "fn": 15,
-    "precision": 0.9759,
-    "recall": 0.8438,
-    "f1": 0.905
+    "fn": 17,
+    "precision": 0.9818,
+    "recall": 0.864,
+    "f1": 0.9191
   },
   "per_detector": {
+    "binary": {
+      "tp": 12,
+      "fp": 0,
+      "fn": 2,
+      "precision": 1.0,
+      "recall": 0.8571,
+      "f1": 0.9231
+    },
     "certs": {
       "tp": 4,
       "fp": 0,
@@ -47,6 +56,14 @@
       "recall": 0.7692,
       "f1": 0.8696
     },
+    "firmware": {
+      "tp": 15,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
     "source": {
       "tp": 41,
       "fp": 2,
@@ -58,36 +75,36 @@
   },
   "per_risk_class": {
     "BROKEN_CLASSICAL": {
-      "tp": 9,
-      "fp": 0,
-      "fn": 3,
-      "precision": 1.0,
-      "recall": 0.75,
+      "tp": 15,
+      "fp": 1,
+      "fn": 4,
+      "precision": 0.9375,
+      "recall": 0.7895,
       "f1": 0.8571
     },
     "QUANTUM_VULNERABLE": {
-      "tp": 31,
+      "tp": 36,
       "fp": 1,
       "fn": 4,
-      "precision": 0.9688,
-      "recall": 0.8857,
-      "f1": 0.9254
+      "precision": 0.973,
+      "recall": 0.9,
+      "f1": 0.9351
     },
     "QUANTUM_WEAKENED": {
-      "tp": 9,
+      "tp": 13,
       "fp": 0,
-      "fn": 4,
+      "fn": 7,
       "precision": 1.0,
-      "recall": 0.6923,
-      "f1": 0.8182
+      "recall": 0.65,
+      "f1": 0.7879
     },
     "PQC_SAFE": {
-      "tp": 9,
+      "tp": 12,
       "fp": 0,
       "fn": 2,
       "precision": 1.0,
-      "recall": 0.8182,
-      "f1": 0.9
+      "recall": 0.8571,
+      "f1": 0.9231
     },
     "HYBRID": {
       "tp": 3,
@@ -98,15 +115,57 @@
       "f1": 1.0
     },
     "UNKNOWN": {
-      "tp": 7,
-      "fp": 4,
-      "fn": 2,
-      "precision": 0.6364,
-      "recall": 0.7778,
-      "f1": 0.7
+      "tp": 9,
+      "fp": 6,
+      "fn": 3,
+      "precision": 0.6,
+      "recall": 0.75,
+      "f1": 0.6667
+    }
+  },
+  "per_kind": {
+    "implementation": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1": 0.8571
+    },
+    "linked-library": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "usage": {
+      "tp": 101,
+      "fp": 2,
+      "fn": 16,
+      "precision": 0.9806,
+      "recall": 0.8632,
+      "f1": 0.9182
     }
   },
   "per_tag": {
+    "O0": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 2,
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1": 0.8571
+    },
+    "O2": {
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
     "alias": {
       "tp": 1,
       "fp": 0,
@@ -114,6 +173,22 @@
       "precision": 1.0,
       "recall": 0.1667,
       "f1": 0.2857
+    },
+    "arg-only": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.6667,
+      "f1": 0.8
+    },
+    "arm64": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
     },
     "constant": {
       "tp": 4,
@@ -139,6 +214,30 @@
       "recall": 1.0,
       "f1": 1.0
     },
+    "dynamic": {
+      "tp": 13,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.9286,
+      "f1": 0.963
+    },
+    "firmware-cpio-gz": {
+      "tp": 15,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "inline-constants": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": null,
+      "recall": 0.0,
+      "f1": null
+    },
     "mixed-config": {
       "tp": 15,
       "fp": 0,
@@ -154,6 +253,22 @@
       "precision": null,
       "recall": 0.0,
       "f1": null
+    },
+    "static": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1": 0.8571
+    },
+    "stripped": {
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
     },
     "wildcard-import": {
       "tp": 11,
@@ -173,12 +288,42 @@
     }
   },
   "key_size_accuracy": {
-    "correct": 17,
-    "total": 24,
-    "accuracy": 0.7083
+    "correct": 19,
+    "total": 28,
+    "accuracy": 0.6786
   },
   "clean_file_false_positives": 0,
   "items": {
+    "bin-holdout": {
+      "labels": 29,
+      "findings": 27,
+      "overall": {
+        "tp": 27,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.931,
+        "f1": 0.9643
+      },
+      "per_detector": {
+        "binary": {
+          "tp": 12,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.8571,
+          "f1": 0.9231
+        },
+        "firmware": {
+          "tp": 15,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      }
+    },
     "cpp-gateway": {
       "labels": 11,
       "findings": 11,
@@ -361,6 +506,6 @@
     }
   },
   "scan_errors": 0,
-  "misses_total": 15,
+  "misses_total": 17,
   "label_policy_drift_total": 0
 }

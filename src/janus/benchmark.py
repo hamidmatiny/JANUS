@@ -17,10 +17,22 @@ from pydantic import BaseModel, ConfigDict, Field, PositiveInt, model_validator
 from janus.core.classifier import Classifier, default_classifier
 from janus.core.models import Primitive, QuantumRisk, ScanResult
 from janus.core.rules import normalise
+from janus.detectors.firmware.safe_extract import ExtractionLimits
 from janus.engine import scan
 
 DEPS = "deps"
 LABELS_FILE = "labels.yaml"
+INNER_SEP = "!/"  # firmware findings: "<image>!/<path inside the image>" (ADR-0009)
+Kind = Literal["usage", "implementation", "linked-library"]
+# ADR-0008 evidence kinds -> benchmark kinds. Only imported APIs (and all non-binary findings)
+# count as usage; constants/banners/static symbols mean "implementation present".
+KIND_OF_EVIDENCE: dict[str, Kind] = {
+    "linked-library": "linked-library",
+    "imported-api": "usage",
+    "static-symbol": "implementation",
+    "constant": "implementation",
+    "string": "implementation",
+}
 Json = dict[str, Any]
 
 
@@ -38,6 +50,8 @@ class Label(BaseModel):
     parameter_set: str | None = None
     usage: Primitive | None = None
     risk: QuantumRisk | None = None
+    kind: Kind = "usage"
+    inner: str | None = None  # suffix of the path inside a firmware image
     tags: list[str] = Field(default_factory=list)
     note: str | None = None
 
@@ -46,6 +60,9 @@ class Label(BaseModel):
         if self.detector == DEPS:
             if not self.package:
                 raise ValueError(f"{self.id}: dependency labels need 'package'")
+        elif self.kind == "linked-library":
+            if self.name is None:
+                raise ValueError(f"{self.id}: linked-library labels need 'name' (the soname)")
         elif (self.rule_id is None) == (self.name is None):
             raise ValueError(f"{self.id}: set exactly one of 'rule_id' or 'name'")
         elif self.risk is None:
@@ -94,6 +111,8 @@ class Prediction:
     key_size: int | None
     risk: QuantumRisk | None
     evidence: str | None
+    kind: Kind = "usage"
+    inner: str | None = None
 
 
 def _round(value: float | None) -> float | None:
@@ -122,17 +141,33 @@ class Counts:
 
 def predictions(result: ScanResult) -> list[Prediction]:
     out: list[Prediction] = []
-    seen_deps: set[tuple[str, int | None]] = set()
+    seen_deps: set[tuple[str, str | None, int | None]] = set()
     for i, f in enumerate(result.findings):
-        path = f.location.path or f.location.endpoint or ""
-        if f.detector == DEPS:
-            key = (path, f.location.line)
+        raw_path = f.location.path or f.location.endpoint or ""
+        path, sep, inner_path = raw_path.partition(INNER_SEP)
+        inner = inner_path if sep else None
+        props = f.crypto_asset.properties
+        kind = KIND_OF_EVIDENCE.get(props.get("evidence_kind", ""), "usage")
+        is_deps = f.detector == DEPS or props.get("inner_detector") == DEPS
+        if is_deps:
+            key = (path, inner, f.location.line)
             if key in seen_deps:
                 continue
             seen_deps.add(key)
-            pkg = f.crypto_asset.properties.get("package", f.crypto_asset.name)
+            pkg = props.get("package", f.crypto_asset.name)
             out.append(
-                Prediction(i, DEPS, path, f.location.line, None, pkg, None, None, f.evidence)
+                Prediction(
+                    i,
+                    f.detector,
+                    path,
+                    f.location.line,
+                    None,
+                    pkg,
+                    None,
+                    None,
+                    f.evidence,
+                    inner=inner,
+                )
             )
             continue
         c = f.classification
@@ -145,21 +180,33 @@ def predictions(result: ScanResult) -> list[Prediction]:
                 c.rule_id,
                 normalise(f.crypto_asset.name),
                 c.key_size,
-                c.quantum_risk,
+                None if kind == "linked-library" else c.quantum_risk,
                 f.evidence,
+                kind=kind,
+                inner=inner,
             )
         )
     return out
 
 
+def _inner_matches(label: Label, pred: Prediction) -> bool:
+    if label.inner is None:
+        return pred.inner is None
+    if pred.inner is None:
+        return False
+    return pred.inner == label.inner or pred.inner.endswith("/" + label.inner)
+
+
 def _matches(label: Label, pred: Prediction) -> bool:
     if label.detector != pred.detector or label.file != pred.file:
+        return False
+    if label.kind != pred.kind or not _inner_matches(label, pred):
         return False
     lines = label.lines
     if lines is not None and pred.line not in lines:
         return False
-    if label.detector == DEPS:
-        return True
+    if label.package is not None:
+        return pred.rule_id is None and pred.risk is None and pred.kind == "usage"
     if label.rule_id is not None:
         return pred.rule_id == label.rule_id
     return pred.rule_id is None and label.name is not None and pred.name == normalise(label.name)
@@ -189,6 +236,7 @@ class Score:
     per_detector: dict[str, Counts] = field(default_factory=lambda: defaultdict(Counts))
     per_risk: dict[str, Counts] = field(default_factory=lambda: defaultdict(Counts))
     per_tag: dict[str, Counts] = field(default_factory=lambda: defaultdict(Counts))
+    per_kind: dict[str, Counts] = field(default_factory=lambda: defaultdict(Counts))
     key_size_total: int = 0
     key_size_correct: int = 0
     clean_file_fps: int = 0
@@ -211,6 +259,8 @@ def _label_ref(item: str, lb: Label) -> Json:
         "label": lb.id,
         "detector": lb.detector,
         "file": lb.file,
+        "inner": lb.inner,
+        "kind": lb.kind,
         "line": lb.line,
         "expected": lb.rule_id or lb.name or lb.package,
         "key_size": lb.key_size,
@@ -221,18 +271,21 @@ def _label_ref(item: str, lb: Label) -> Json:
 
 
 def score_item(
-    item_dir: Path, score: Score, classifier: Classifier | None = None
+    item_dir: Path,
+    score: Score,
+    classifier: Classifier | None = None,
+    extract_firmware: ExtractionLimits | None = None,
 ) -> tuple[LabelFile, ScanResult]:
     """Scan one corpus item and add its counts to ``score``."""
     clf = classifier or default_classifier()
     labels = load_labels(item_dir / LABELS_FILE)
-    result = scan(item_dir, classifier=clf)
+    result = scan(item_dir, classifier=clf, extract_firmware=extract_firmware)
     preds = [p for p in predictions(result) if p.file != LABELS_FILE]
     item = labels.item
     score.errors += [{"item": item, **e.model_dump()} for e in result.errors]
 
     for lb in labels.labels:  # labels must agree with the current policy
-        if lb.detector == DEPS:
+        if lb.detector == DEPS or lb.package is not None or lb.kind == "linked-library":
             continue
         c = clf.classify(
             lb.rule_id or lb.name,
@@ -254,6 +307,11 @@ def score_item(
     for lb in labels.labels:
         pred = pairs.get(lb.id)
         det = score.per_detector[lb.detector]
+        kind_counts = score.per_kind[lb.kind]
+        if pred is None:
+            kind_counts.fn += 1
+        else:
+            kind_counts.tp += 1
         for tag in lb.tags:
             tag_counts = score.per_tag[tag]
             if pred is None:
@@ -266,10 +324,11 @@ def score_item(
                 score.per_risk[lb.risk.value].fn += 1
             near = sorted(
                 {
-                    p.rule_id or p.name
+                    (p.rule_id or p.name) + ("" if p.kind == lb.kind else f" [{p.kind}]")
                     for p in preds
                     if p.detector == lb.detector
                     and p.file == lb.file
+                    and (lb.inner is None or _inner_matches(lb, p))
                     and (lb.lines is None or p.line in lb.lines)
                     and p.index not in matched_preds
                 }
@@ -301,6 +360,7 @@ def score_item(
         if pred.index in matched_preds:
             continue
         score.per_detector[pred.detector].fp += 1
+        score.per_kind[pred.kind].fp += 1
         if pred.risk is not None:
             score.per_risk[pred.risk.value].fp += 1
         in_clean = pred.file in clean
@@ -310,6 +370,8 @@ def score_item(
                 "item": item,
                 "detector": pred.detector,
                 "file": pred.file,
+                "inner": pred.inner,
+                "kind": pred.kind,
                 "line": pred.line,
                 "got": pred.rule_id or pred.name,
                 "key_size": pred.key_size,
@@ -321,8 +383,15 @@ def score_item(
     return labels, result
 
 
-def run_benchmark(corpus: Path, classifier: Classifier | None = None) -> Json:
-    """Score every ``<corpus>/<item>/labels.yaml`` and return the results document."""
+def run_benchmark(
+    corpus: Path,
+    classifier: Classifier | None = None,
+    extract_firmware: ExtractionLimits | None = None,
+) -> Json:
+    """Score every ``<corpus>/<item>/labels.yaml`` and return the results document.
+
+    Pass ``extract_firmware`` to unpack firmware items in the sandbox (ADR-0009).
+    """
     clf = classifier or default_classifier()
     score = Score()
     items: dict[str, Json] = {}
@@ -330,7 +399,7 @@ def run_benchmark(corpus: Path, classifier: Classifier | None = None) -> Json:
     policies: set[str] = set()
     for labels_path in sorted(corpus.glob(f"*/{LABELS_FILE}")):
         item_score = Score()
-        labels, result = score_item(labels_path.parent, item_score, clf)
+        labels, result = score_item(labels_path.parent, item_score, clf, extract_firmware)
         policies.add(labels.policy_version)
         n_labels += len(labels.labels)
         n_files += sum(1 for p in labels_path.parent.rglob("*") if p.is_file()) - 1
@@ -356,6 +425,7 @@ def run_benchmark(corpus: Path, classifier: Classifier | None = None) -> Json:
         "overall": score.overall().as_dict(),
         "per_detector": {k: v.as_dict() for k, v in sorted(score.per_detector.items())},
         "per_risk_class": {r: score.per_risk[r].as_dict() for r in risk_order},
+        "per_kind": {k: v.as_dict() for k, v in sorted(score.per_kind.items())},
         "per_tag": {k: v.as_dict() for k, v in sorted(score.per_tag.items())},
         "key_size_accuracy": {
             "correct": score.key_size_correct,
@@ -379,6 +449,7 @@ def _merge(into: Score, other: Score) -> None:
         (other.per_detector, into.per_detector),
         (other.per_risk, into.per_risk),
         (other.per_tag, into.per_tag),
+        (other.per_kind, into.per_kind),
     ):
         for k, c in src.items():
             d = dst[k]

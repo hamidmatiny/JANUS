@@ -1,0 +1,92 @@
+# JANUS binary constant signatures (ADR-0008). Recognition data only: a hit means
+# "an implementation of <algorithm> is present", never "used here", and never assigns risk.
+#
+# Each entry: a contiguous run of a published constant table. The scanner searches the
+# little- and big-endian encodings of `values` (word_bits 32/64), or the bytes as given
+# (word_bits 8 / ascii); `reversible` also searches the reversed word order (bignum limbs).
+# Runs are >= 16 bytes so random data does not match.
+# Tests re-derive every value that has a mathematical definition (S-box, cube/square roots of
+# primes, |sin|, Keccak LFSR), so a typo here fails CI.
+schema_version: 1
+version: "2026.12.0"
+
+signatures:
+  - id: aes-sbox
+    algorithm: AES
+    word_bits: 8
+    values: [0x63, 0x7c, 0x77, 0x7b, 0xf2, 0x6b, 0x6f, 0xc5, 0x30, 0x01, 0x67, 0x2b, 0xfe, 0xd7, 0xab, 0x76,
+             0xca, 0x82, 0xc9, 0x7d, 0xfa, 0x59, 0x47, 0xf0, 0xad, 0xd4, 0xa2, 0xaf, 0x9c, 0xa4, 0x72, 0xc0]
+    source: "FIPS 197 section 5.1.1, S-box (first two rows)."
+
+  - id: aes-inv-sbox
+    algorithm: AES
+    word_bits: 8
+    values: [0x52, 0x09, 0x6a, 0xd5, 0x30, 0x36, 0xa5, 0x38, 0xbf, 0x40, 0xa3, 0x9e, 0x81, 0xf3, 0xd7, 0xfb,
+             0x7c, 0xe3, 0x39, 0x82, 0x9b, 0x2f, 0xff, 0x87, 0x34, 0x8e, 0x43, 0x44, 0xc4, 0xde, 0xe9, 0xcb]
+    source: "FIPS 197 section 5.3.2, inverse S-box (first two rows)."
+
+  - id: aes-te0
+    algorithm: AES
+    word_bits: 32
+    values: [0xc66363a5, 0xf87c7c84, 0xee777799, 0xf67b7b8d]
+    source: "AES T-table Te0 (S-box x MixColumns), as in OpenSSL/BearSSL table implementations."
+
+  - id: sha256-k
+    algorithm: SHA-256
+    word_bits: 32
+    values: [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5]
+    source: "FIPS 180-4 section 4.2.2 (cube roots of the first primes). Shared by SHA-224."
+
+  - id: sha256-h0
+    algorithm: SHA-256
+    word_bits: 32
+    values: [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a]
+    source: "FIPS 180-4 section 5.3.3 initial hash value (square roots of the first primes)."
+
+  - id: sha512-k
+    algorithm: SHA-512
+    word_bits: 64
+    values: [0x428a2f98d728ae22, 0x7137449123ef65cd, 0xb5c0fbcfec4d3b2f, 0xe9b5dba58189dbbc]
+    source: "FIPS 180-4 section 4.2.3. Shared by SHA-384 and SHA-512/t (same class policy-wise for 384/512)."
+
+  - id: sha1-h0
+    algorithm: SHA-1
+    word_bits: 32
+    values: [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476, 0xc3d2e1f0]
+    source: "FIPS 180-4 section 5.3.1. NOTE: identical to RIPEMD-160's initial value; first four words are MD5's."
+
+  - id: md5-t
+    algorithm: MD5
+    word_bits: 32
+    values: [0xd76aa478, 0xe8c7b756, 0x242070db, 0xc1bdceee, 0xf57c0faf, 0x4787c62a, 0xa8304613, 0xfd469501]
+    source: "RFC 1321 section 3.4, T[i] = floor(2^32 * |sin(i)|), i = 1..8."
+
+  - id: chacha-sigma
+    algorithm: ChaCha20
+    ascii: "expand 32-byte k"
+    source: "RFC 8439 section 2.3 constant. NOTE: shared with Salsa20/XSalsa20 (same 'sigma')."
+
+  - id: des-sbox1
+    algorithm: DES
+    word_bits: 8
+    values: [14, 4, 13, 1, 2, 15, 11, 8, 3, 10, 6, 12, 5, 9, 0, 7]
+    source: "FIPS 46-3 S-box S1, row 0 (byte-table form)."
+
+  - id: blowfish-p
+    algorithm: Blowfish
+    word_bits: 32
+    values: [0x243f6a88, 0x85a308d3, 0x13198a2e, 0x03707344]
+    source: "Schneier 1993, P-array initialised from the hex digits of pi."
+
+  - id: keccak-rc
+    algorithm: Keccak (SHA-3 / SHAKE family)
+    word_bits: 64
+    values: [0x0000000000000001, 0x0000000000008082, 0x800000000000808a, 0x8000000080008000]
+    source: "FIPS 202 section 3.2.5 round constants. Family only: digest size is not recoverable, so this classifies UNKNOWN."
+
+  - id: p256-prime
+    algorithm: P-256
+    word_bits: 64
+    values: [0xffffffff00000001, 0x0000000000000000, 0x00000000ffffffff, 0xffffffffffffffff]
+    reversible: true  # bignum limbs are usually stored least-significant first
+    source: "FIPS 186-5 / SEC 2 secp256r1 field prime p, as four 64-bit limbs (most significant first)."
