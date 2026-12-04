@@ -1,13 +1,14 @@
 """Scan engine (ADR-0005): walk a target, run detectors, classify, build a ScanResult."""
 
 import os
+from collections import Counter
 from collections.abc import Iterator, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
 from janus import __version__
 from janus.core.classifier import Classifier, default_classifier
-from janus.core.models import Asset, Finding, ScanError, ScanResult
+from janus.core.models import Asset, Finding, ScanError, ScanResult, finding_id
 from janus.detectors.base import Detector
 from janus.detectors.certs.detector import CertificateDetector
 from janus.detectors.config.detector import ConfigDetector
@@ -90,8 +91,15 @@ def scan(
                     id=asset_id, name=f"{target.name} ({det.asset_kind.value})", kind=det.asset_kind
                 ),
             )
+            seen: Counter[str] = Counter()
             for obs in observations:
-                finding = Finding(
+                # Identical observations at one location are separate occurrences (one finding
+                # per occurrence, e.g. ECDHE in two suites of one cipher string), never merged.
+                base = finding_id(det.name, obs.location, obs.crypto)
+                seen[base] += 1
+                fid = finding_id(det.name, obs.location, obs.crypto, seen[base])
+                findings[fid] = Finding(
+                    id=fid,
                     detector=det.name,
                     asset_id=asset_id,
                     crypto_asset=obs.crypto,
@@ -100,7 +108,6 @@ def scan(
                     evidence=obs.evidence,
                     confidence=obs.confidence,
                 )
-                findings.setdefault(finding.id, finding)
 
     ordered = sorted(
         findings.values(),

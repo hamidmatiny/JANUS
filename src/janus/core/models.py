@@ -164,9 +164,14 @@ class Asset(_Model):
     )
 
 
-def finding_id(detector: str, location: Location, crypto: CryptoAsset) -> str:
-    """Stable identifier so the same finding has the same id across scans (needed by diff)."""
-    parts = (
+def finding_id(detector: str, location: Location, crypto: CryptoAsset, occurrence: int = 1) -> str:
+    """Stable identifier so the same finding has the same id across scans (needed by diff).
+
+    ``occurrence`` distinguishes repeats of an identical observation at the same location
+    (e.g. ``ECDHE`` named by two suites of one cipher string). The first occurrence keeps the
+    plain id, so ids of non-repeated findings do not change.
+    """
+    parts: tuple[str, ...] = (
         detector,
         location.path or "",
         str(location.line or ""),
@@ -177,6 +182,8 @@ def finding_id(detector: str, location: Location, crypto: CryptoAsset) -> str:
         str(crypto.key_size or ""),
         crypto.parameter_set or "",
     )
+    if occurrence > 1:
+        parts = (*parts, f"#{occurrence}")
     return hashlib.sha256("\x1f".join(parts).encode()).hexdigest()[:16]
 
 

@@ -1,13 +1,20 @@
 """Scan engine tests."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Iterator
 from pathlib import Path
 from typing import ClassVar
 
 import pytest
 
-from janus.core.models import AssetKind, CryptoAsset, Location, QuantumRisk, ScanResult
+from janus.core.models import (
+    AssetKind,
+    CryptoAsset,
+    Location,
+    QuantumRisk,
+    ScanResult,
+    finding_id,
+)
 from janus.detectors.base import Detector, Observation, evidence, line_of, read_text
 from janus.engine import default_detectors, iter_files, scan
 from tests.conftest import FIXTURES
@@ -111,3 +118,21 @@ def test_base_helpers(tmp_path: Path) -> None:
     big = tmp_path / "big"
     big.write_bytes(b"a" * 20)
     assert read_text(big, limit=10) is None
+
+
+def test_repeated_tokens_in_one_cipher_string_are_separate_findings(tmp_path: Path) -> None:
+    conf = tmp_path / "nginx.conf"
+    conf.write_text(
+        "ssl_ciphers ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-SHA:DES-CBC3-SHA;\n",
+        encoding="utf-8",
+    )
+    result = scan(conf)
+    names = Counter(f.crypto_asset.name for f in result.findings)
+    assert names["ecdhe"] == 2  # one per suite that names it
+    assert names["rsa"] == 2
+    assert names["sha1"] == 2
+    assert len({f.id for f in result.findings}) == len(result.findings)
+    first = [f for f in result.findings if f.crypto_asset.name == "ecdhe"]
+    assert finding_id(first[0].detector, first[0].location, first[0].crypto_asset) in {
+        f.id for f in first
+    }  # the first occurrence keeps the plain id

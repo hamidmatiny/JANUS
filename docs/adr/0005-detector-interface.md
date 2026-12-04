@@ -49,7 +49,10 @@ Engine (`janus.engine.scan`) responsibilities:
 - **Run every detector that `accepts` each file.** Exceptions become `ScanError`s, so one bad
   file never aborts a scan.
 - **Classify each observation** through the single `Classifier` and build `Finding`s.
-  Each finding gets a stable ID: detector + location + name + parameters.
+  Each finding gets a stable ID: detector + location + name + parameters. Identical
+  observations at one location (e.g. `ECDHE` named by two suites of one cipher string) are
+  separate occurrences: the n-th repeat (n ≥ 2) adds `#n` to the ID input, so they are never
+  merged and the first occurrence keeps its plain ID (Phase 3.1).
 - **Group findings into assets.** Phase 2 uses one asset per (scan target, detector asset
   kind), with id `"<kind>:<target name>"`. Phase 5 refines this with `janus-assets.yaml`
   path globs.
