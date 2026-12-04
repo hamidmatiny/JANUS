@@ -195,3 +195,24 @@ def test_bundled_catalog_is_consistent() -> None:
     for lib in cat.libraries:
         for algo in lib.algorithms:
             assert clf.classify(algo).rule_id is not None, (lib.id, algo)
+
+
+@pytest.mark.parametrize(
+    ("name", "content", "library"),
+    [
+        ("requirements.txt", "argon2-cffi==23.1.0\n", "argon2-cffi (Argon2 password hashing)"),
+        (
+            "package.json",
+            '{"dependencies": {"bcryptjs": "2.4.3"}}',
+            "bcryptjs (bcrypt password hashing)",
+        ),
+    ],
+)
+def test_password_hashing_libraries(tmp_path: Path, name: str, content: str, library: str) -> None:
+    f = tmp_path / name
+    f.write_text(content, encoding="utf-8")
+    [obs] = list(DET.detect(f, name))
+    assert obs.crypto.library == library
+    assert obs.crypto.properties["general_purpose"] == "true"
+    # no policy entry for Argon2/bcrypt yet: reported for review, never guessed
+    assert default_classifier().classify_asset(obs.crypto).quantum_risk is QuantumRisk.UNKNOWN

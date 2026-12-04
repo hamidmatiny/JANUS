@@ -8,7 +8,7 @@
 #     which the source detector finds).
 # Package names are compared case-insensitively. PyPI names are PEP 503-normalised.
 schema_version: 1
-version: "2026.12.0"
+version: "2026.12.1"
 
 libraries:
   # ------------------------------------------------------------------ Python (PyPI)
@@ -24,10 +24,12 @@ libraries:
   - {id: paramiko, name: Paramiko (SSH), ecosystem: pypi, packages: [paramiko]}
   - {id: pyjwt, name: PyJWT, ecosystem: pypi, packages: [pyjwt]}
   - {id: python-jose, name: python-jose, ecosystem: pypi, packages: [python-jose]}
+  - {id: argon2-cffi, name: argon2-cffi (Argon2 password hashing), ecosystem: pypi, packages: [argon2-cffi]}
 
   # ------------------------------------------------------------------ JavaScript (npm)
   - {id: node-forge, name: node-forge, ecosystem: npm, packages: [node-forge]}
   - {id: crypto-js, name: crypto-js, ecosystem: npm, packages: [crypto-js]}
+  - {id: bcryptjs, name: bcryptjs (bcrypt password hashing), ecosystem: npm, packages: [bcryptjs]}
   - {id: jsrsasign, name: jsrsasign, ecosystem: npm, packages: [jsrsasign]}
   - {id: node-rsa, name: node-rsa, ecosystem: npm, packages: [node-rsa], algorithms: [RSA]}
   - {id: elliptic, name: elliptic, ecosystem: npm, packages: [elliptic], algorithms: [ECDSA, EdDSA]}
