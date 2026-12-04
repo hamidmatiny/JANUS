@@ -60,6 +60,12 @@ proprietary rule packs.
     scope and only after the creating call. Before Phase 3.1 they were matched file-wide, so
     a `kpg` reused in another method could lend a wrong key size; for example an EC
     generator got 1024 from an RSA method.
+- **Usage contexts** (`usage_contexts` in `source_apis.yaml`, Phase 3.1): a hash call that is
+  an argument of an HMAC or KDF call in the same scope is reported with that usage.
+  `HMAC(EVP_sha1(), …)` gives `mac`, and `PBKDF2HMAC(algorithm=hashes.SHA1())` gives `kdf`.
+  The classifier then applies `usage_names` and usage overrides: HMAC-SHA-1 is
+  QUANTUM_WEAKENED, while plain SHA-1 stays BROKEN_CLASSICAL. A hash held in a variable and
+  passed later is not followed.
 - **Dynamic algorithm names** (e.g. `Cipher.getInstance(algo)` with `algo` unresolved) are still
   reported, at confidence 0.5. Their name is unmatched, so the classifier yields `UNKNOWN` for
   manual review instead of silently dropping real crypto usage.

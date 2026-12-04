@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from janus.core.classifier import default_classifier
-from janus.core.models import QuantumRisk
+from janus.core.models import Primitive, QuantumRisk
 from janus.detectors.source.detector import EXTENSIONS, SourceDetector
 from janus.detectors.source.rules import SourceApiRules, load_source_rules
 from tests.conftest import FIXTURES, expected_markers, observed
@@ -243,6 +243,32 @@ def test_invalid_source_rules(rule: dict[str, object], library: str | None, mess
         SourceApiRules.model_validate(_rules(rule, library))
 
 
+def test_usage_contexts_schema() -> None:
+    base = _rules({"calls": ["a.b"], "algorithm": "SHA-1"})
+    ok = SourceApiRules.model_validate(
+        {**base, "usage_contexts": {"python": [{"calls": ["k.KDF"], "primitive": "kdf"}]}}
+    )
+    assert ok.usage_for("python", "k.KDF") is Primitive.KDF
+    assert ok.usage_for("python", "a.b") is None
+    assert ok.usage_for("go", "k.KDF") is None
+    with pytest.raises(ValueError, match="two primitives"):
+        SourceApiRules.model_validate(
+            {
+                **base,
+                "usage_contexts": {
+                    "python": [
+                        {"calls": ["k.X"], "primitive": "kdf"},
+                        {"calls": ["k.X"], "primitive": "mac"},
+                    ]
+                },
+            }
+        )
+    with pytest.raises(ValueError, match="primitive"):
+        SourceApiRules.model_validate(
+            {**base, "usage_contexts": {"python": [{"calls": ["k.X"], "primitive": "hash"}]}}
+        )
+
+
 def test_rule_label_and_regex() -> None:
     rs = SourceApiRules.model_validate(_rules({"call_regex": "^x\\.(?P<name>y)$"}))
     hit = rs.match("python", "x.y")
@@ -290,3 +316,32 @@ def test_followup_never_crosses_function_scope() -> None:
     }
     assert sizes == {(9, "RSA", None), (15, "RSA", 1024), (21, "EC", 384), (27, "EC", None),
                      (33, "DSA", None)}  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("rel", "line", "display", "risk"),
+    [
+        ("c/hmac_kdf_usage.c", 10, "HMAC-SHA-1", QuantumRisk.QUANTUM_WEAKENED),
+        ("c/hmac_kdf_usage.c", 12, "HMAC-SHA-512", QuantumRisk.PQC_SAFE),
+        ("c/hmac_kdf_usage.c", 13, "HMAC-SHA-1", QuantumRisk.QUANTUM_WEAKENED),
+        ("c/hmac_kdf_usage.c", 18, "SHA-384 (KDF)", QuantumRisk.PQC_SAFE),
+        ("c/hmac_kdf_usage.c", 19, "SHA-1 (KDF)", QuantumRisk.QUANTUM_WEAKENED),
+        ("c/hmac_kdf_usage.c", 24, "SHA-1", QuantumRisk.BROKEN_CLASSICAL),
+        ("python/kdf_usage.py", 8, "SHA-1 (KDF)", QuantumRisk.QUANTUM_WEAKENED),
+        ("python/kdf_usage.py", 13, "SHA-256 (KDF)", QuantumRisk.QUANTUM_WEAKENED),
+        ("python/kdf_usage.py", 17, "HMAC-SHA-1", QuantumRisk.QUANTUM_WEAKENED),
+        ("python/kdf_usage.py", 23, "SHA-1", QuantumRisk.BROKEN_CLASSICAL),
+    ],
+)
+def test_hash_inside_hmac_or_kdf_takes_that_usage(
+    rel: str, line: int, display: str, risk: QuantumRisk
+) -> None:
+    path = FIXTURES / "source" / rel
+    clf = default_classifier()
+    got = [
+        (c.display_name, c.quantum_risk)
+        for o in DET.detect(path, path.name)
+        if o.location.line == line
+        for c in [clf.classify_asset(o.crypto)]
+    ]
+    assert got == [(display, risk)]

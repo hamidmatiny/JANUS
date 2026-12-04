@@ -573,6 +573,11 @@ class _FileAnalysis:
         if not names:
             return
 
+        context = (
+            self._usage_context(call)
+            if any((n.primitive or rule.primitive) is Primitive.HASH for n in names)
+            else None
+        )
         key_size = self._key_size(rule, call, fqn, pos, kw)
         param = self._text_spec(rule.parameter_set, call, fqn, pos, kw)
         mode = self._text_spec(rule.mode, call, fqn, pos, kw)
@@ -583,7 +588,7 @@ class _FileAnalysis:
                 crypto=CryptoAsset(
                     name=n.name,
                     asset_type=rule.asset_type,
-                    primitive=n.primitive or rule.primitive,
+                    primitive=_with_context(n.primitive or rule.primitive, context),
                     key_size=key_size if i == 0 else None,
                     parameter_set=param if i == 0 else None,
                     mode=(n.mode or mode or None) and (n.mode or mode or "").lower(),
@@ -650,6 +655,21 @@ class _FileAnalysis:
             return self._followup(call, rule.key_size_followup.method, rule.key_size_followup.arg)
         return None
 
+    def _usage_context(self, call: Node) -> Primitive | None:
+        """mac/kdf when ``call`` sits in the arguments of an HMAC/KDF call in the same scope."""
+        child, cur = call, call.parent
+        while cur is not None and cur.type not in _SCOPES:
+            if cur.type in _ALL_CALLS:
+                args = cur.child_by_field_name("arguments")
+                inside = args is not None and args.start_byte <= child.start_byte < args.end_byte
+                if inside:
+                    for fqn in self.resolve(self.callee_text(cur)):
+                        usage = self.rules.usage_for(self.lang, fqn)
+                        if usage is not None:
+                            return usage
+            child, cur = cur, cur.parent
+        return None
+
     def _followup(self, call: Node, method: str, arg: int) -> int | None:
         """Read e.g. ``kpg.initialize(2048)`` for ``kpg = KeyPairGenerator.getInstance(...)``.
 
@@ -680,6 +700,10 @@ class _FileAnalysis:
                     if ks is not None:
                         return ks
         return None
+
+
+def _with_context(primitive: Primitive, context: Primitive | None) -> Primitive:
+    return context if context is not None and primitive is Primitive.HASH else primitive
 
 
 def _scope_id(node: Node) -> int | None:

@@ -112,14 +112,23 @@ class BoundRule(BaseModel):
     source: str
 
 
+class UsageContext(_Strict):
+    """Calls whose arguments re-type a nested hash: ``HMAC(EVP_sha1(), ...)`` -> mac."""
+
+    calls: list[str] = Field(min_length=1)
+    primitive: Literal[Primitive.MAC, Primitive.KDF]
+
+
 class SourceApiRules(_Strict):
     schema_version: Literal[1]
     version: str = Field(pattern=r"^\d{4}\.\d{2}\.\d+$")
     c_libraries: dict[str, list[str]] = Field(default_factory=dict)
     languages: dict[LanguageKey, list[RuleGroup]]
+    usage_contexts: dict[LanguageKey, list[UsageContext]] = Field(default_factory=dict)
 
     _exact: dict[str, dict[str, list[BoundRule]]] = PrivateAttr(default_factory=dict)
     _regex: dict[str, list[BoundRule]] = PrivateAttr(default_factory=dict)
+    _usage: dict[str, dict[str, Primitive]] = PrivateAttr(default_factory=dict)
 
     @model_validator(mode="after")
     def _index(self) -> Self:
@@ -137,7 +146,18 @@ class SourceApiRules(_Strict):
                         exact.setdefault(c, []).append(bound)
             self._exact[lang] = exact
             self._regex[lang] = rx
+        for lang, contexts in self.usage_contexts.items():
+            index: dict[str, Primitive] = {}
+            for ctx in contexts:
+                for call in ctx.calls:
+                    if index.setdefault(call, ctx.primitive) is not ctx.primitive:
+                        raise ValueError(f"usage context {call!r} listed with two primitives")
+            self._usage[lang] = index
         return self
+
+    def usage_for(self, lang: str, fqn: str) -> Primitive | None:
+        """The usage a call imposes on hash algorithms passed to it, if any."""
+        return self._usage.get(lang, {}).get(fqn)
 
     def match(self, lang: str, fqn: str) -> tuple[BoundRule, re.Match[str] | None] | None:
         hits = self._exact.get(lang, {}).get(fqn)

@@ -16,9 +16,12 @@
 #     last | segment:-N | strip:<regex> | digits | java_transformation | signature
 #     | cipher_string | split:<sep>
 # key_size may be a list of specs (first that resolves wins); key_size_unit: bits|bytes.
-# key_size_followup: {method, arg} reads e.g. kpg.initialize(2048) on the returned object.
+# key_size_followup: {method, arg} reads e.g. kpg.initialize(2048) on the returned object
+#   (same function scope only, after the creating call).
+# usage_contexts: calls whose ARGUMENTS re-type a nested hash observation, e.g.
+#   PBKDF2HMAC(algorithm=hashes.SHA1()) -> sha1 used as kdf; HMAC(EVP_sha1(), ...) -> mac.
 schema_version: 1
-version: "2026.12.0"
+version: "2026.12.1"
 
 c_libraries:
   openssl: ["openssl/"]
@@ -649,3 +652,22 @@ languages:
         - calls: [OQS_SIG_new]
           name: {arg: 0, transform: ["strip:^OQS_SIG_alg_"]}
           primitive: signature
+
+usage_contexts:
+  python:
+    - calls:  # pyca/cryptography KDFs (cryptography.io/en/latest/hazmat/primitives/key-derivation-functions)
+        - cryptography.hazmat.primitives.kdf.pbkdf2.PBKDF2HMAC
+        - cryptography.hazmat.primitives.kdf.hkdf.HKDF
+        - cryptography.hazmat.primitives.kdf.hkdf.HKDFExpand
+        - cryptography.hazmat.primitives.kdf.concatkdf.ConcatKDFHash
+        - cryptography.hazmat.primitives.kdf.concatkdf.ConcatKDFHMAC
+        - cryptography.hazmat.primitives.kdf.x963kdf.X963KDF
+        - cryptography.hazmat.primitives.kdf.kbkdf.KBKDFHMAC
+      primitive: kdf
+    - calls: [cryptography.hazmat.primitives.hmac.HMAC]
+      primitive: mac
+  c:
+    - calls: [HMAC, HMAC_Init, HMAC_Init_ex, mbedtls_md_hmac]  # take the digest (EVP_MD / md_info) directly
+      primitive: mac
+    - calls: [PKCS5_PBKDF2_HMAC, EVP_PKEY_CTX_set_hkdf_md, mbedtls_hkdf]
+      primitive: kdf
