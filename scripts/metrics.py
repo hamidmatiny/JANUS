@@ -1,0 +1,88 @@
+"""Regenerate metrics/metrics.json from real runs. The README may only cite numbers from here.
+
+Phase 1 collects: test counts, line coverage, rules entry count/version.
+Later phases add benchmark (benchmarks/results.json) and lab (lab/results.json) summaries.
+"""
+
+import json
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+from datetime import UTC, datetime
+from pathlib import Path
+
+from janus import __version__
+from janus.core.rules import load_ruleset
+
+ROOT = Path(__file__).resolve().parent.parent
+BUILD = ROOT / "build"
+OUT = ROOT / "metrics" / "metrics.json"
+
+
+def _git_commit() -> str | None:
+    try:
+        out = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return out.stdout.strip() or None
+
+
+def _run_tests() -> tuple[dict[str, int], float]:
+    BUILD.mkdir(exist_ok=True)
+    junit, cov = BUILD / "junit.xml", BUILD / "coverage.json"
+    proc = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-q",
+            f"--junitxml={junit}",
+            f"--cov-report=json:{cov}",
+        ],
+        cwd=ROOT,
+        check=False,
+    )
+    root = ET.parse(junit).getroot()  # noqa: S314 - file we just generated locally
+    suite = root if root.tag == "testsuite" else root.find("testsuite")
+    if suite is None:
+        raise SystemExit("no testsuite element in junit output")
+    total = int(suite.get("tests", 0))
+    failed = int(suite.get("failures", 0)) + int(suite.get("errors", 0))
+    skipped = int(suite.get("skipped", 0))
+    tests = {
+        "total": total,
+        "passed": total - failed - skipped,
+        "failed": failed,
+        "skipped": skipped,
+        "pytest_exit_code": proc.returncode,
+    }
+    coverage = json.loads(cov.read_text())["totals"]
+    return tests, round(float(coverage["percent_covered"]), 2)
+
+
+def main() -> int:
+    tests, coverage = _run_tests()
+    rules = load_ruleset()
+    metrics = {
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "git_commit": _git_commit(),
+        "janus_version": __version__,
+        "python": sys.version.split()[0],
+        "tests": tests,
+        "coverage_percent_branch_and_line": coverage,
+        "rules": {"version": rules.version, "algorithm_entries": len(rules.algorithms)},
+    }
+    OUT.parent.mkdir(exist_ok=True)
+    OUT.write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(metrics, indent=2))
+    return 0 if tests["pytest_exit_code"] == 0 else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

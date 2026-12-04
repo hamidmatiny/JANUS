@@ -1,0 +1,54 @@
+# CLAUDE.md: working rules for JANUS
+
+These rules are binding in every session. Read them before doing anything.
+
+## What JANUS is
+An open-source, **defensive** tool that finds every piece of cryptography in source code,
+dependencies, binaries, firmware, certificate stores, configs and TLS endpoints. It classifies
+each finding by quantum risk, emits a CycloneDX 1.6 CBOM, and produces a prioritised PQC
+migration plan aligned to the DoW PQC deadlines (high-impact systems by 2030-12-31, all
+systems by 2031-12-31) and NSA CNSA 2.0.
+
+## Hard constraints
+1. **Zero cost.** Free/open-source tools only, run locally or in Docker. No paid APIs, no cloud
+   resources, no LLM API calls, no quantum hardware.
+2. **Stage-by-stage.** Build exactly one phase at a time (see README "Phases"). At the end of a
+   phase: STOP, print the exact verification commands, and wait for the user to paste back real
+   output. Do not start the next phase until the user confirms.
+3. **Never claim** a test passed or a number was achieved without seeing the real output.
+4. **No invented numbers.** Every metric in the README (precision/recall, test counts,
+   coverage %, throughput, lab timings) must come from a command that was actually run and must
+   be regenerable with `make metrics`. Generated files: `metrics/metrics.json`,
+   `benchmarks/results.json` (Phase 3+), `lab/results.json` (Phase 7).
+5. **ADR-driven.** Record every non-trivial decision in `docs/adr/NNNN-title.md`
+   (Context → Options → Decision → Consequences). ADR-0001 is the overall architecture.
+6. **Defensive only.** The TLS scanner refuses any host not listed in `janus-targets.yaml`.
+   The default allowlist is localhost / 127.0.0.1 / docker-compose service names. JANUS never
+   breaks, downgrades or exploits anything; it only observes and reports.
+7. **Classification lives only in `src/janus/rules/algorithms.yaml`** (versioned, with a source
+   note per entry). Detectors never hard-code risk classes. Bump `version` on any
+   classification change.
+
+## Quality bar
+- Python 3.12, `uv` for dependencies (commit `uv.lock`).
+- `ruff check` + `ruff format`, `mypy --strict src/`. Type-hint everything.
+- `pytest`, ≥85 % line coverage on `src/janus/` (enforced via `--cov-fail-under=85`).
+- CI: `.github/workflows/ci.yml` runs all of the above.
+
+## Commands
+```
+make install     # uv sync
+make ci          # lint + format check + mypy --strict + pytest (coverage gate)
+make metrics     # regenerate metrics/metrics.json from real runs
+uv run janus --help
+```
+
+## Phase status
+- [x] Phase 1: skeleton, core models, rules (algorithms.yaml), classifier, CLI stubs, CI (verified 2026-12-04)
+- [ ] Phase 2: source / dependency / cert / config detectors
+- [ ] Phase 3: benchmark corpus v1, CycloneDX 1.6 CBOM, Markdown report
+- [ ] Phase 4: binary + firmware detectors (Docker)
+- [ ] Phase 5: risk engine, graph, migration plan
+- [ ] Phase 6: TLS scanner, SARIF, HTML report, history/diff
+- [ ] Phase 7: PQC migration verification lab
+- [ ] Phase 8: packaging, GitHub Action, docs, v1.0.0
