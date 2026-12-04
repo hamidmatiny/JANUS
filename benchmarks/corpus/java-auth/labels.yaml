@@ -123,11 +123,21 @@ labels:
 - id: java-auth-15
   detector: deps
   file: pom.xml
-  line: 10
+  line:
+  - 8
+  - 9
+  - 10
+  - 11
+  - 12
   package: bcprov-jdk18on
 - id: java-auth-16
   detector: deps
   file: pom.xml
-  line: 15
+  line:
+  - 13
+  - 14
+  - 15
+  - 16
+  - 17
   package: jjwt-api
   note: JWT signing
