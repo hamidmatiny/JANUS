@@ -138,6 +138,71 @@ M = [
             "tests/test_risk_scoring.py::test_pinned_scores",
         ],
     ),
+    (
+        "M16 allowlist: resolved IPs not checked",
+        "src/janus/tls/allowlist.py",
+        "bad = sorted(a for a in set(addresses) if not entry.contains(a))",
+        "bad: list[str] = []",
+        [
+            "tests/test_tls.py::test_every_resolved_address_must_be_allowed",
+            "tests/test_tls.py::test_rebinding_guard_refuses_before_any_handshake",
+        ],
+    ),
+    (
+        "M17 allowlist: unknown host allowed",
+        "src/janus/tls/allowlist.py",
+        "entry = next((t for t in self.targets if t.host == h), None)",
+        "entry = next((t for t in self.targets if t.host == h), self.targets[0])",
+        [
+            "tests/test_tls.py::test_deny_by_default_and_ports",
+            "tests/test_tls.py::test_refused_targets_cause_no_network_activity",
+        ],
+    ),
+    (
+        "M18 HTML autoescape off",
+        "src/janus/report/html.py",
+        "autoescape=True,",
+        "autoescape=False,",
+        ["tests/test_reports_phase6.py::test_html_escapes_hostile_file_names_and_evidence"],
+    ),
+    (
+        "M19 HTML external stylesheet added",
+        "src/janus/report/templates/report.html.j2",
+        '<meta name="referrer" content="no-referrer">',
+        '<meta name="referrer" content="no-referrer">\n'
+        '<link rel="stylesheet" href="https://cdn.example/x.css">',
+        ["tests/test_reports_phase6.py::test_html_is_self_contained_with_csp"],
+    ),
+    (
+        "M20 SARIF absolute paths allowed",
+        "src/janus/report/sarif.py",
+        '    if p.is_absolute() or ".." in p.parts or not p.parts:',
+        "    if not p.parts:",
+        ["tests/test_reports_phase6.py::test_sarif_never_emits_absolute_or_escaping_paths"],
+    ),
+    (
+        "M21 TLS connects to hostname, not verified IP",
+        "src/janus/tls/scanner.py",
+        "ip = verified[0]",
+        "ip = host",
+        ["tests/test_tls.py::test_scan_classifies_classic_and_hybrid"],
+    ),
+    (
+        "M22 TLS arbitrary groups allowed",
+        "src/janus/tls/probe.py",
+        "        if groups not in (None, CLASSICAL_GROUPS, PQC_GROUPS):",
+        "        if False:",
+        ["tests/test_tls.py::test_prober_limits_and_validation"],
+    ),
+    (
+        "M23 HTML deadline view drops empty 2030 group",
+        "src/janus/report/html.py",
+        "groups=_deadline_view(plan),",
+        "groups=plan.groups,",
+        [
+            "tests/test_reports_phase6.py::test_html_always_shows_both_deadlines_and_all_four_sections"
+        ],
+    ),
 ]
 
 

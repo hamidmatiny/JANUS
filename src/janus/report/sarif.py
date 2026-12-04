@@ -1,0 +1,143 @@
+"""SARIF 2.1.0 output for GitHub code scanning (ADR-0013). Validated against the vendored
+OASIS schema (draft-04) before it is returned; paths are always relative POSIX URIs."""
+
+import hashlib
+import json
+from functools import cache
+from importlib import resources
+from pathlib import PurePosixPath
+from typing import Any
+
+from jsonschema import Draft4Validator
+
+from janus import __version__
+from janus.core.models import Finding, QuantumRisk, ScanResult
+from janus.risk.config import default_risk_model
+
+SARIF_SCHEMA_FILE = "sarif-schema-2.1.0.json"
+SARIF_SCHEMA_SHA256 = "c3b4bb2d6093897483348925aaa73af03b3e3f4bd4ca38cef26dcb4212a2682e"
+SARIF_SCHEMA_URI = "https://json.schemastore.org/sarif-2.1.0.json"
+INFO_URI = "https://github.com/hamidmatiny/JANUS"
+INNER_SEP = "!/"
+LEVEL = {
+    QuantumRisk.BROKEN_CLASSICAL: "error",
+    QuantumRisk.QUANTUM_VULNERABLE: "error",
+    QuantumRisk.UNKNOWN: "warning",
+    QuantumRisk.QUANTUM_WEAKENED: "warning",
+    QuantumRisk.HYBRID: "note",
+    QuantumRisk.PQC_SAFE: "note",
+}
+
+Json = dict[str, Any]
+
+
+class SarifValidationError(ValueError):
+    def __init__(self, errors: list[str]) -> None:
+        self.errors = errors
+        super().__init__(f"SARIF is not valid 2.1.0 ({len(errors)} errors): {errors[:3]}")
+
+
+def schema_bytes() -> bytes:
+    return resources.files("janus.report").joinpath("schema", SARIF_SCHEMA_FILE).read_bytes()
+
+
+def schema_sha256() -> str:
+    return hashlib.sha256(schema_bytes()).hexdigest()
+
+
+@cache
+def _validator() -> Draft4Validator:
+    return Draft4Validator(json.loads(schema_bytes()))
+
+
+def validation_errors(doc: Json) -> list[str]:
+    errs = sorted(_validator().iter_errors(doc), key=lambda e: list(e.absolute_path))
+    return [f"{'/'.join(map(str, e.absolute_path)) or '<root>'}: {e.message}" for e in errs]
+
+
+def _relative_uri(path: str) -> str | None:
+    """Repository-relative POSIX URI, or None if the path is not safely relative."""
+    p = PurePosixPath(path.replace("\\", "/"))
+    if p.is_absolute() or ".." in p.parts or not p.parts:
+        return None
+    return p.as_posix()
+
+
+def _rule_id(f: Finding) -> str:
+    return f"JANUS.{f.classification.rule_id or 'unmatched'}"
+
+
+def to_sarif(result: ScanResult) -> Json:
+    model = default_risk_model()
+    rules: dict[str, Json] = {}
+    results: list[Json] = []
+    for f in result.findings:
+        if f.cnsa2_compliant or f.crypto_asset.properties.get("evidence_kind") == "linked-library":
+            continue  # nothing to migrate / context only (ADR-0010, ADR-0008)
+        raw = f.location.path
+        if raw is None:
+            continue  # endpoint findings have no file; GitHub rejects location-less results
+        outer, sep, inner = raw.partition(INNER_SEP)
+        uri = _relative_uri(outer)
+        if uri is None:
+            continue  # never emit absolute or escaping paths
+        c = f.classification
+        rid = _rule_id(f)
+        if rid not in rules:
+            rules[rid] = {
+                "id": rid,
+                "name": (c.rule_id or "unmatched").replace("-", "_"),
+                "shortDescription": {
+                    "text": f"{c.canonical_name}: quantum risk {c.quantum_risk.value}"
+                },
+                "help": {"text": c.replacement or "Review this cryptography for PQC migration."},
+                "properties": {
+                    "security-severity": f"{10 * model.risk_class[c.quantum_risk]:.1f}",
+                    "tags": ["security", "cryptography", "post-quantum"],
+                },
+            }
+        where = f" in {inner}" if sep else ""
+        location: Json = {
+            "physicalLocation": {"artifactLocation": {"uri": uri, "uriBaseId": "%SRCROOT%"}}
+        }
+        if f.location.line:
+            location["physicalLocation"]["region"] = {"startLine": f.location.line}
+        results.append(
+            {
+                "ruleId": rid,
+                "level": LEVEL[c.quantum_risk],
+                "message": {
+                    "text": f"{c.display_name} ({c.quantum_risk.value}){where}. "
+                    f"{('Migrate to: ' + c.replacement) if c.replacement else ''}".strip()
+                },
+                "locations": [location],
+                "partialFingerprints": {"janusFindingId/v1": f.id},
+                "properties": {
+                    "quantum_risk": c.quantum_risk.value,
+                    "detector": f.detector,
+                    "rules_version": c.rules_version,
+                },
+            }
+        )
+    doc: Json = {
+        "$schema": SARIF_SCHEMA_URI,
+        "version": "2.1.0",
+        "runs": [
+            {
+                "tool": {
+                    "driver": {
+                        "name": "janus",
+                        "version": __version__,
+                        "informationUri": INFO_URI,
+                        "rules": [rules[k] for k in sorted(rules)],
+                    }
+                },
+                "originalUriBaseIds": {"%SRCROOT%": {"description": {"text": "Scan root"}}},
+                "results": results,
+            }
+        ],
+    }
+    errors = validation_errors(doc)
+    if errors:
+        raise SarifValidationError(errors)
+    return doc

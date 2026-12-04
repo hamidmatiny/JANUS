@@ -2,14 +2,14 @@
 
 import os
 from collections import Counter
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from datetime import datetime
 from pathlib import Path
 
 from janus import __version__
 from janus.core.classifier import Classifier, default_classifier
-from janus.core.models import Asset, Finding, ScanError, ScanResult, finding_id
-from janus.detectors.base import Detector, PartialDetection
+from janus.core.models import Asset, AssetKind, Finding, ScanError, ScanResult, finding_id
+from janus.detectors.base import Detector, Observation, PartialDetection
 from janus.detectors.binary.detector import BinaryAnalyzer, BinaryDetector
 from janus.detectors.certs.detector import CertificateDetector
 from janus.detectors.config.detector import ConfigDetector
@@ -17,6 +17,9 @@ from janus.detectors.deps.detector import DependencyDetector
 from janus.detectors.firmware.detector import FirmwareDetector
 from janus.detectors.firmware.safe_extract import ExtractionLimits
 from janus.detectors.source.detector import SourceDetector
+from janus.tls.allowlist import Allowlist
+from janus.tls.probe import Prober
+from janus.tls.scanner import scan_endpoints
 
 DEFAULT_EXCLUDES = frozenset(
     {
@@ -64,6 +67,84 @@ def iter_files(root: Path, excludes: frozenset[str] = DEFAULT_EXCLUDES) -> Itera
                 yield path
 
 
+def to_findings(
+    detector: str, asset_id: str, observations: Iterable[Observation], clf: Classifier
+) -> list[Finding]:
+    """Classify observations into findings. Identical observations at one location are
+    separate occurrences (one finding each, e.g. ECDHE in two suites of one cipher string)."""
+    out: list[Finding] = []
+    seen: Counter[str] = Counter()
+    for obs in observations:
+        base = finding_id(detector, obs.location, obs.crypto)
+        seen[base] += 1
+        fid = finding_id(detector, obs.location, obs.crypto, seen[base])
+        out.append(
+            Finding(
+                id=fid,
+                detector=detector,
+                asset_id=asset_id,
+                crypto_asset=obs.crypto,
+                location=obs.location,
+                classification=clf.classify_asset(obs.crypto),
+                evidence=obs.evidence,
+                confidence=obs.confidence,
+            )
+        )
+    return out
+
+
+def _ordered(findings: Iterable[Finding]) -> list[Finding]:
+    return sorted(
+        findings,
+        key=lambda f: (
+            f.location.path or f.location.endpoint or "",
+            f.location.line or 0,
+            f.detector,
+            f.crypto_asset.name,
+            f.id,
+        ),
+    )
+
+
+def scan_tls(
+    endpoints: list[str],
+    *,
+    allowlist: Allowlist,
+    prober: Prober,
+    classifier: Classifier | None = None,
+    started_at: datetime | None = None,
+) -> ScanResult:
+    """Probe allowlisted TLS endpoints (ADR-0012). Raises RefusedError before any traffic."""
+    clf = classifier or default_classifier()
+    outcome = scan_endpoints(endpoints, allowlist, prober)
+    asset = Asset(id="tls_endpoint:tls", name="TLS endpoints", kind=AssetKind.TLS_ENDPOINT)
+    findings = to_findings("tls", asset.id, outcome.observations, clf)
+    return ScanResult(
+        janus_version=__version__,
+        rules_version=clf.rules_version,
+        target="tls:" + ",".join(endpoints),
+        started_at=started_at,
+        assets=[asset] if findings else [],
+        findings=_ordered(findings),
+        errors=[ScanError(detector="tls", path=e, message=m) for e, m in outcome.errors],
+    )
+
+
+def merge(a: ScanResult, b: ScanResult) -> ScanResult:
+    """Combine a file scan and a TLS scan into one result (same rules version required)."""
+    if a.rules_version != b.rules_version:
+        raise ValueError("cannot merge scans made with different rules versions")
+    assets = {x.id: x for x in [*a.assets, *b.assets]}
+    return a.model_copy(
+        update={
+            "target": f"{a.target} + {b.target}",
+            "assets": sorted(assets.values(), key=lambda x: x.id),
+            "findings": _ordered([*a.findings, *b.findings]),
+            "errors": [*a.errors, *b.errors],
+        }
+    )
+
+
 def scan(
     target: Path,
     *,
@@ -108,39 +189,15 @@ def scan(
                     id=asset_id, name=f"{target.name} ({det.asset_kind.value})", kind=det.asset_kind
                 ),
             )
-            seen: Counter[str] = Counter()
-            for obs in observations:
-                # Identical observations at one location are separate occurrences (one finding
-                # per occurrence, e.g. ECDHE in two suites of one cipher string), never merged.
-                base = finding_id(det.name, obs.location, obs.crypto)
-                seen[base] += 1
-                fid = finding_id(det.name, obs.location, obs.crypto, seen[base])
-                findings[fid] = Finding(
-                    id=fid,
-                    detector=det.name,
-                    asset_id=asset_id,
-                    crypto_asset=obs.crypto,
-                    location=obs.location,
-                    classification=clf.classify_asset(obs.crypto),
-                    evidence=obs.evidence,
-                    confidence=obs.confidence,
-                )
+            for f in to_findings(det.name, asset_id, observations, clf):
+                findings[f.id] = f
 
-    ordered = sorted(
-        findings.values(),
-        key=lambda f: (
-            f.location.path or "",
-            f.location.line or 0,
-            f.detector,
-            f.crypto_asset.name,
-        ),
-    )
     return ScanResult(
         janus_version=__version__,
         rules_version=clf.rules_version,
         target=str(target),
         started_at=started_at,  # the caller owns the clock (ADR-0010)
         assets=sorted(assets.values(), key=lambda a: a.id),
-        findings=ordered,
+        findings=_ordered(findings.values()),
         errors=errors,
     )

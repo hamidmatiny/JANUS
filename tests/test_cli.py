@@ -7,7 +7,7 @@ import pytest
 from typer.testing import CliRunner
 
 from janus import __version__
-from janus.cli import EXIT_NOT_IMPLEMENTED, app
+from janus.cli import app
 from janus.core.rules import load_ruleset
 from tests.conftest import FIXTURES
 
@@ -31,20 +31,6 @@ def test_version() -> None:
     assert result.exit_code == 0
     assert __version__ in result.output
     assert load_ruleset().version in result.output
-
-
-@pytest.mark.parametrize(
-    ("args", "phase"),
-    [
-        (["report", "scan.json", "-f", "sarif"], 6),
-        (["report", "scan.json", "-f", "html"], 6),
-        (["diff", "a.json", "b.json"], 6),
-    ],
-)
-def test_stub_commands_exit_not_implemented(args: list[str], phase: int) -> None:
-    result = runner.invoke(app, args)
-    assert result.exit_code == EXIT_NOT_IMPLEMENTED
-    assert f"Phase {phase}" in result.output
 
 
 def test_scan_table_output() -> None:

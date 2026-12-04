@@ -8,7 +8,7 @@ import json
 from collections import Counter
 from datetime import UTC, date, datetime
 from pathlib import Path
-from typing import Annotated, NoReturn
+from typing import Annotated
 
 import typer
 from pydantic import ValidationError
@@ -20,19 +20,27 @@ from janus.cbom import CbomValidationError
 from janus.core.models import Finding, QuantumRisk, ScanResult
 from janus.core.rules import load_ruleset
 from janus.detectors.firmware.safe_extract import ExtractionLimits
+from janus.diff import diff_json, diff_markdown, diff_scans
+from janus.engine import merge, scan_tls
 from janus.engine import scan as run_scan
+from janus.history import HistoryError
+from janus.history import load as load_history
+from janus.history import save as save_history
 from janus.report import REPORT_FORMATS, ReportFormat, render
-from janus.risk.assets import load_assets
+from janus.report.sarif import SarifValidationError
+from janus.risk.assets import AssetsFile, load_assets
 from janus.risk.config import RiskConfigError, default_risk_model, load_risk_model
 from janus.risk.plan import build_plan
 from janus.risk.render import plan_json, plan_markdown
+from janus.tls.allowlist import RefusedError, load_allowlist
+from janus.tls.probe import Prober, TLSProbeError
+from janus.tls.scanner import preflight
 
 IMPLEMENTATION_KINDS = frozenset({"constant", "string", "static-symbol"})
 EXIT_FAILURE = 1
 EXIT_USAGE = 2
-EXIT_NOT_IMPLEMENTED = 3
-SCAN_FORMATS = ("table", "json", *REPORT_FORMATS, "none")
-LATER_REPORT_FORMATS = {"sarif": 6, "html": 6}
+EXIT_REFUSED = 4  # a TLS target was not allowlisted; nothing was probed (ADR-0012)
+SCAN_FORMATS = ("table", "json", "cyclonedx", "markdown", "sarif", "none")
 
 app = typer.Typer(
     name="janus",
@@ -43,11 +51,6 @@ app = typer.Typer(
     no_args_is_help=True,
     add_completion=False,
 )
-
-
-def _not_implemented(command: str, phase: int) -> NoReturn:
-    typer.echo(f"janus {command}: not implemented yet (planned for Phase {phase}).", err=True)
-    raise typer.Exit(code=EXIT_NOT_IMPLEMENTED)
 
 
 def _version_callback(value: bool) -> None:
@@ -148,26 +151,60 @@ def _emit(text: str, output: Path | None) -> None:
         output.write_text(text, encoding="utf-8")
 
 
-def _render(result: ScanResult, fmt: ReportFormat) -> str:
+def _render(
+    result: ScanResult,
+    fmt: ReportFormat,
+    *,
+    as_of: date | None = None,
+    assets: AssetsFile | None = None,
+) -> str:
     try:
-        return render(result, fmt)
-    except CbomValidationError as exc:  # pragma: no cover - guarded by round-trip tests
-        typer.echo(f"error: refusing to write an invalid CBOM: {exc}", err=True)
+        return render(result, fmt, as_of=as_of, assets=assets)
+    except (CbomValidationError, SarifValidationError) as exc:  # pragma: no cover - tested
+        typer.echo(f"error: refusing to write an invalid {fmt} document: {exc}", err=True)
         raise typer.Exit(code=EXIT_FAILURE) from exc
+
+
+def _as_of(text: str | None) -> date:
+    try:
+        return date.fromisoformat(text) if text is not None else _now().date()
+    except ValueError as exc:
+        raise typer.BadParameter("expected YYYY-MM-DD", param_hint="--as-of") from exc
+
+
+def _tls_scan(endpoints: list[str], targets: Path | None, network: str | None) -> ScanResult:
+    try:
+        allowlist = load_allowlist(targets)
+        preflight(endpoints, allowlist)  # refuse before any DNS query or handshake
+        result = scan_tls(
+            endpoints, allowlist=allowlist, prober=Prober(network=network), started_at=_now()
+        )
+    except RefusedError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(code=EXIT_REFUSED) from exc
+    except TLSProbeError as exc:
+        typer.echo(f"error: TLS probing unavailable: {exc}", err=True)
+        raise typer.Exit(code=EXIT_FAILURE) from exc
+    return result.model_copy(update={"finished_at": _now()})
 
 
 @app.command()
 def scan(
     target: Annotated[
-        Path, typer.Argument(help="Directory or file to scan (source, manifests, certs, configs).")
-    ],
+        Path | None,
+        typer.Argument(
+            help="Directory or file to scan (source, manifests, certs, configs, ELF, firmware)."
+        ),
+    ] = None,
     output: Annotated[
         Path | None, typer.Option("--output", "-o", help="Write the ScanResult JSON here.")
     ] = None,
     fmt: Annotated[
         str,
         typer.Option(
-            "--format", "-f", help="Console output: table | json | cyclonedx | markdown | none"
+            "--format",
+            "-f",
+            help="Console output: table | json | cyclonedx | markdown | sarif | none",
         ),
     ] = "table",
     extract_firmware: Annotated[
@@ -178,21 +215,44 @@ def scan(
             "(ADR-0009). Without it, firmware is only scanned as raw bytes.",
         ),
     ] = False,
+    tls: Annotated[
+        list[str] | None,
+        typer.Option("--tls", help="Probe a TLS endpoint host[:port] (allowlist-gated, ADR-0012)."),
+    ] = None,
+    targets: Annotated[
+        Path | None,
+        typer.Option("--targets", help="TLS allowlist (janus-targets.yaml); default: local only."),
+    ] = None,
+    tls_network: Annotated[
+        str | None,
+        typer.Option("--tls-network", help="Docker network to resolve and probe TLS targets in."),
+    ] = None,
+    history: Annotated[
+        Path | None, typer.Option("--history", help="Append this scan to a SQLite history DB.")
+    ] = None,
 ) -> None:
-    """Scan a target for cryptography and classify every finding by quantum risk."""
+    """Scan files and/or allowlisted TLS endpoints and classify every finding by quantum risk."""
     if fmt not in SCAN_FORMATS:
         raise typer.BadParameter(
             f"must be one of: {', '.join(SCAN_FORMATS)}", param_hint="--format"
         )
-    result = _run_scan(target, extract_firmware=extract_firmware)
+    if target is None and not tls:
+        raise typer.BadParameter("give a TARGET path and/or --tls endpoints", param_hint="TARGET")
+    result = _tls_scan(tls, targets, tls_network) if tls else None
+    if target is not None:
+        files = _run_scan(target, extract_firmware=extract_firmware)
+        result = files if result is None else merge(files, result)
+    assert result is not None  # noqa: S101 - guaranteed by the argument check above
+    if history is not None:
+        typer.echo(f"history: saved scan {save_history(history, result)} to {history}", err=True)
     if output is not None:
         output.write_text(result.model_dump_json(indent=2) + "\n", encoding="utf-8")
     if fmt == "json":
         typer.echo(result.model_dump_json(indent=2))
     elif fmt == "table":
         _print_table(result, Console(width=200))
-    elif fmt in REPORT_FORMATS:
-        _emit(_render(result, fmt), None)
+    elif fmt in ("cyclonedx", "markdown", "sarif"):
+        _emit(_render(result, fmt), None)  # type: ignore[arg-type]
 
 
 @app.command()
@@ -207,15 +267,27 @@ def report(
     output: Annotated[
         Path | None, typer.Option("--output", "-o", help="Write the report here (default stdout).")
     ] = None,
+    as_of: Annotated[
+        str | None,
+        typer.Option("--as-of", help="HTML: plan date YYYY-MM-DD (default: today)."),
+    ] = None,
+    assets: Annotated[
+        Path | None, typer.Option("--assets", help="HTML: asset metadata (janus-assets.yaml).")
+    ] = None,
 ) -> None:
-    """Render a scan as a CycloneDX 1.6 CBOM or a Markdown report."""
-    if fmt in LATER_REPORT_FORMATS:
-        _not_implemented(f"report --format {fmt}", LATER_REPORT_FORMATS[fmt])
+    """Render a scan as a CycloneDX 1.6 CBOM, Markdown, SARIF 2.1.0 or HTML report."""
     if fmt not in REPORT_FORMATS:
-        allowed = ", ".join((*REPORT_FORMATS, *LATER_REPORT_FORMATS))
-        raise typer.BadParameter(f"must be one of: {allowed}", param_hint="--format")
+        raise typer.BadParameter(
+            f"must be one of: {', '.join(REPORT_FORMATS)}", param_hint="--format"
+        )
+    when = _as_of(as_of) if fmt == "html" else None
+    try:
+        asset_file = load_assets(assets) if fmt == "html" else None
+    except RiskConfigError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(code=EXIT_USAGE) from exc
     result = _load_scan(source)
-    _emit(_render(result, fmt), output)
+    _emit(_render(result, fmt, as_of=when, assets=asset_file), output)
 
 
 def _load_scan(source: Path, *, extract_firmware: bool = False) -> ScanResult:
@@ -260,10 +332,7 @@ def plan(
     """Produce a prioritised PQC migration plan grouped by DoW deadline (2030 / 2031)."""
     if fmt not in ("markdown", "json"):
         raise typer.BadParameter("must be one of: markdown, json", param_hint="--format")
-    try:
-        when = date.fromisoformat(as_of) if as_of is not None else _now().date()
-    except ValueError as exc:
-        raise typer.BadParameter("expected YYYY-MM-DD", param_hint="--as-of") from exc
+    when = _as_of(as_of)
     try:
         model = load_risk_model(risk_config) if risk_config is not None else default_risk_model()
         asset_file = load_assets(assets)
@@ -277,13 +346,42 @@ def plan(
         graph.write_text(json.dumps(graph_data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
+def _load_side(ref: str, history: Path | None) -> ScanResult:
+    if ref.isdigit() and history is not None:
+        try:
+            return load_history(history, int(ref))
+        except HistoryError as exc:
+            typer.echo(f"error: {exc}", err=True)
+            raise typer.Exit(code=EXIT_USAGE) from exc
+    path = Path(ref)
+    if not path.is_file():
+        typer.echo(f"error: {ref} is not a ScanResult JSON file or history id", err=True)
+        raise typer.Exit(code=EXIT_USAGE)
+    return _load_scan(path)
+
+
 @app.command()
 def diff(
-    scan_a: Annotated[Path, typer.Argument(help="Baseline ScanResult JSON or history id.")],
-    scan_b: Annotated[Path, typer.Argument(help="Newer ScanResult JSON or history id.")],
+    scan_a: Annotated[str, typer.Argument(help="Baseline ScanResult JSON or history id.")],
+    scan_b: Annotated[str, typer.Argument(help="Newer ScanResult JSON or history id.")],
+    history: Annotated[
+        Path | None, typer.Option("--history", help="SQLite history DB for numeric ids.")
+    ] = None,
+    fmt: Annotated[str, typer.Option("--format", "-f", help="markdown | json")] = "markdown",
+    output: Annotated[
+        Path | None, typer.Option("--output", "-o", help="Write the diff here (default stdout).")
+    ] = None,
+    fail_on_new: Annotated[
+        bool, typer.Option("--fail-on-new", help="Exit 1 if B has new findings needing action.")
+    ] = False,
 ) -> None:
-    """Compare two scans: new, fixed and changed findings."""
-    _not_implemented("diff", 6)
+    """Compare two scans by stable finding id: new, fixed and changed findings (ADR-0014)."""
+    if fmt not in ("markdown", "json"):
+        raise typer.BadParameter("must be one of: markdown, json", param_hint="--format")
+    d = diff_scans(_load_side(scan_a, history), _load_side(scan_b, history))
+    _emit(diff_json(d) if fmt == "json" else diff_markdown(d), output)
+    if fail_on_new and d.new_needing_action:
+        raise typer.Exit(code=EXIT_FAILURE)
 
 
 if __name__ == "__main__":  # pragma: no cover

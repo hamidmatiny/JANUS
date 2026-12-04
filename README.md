@@ -8,11 +8,13 @@ configuration files and (allowlisted) TLS endpoints. It classifies every finding
 risk, emits a **CycloneDX 1.6 CBOM**, and produces a prioritised **post-quantum migration plan**
 aligned to the US Department of War PQC deadlines and **NSA CNSA 2.0**.
 
-> **Status:** Phase 5 of 8. `janus scan` works for source code (Python, Java, Go, C/C++,
+> **Status:** Phase 6 of 8. `janus scan` works for source code (Python, Java, Go, C/C++,
 > JavaScript/TypeScript), dependency manifests, certificates/keys, configuration files, ELF
 > binaries and firmware images (unpacked only in a locked-down container, opt-in).
 > `janus report` emits a schema-validated CycloneDX 1.6 CBOM or a Markdown report, and
-> `janus plan` a prioritised migration plan grouped by DoW deadline. `diff` arrives in Phase 6.
+> `janus plan` a prioritised migration plan grouped by DoW deadline. `janus scan --tls` probes
+> allowlisted TLS endpoints; reports also come as SARIF 2.1.0 and self-contained HTML; `janus diff`
+> compares scans by stable finding id.
 
 ## Why
 
@@ -72,6 +74,36 @@ uv run janus report scan.json -o cbom.cdx.json           # CycloneDX 1.6 CBOM (s
 uv run janus report scan.json -f markdown -o report.md   # Markdown report
 uv run janus report ./path/to/repo -f markdown           # scan and render in one step
 uv run janus scan ./firmware.bin --extract-firmware      # unpack with unblob in a sandbox (Docker)
+```
+
+### TLS endpoints, SARIF, HTML and diff
+
+```bash
+docker compose -f docker/tls-compose.yaml up -d --wait      # classic + hybrid test servers
+uv run janus scan --tls tls-classic:4433 --tls tls-hybrid:4433 --tls-network janus-tls_default
+uv run janus scan ./repo -f none -o scan.json --history janus-history.db
+uv run janus report scan.json -f sarif -o janus.sarif        # GitHub code scanning
+uv run janus report scan.json -f html -o report.html         # self-contained, no JS, CSP
+uv run janus diff 1 2 --history janus-history.db --fail-on-new
+```
+
+**TLS probing is deny-by-default** ([ADR-0012](docs/adr/0012-tls-probing.md)).
+- **What is allowed.** Only hosts in `janus-targets.yaml` are probed. Without a file, that
+  means localhost, loopback, and JANUS's own compose test services.
+- **Two checks.** The hostname is checked before any DNS query. Then **every** resolved
+  address must be in the entry's networks, and JANUS connects to that verified address, so
+  DNS rebinding cannot redirect it.
+- **Normal handshakes only.** There are at most three per host (default, classical-only and
+  PQC-only groups), all from a digest-pinned OpenSSL 3.5 container. There are no downgrade
+  or attack probes.
+- **Refusal.** A refused target exits with code 4 before anything is sent.
+
+```yaml
+schema_version: 1
+targets:
+  - host: api.internal
+    ports: [443]
+    networks: ["10.20.0.0/16"]
 ```
 
 ### Migration plan
@@ -230,7 +262,7 @@ Key-size accuracy on matched labels: 33/42 (78.6%). False positives in no-crypto
 3. Benchmark corpus v1, CycloneDX 1.6 CBOM and Markdown report ✅
 4. Binary and firmware detectors ✅
 5. Risk engine, graph and migration plan ✅
-6. TLS scanner (allowlist-gated), SARIF, HTML report and history
+6. TLS scanner (allowlist-gated), SARIF, HTML report and history ✅
 7. PQC migration verification lab
 8. Packaging, GitHub Action, docs, v1.0.0
 

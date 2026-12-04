@@ -1,0 +1,38 @@
+# JANUS TLS integration targets (ADR-0012). Images pinned by digest; certificates and keys
+# are generated inside the container at start-up (tmpfs) and never leave it or the repo.
+#   docker compose -f docker/tls-compose.yaml up -d
+#   uv run janus scan --tls tls-classic:4433 --tls tls-hybrid:4433 --tls-network janus-tls_default
+name: janus-tls
+
+x-server: &server
+  image: alpine/openssl@sha256:b5d60ce9b9a318fa4efda9b0cd2111fa1e536342072885e8e2ce37c40f653ed9
+  platform: linux/amd64
+  read_only: true
+  tmpfs: ["/certs:size=1m,mode=0700,uid=65534,gid=65534"]
+  user: "65534:65534"
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  entrypoint: ["sh", "-c"]
+  healthcheck:
+    test: ["CMD-SHELL", "test -s /certs/cert.pem"]
+    interval: 1s
+    retries: 60
+
+services:
+  tls-classic:  # classical only: RSA-2048 certificate, ECDHE with X25519 / P-256
+    <<: *server
+    command:
+      - >-
+        openssl req -x509 -newkey rsa:2048 -sha256 -nodes -days 2 -subj /CN=tls-classic
+        -keyout /certs/key.pem -out /certs/cert.pem 2>/dev/null &&
+        exec openssl s_server -accept 4433 -cert /certs/cert.pem -key /certs/key.pem
+        -groups X25519:P-256 -www -quiet
+
+  tls-hybrid:  # PQC: ML-DSA-87 certificate, hybrid X25519MLKEM768 key exchange only
+    <<: *server
+    command:
+      - >-
+        openssl req -x509 -newkey mldsa87 -nodes -days 2 -subj /CN=tls-hybrid
+        -keyout /certs/key.pem -out /certs/cert.pem 2>/dev/null &&
+        exec openssl s_server -accept 4433 -cert /certs/cert.pem -key /certs/key.pem
+        -groups X25519MLKEM768 -www -quiet

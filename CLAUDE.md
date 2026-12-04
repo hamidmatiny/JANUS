@@ -83,6 +83,15 @@ uv run janus scan ./tests/fixtures/source
 - Plans are deterministic: no timestamps or absolute paths; snapshot test on the corpus
   (`JANUS_UPDATE_SNAPSHOTS=1` only after reviewing the diff).
 
+## TLS / report rules (ADR-0012, ADR-0013, ADR-0014)
+- TLS allowlist is deny-by-default: hostname checked before DNS, EVERY resolved IP checked,
+  connect only to a verified IP. Only normal handshakes with the fixed group lists; at most 3
+  per host; prober/resolver images pinned by digest. Never add downgrade or attack probes.
+- HTML: Jinja2 autoescape always on, no `|safe` on scanned data, no JS, no external URLs,
+  CSP `default-src 'none'`. SARIF: schema-validated, relative URIs only.
+- Real-container tests: `JANUS_DOCKER_TESTS=1` (firmware), `JANUS_TLS_TESTS=1` (TLS);
+  both run in CI jobs. `make mutation` must stay all-CAUGHT.
+
 ## Benchmark rules (ADR-0006)
 - `benchmarks/corpus/` is new code, never copied from `tests/fixtures/`.
 - Labels are written from the code and the policy, and committed BEFORE JANUS runs on a new
@@ -98,6 +107,6 @@ uv run janus scan ./tests/fixtures/source
 - [x] Phase 3: benchmark corpus v1, CycloneDX 1.6 CBOM, Markdown report (verified 2026-12-04)
 - [x] Phase 4: binary + firmware detectors (Docker) (verified 2026-12-04)
 - [x] Phase 5: risk engine, graph, migration plan (verified 2026-12-04)
-- [ ] Phase 6: TLS scanner, SARIF, HTML report, history/diff
+- [x] Phase 6: TLS scanner, SARIF, HTML report, history/diff (verified 2026-12-04)
 - [ ] Phase 7: PQC migration verification lab
 - [ ] Phase 8: packaging, GitHub Action, docs, v1.0.0

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>JANUS report: {{ target }}</title>
+<style>
+  :root { --fg:#1b1f24; --muted:#57606a; --line:#d0d7de; --bg:#ffffff; --head:#f6f8fa;
+          --broken:#b31d28; --vuln:#d1242f; --weak:#9a6700; --unknown:#8250df; --hybrid:#0969da; --safe:#1a7f37; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg:#e6edf3; --muted:#8d96a0; --line:#30363d; --bg:#0d1117; --head:#161b22;
+            --broken:#ff7b72; --vuln:#ffa198; --weak:#d29922; --unknown:#bc8cff; --hybrid:#79c0ff; --safe:#3fb950; }
+  }
+  body { font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fg);
+         background: var(--bg); margin: 0 auto; max-width: 1200px; padding: 16px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 17px; margin: 28px 0 8px; }
+  .meta { color: var(--muted); margin: 0 0 16px; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+  th, td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; vertical-align: top;
+           overflow-wrap: anywhere; }
+  th { background: var(--head); } td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  code { font-size: 12px; } details { margin: 6px 0; } summary { cursor: pointer; font-weight: 600; }
+  .BROKEN_CLASSICAL { color: var(--broken); font-weight: 600; } .QUANTUM_VULNERABLE { color: var(--vuln); }
+  .QUANTUM_WEAKENED { color: var(--weak); } .UNKNOWN { color: var(--unknown); }
+  .HYBRID { color: var(--hybrid); } .PQC_SAFE { color: var(--safe); }
+  .review { color: var(--unknown); }
+</style>
+</head>
+<body>
+<h1>JANUS cryptographic inventory</h1>
+<p class="meta">Target <code>{{ target }}</code> · as of {{ as_of }} · JANUS {{ janus_version }} ·
+rules {{ rules_version }} · risk model {{ risk_model_version }} · migration map {{ migration_map_version }}</p>
+
+<h2>Summary by quantum risk</h2>
+<table>
+<thead><tr><th>Risk class</th><th>Findings</th><th>Meaning</th></tr></thead>
+<tbody>
+{% for row in summary %}<tr><td class="{{ row.risk }}">{{ row.risk }}</td><td class="num">{{ row.count }}</td><td>{{ row.meaning }}</td></tr>
+{% endfor %}</tbody>
+</table>
+<p class="meta">{{ plan_summary["items"] }} plan items · {{ plan_summary["needs_review"] }} need review ·
+{{ plan_summary["no_action_cnsa2_compliant"] }} already CNSA 2.0 compliant · {{ plan_summary["linked_libraries"] }} linked crypto libraries</p>
+
+<h2>Top priorities</h2>
+<table>
+<thead><tr><th>P</th><th>Deadline</th><th>Asset</th><th>Algorithm</th><th>Risk</th><th>Replace with (CNSA 2.0)</th><th>Occurrences</th></tr></thead>
+<tbody>
+{% for i in top %}<tr><td class="num">{{ "%.1f"|format(i.priority) }}{% if i.needs_review %} <span class="review" title="needs review">⚠</span>{% endif %}</td>
+<td>{{ i.deadline }}</td><td>{{ i.asset }}</td><td>{{ i.algorithm }}</td><td class="{{ i.effective_risk.value }}">{{ i.effective_risk.value }}</td>
+<td>{{ i.replacement }}</td><td class="num">{{ i.occurrences }}</td></tr>
+{% endfor %}</tbody>
+</table>
+
+<h2>Deadlines</h2>
+{% for g in groups %}
+<details{% if loop.first %} open{% endif %}>
+<summary>{{ g.deadline }}: {{ g.label }} ({{ g["items"]|length }} items)</summary>
+{% if not g["items"] %}<p class="meta">No plan items for this deadline.</p>{% else %}
+<table>
+<thead><tr><th>#</th><th>P</th><th>Asset</th><th>Algorithm</th><th>Usage</th><th>Risk</th><th>Replace with</th><th>Transition</th><th>Effort</th></tr></thead>
+<tbody>
+{% for i in g["items"] %}<tr><td class="num">{{ i.rank }}</td><td class="num">{{ "%.1f"|format(i.priority) }}</td><td>{{ i.asset }}</td>
+<td>{{ i.algorithm }}</td><td>{{ i.usage.value }}</td><td class="{{ i.effective_risk.value }}">{{ i.effective_risk.value }}</td>
+<td>{{ i.replacement }}</td><td>{{ i.transition }}</td><td>{{ i.effort }}</td></tr>
+{% endfor %}</tbody>
+</table>{% endif %}
+</details>
+{% endfor %}
+
+<h2>Assets</h2>
+{% for a in assets %}
+<details>
+<summary>{{ a.asset }}: {{ a.findings }} findings, {{ a.items }} plan items{% if a.max_priority is not none %}, max P {{ "%.1f"|format(a.max_priority) }}{% endif %}</summary>
+<table>
+<thead><tr><th>Location</th><th>Algorithm</th><th>Risk</th><th>Detector</th><th>Evidence</th></tr></thead>
+<tbody>
+{% for f in asset_findings.get(a.asset, []) %}<tr><td><code>{{ f.location }}</code></td><td>{{ f.algorithm }}</td>
+<td class="{{ f.risk }}">{{ f.risk }}</td><td>{{ f.detector }}</td><td><code>{{ f.evidence }}</code></td></tr>
+{% endfor %}</tbody>
+</table>
+</details>
+{% endfor %}
+
+{% if linked %}
+<h2>Dynamically linked crypto libraries</h2>
+<table><thead><tr><th>Binary</th><th>Library</th><th>Soname</th></tr></thead><tbody>
+{% for x in linked %}<tr><td><code>{{ x.path }}</code></td><td>{{ x.library or "" }}</td><td><code>{{ x.soname }}</code></td></tr>
+{% endfor %}</tbody></table>
+{% endif %}
+
+{% if errors %}
+<h2>Scan errors</h2>
+<table><thead><tr><th>Detector</th><th>Path</th><th>Message</th></tr></thead><tbody>
+{% for e in errors %}<tr><td>{{ e.detector }}</td><td><code>{{ e.path or "" }}</code></td><td>{{ e.message }}</td></tr>
+{% endfor %}</tbody></table>
+{% endif %}
+</body>
+</html>

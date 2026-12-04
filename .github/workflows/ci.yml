@@ -71,3 +71,25 @@ jobs:
         env:
           JANUS_DOCKER_TESTS: "1"
         run: uv run pytest --no-cov -v tests/test_firmware_docker.py
+
+  tls:
+    name: TLS probing (Docker compose)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up uv + Python 3.12
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install dependencies (locked)
+        run: uv sync --locked
+
+      - name: TLS integration tests (classic + hybrid compose servers, images pinned by digest)
+        env:
+          JANUS_TLS_TESTS: "1"
+        run: uv run pytest --no-cov -v tests/test_tls_docker.py
