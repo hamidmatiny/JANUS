@@ -119,3 +119,33 @@ from this file by the same script. Numbers are never typed by hand.
   what a CBOM consumer would see.
 - **Future corpus versions** add items; they do not rewrite v1 labels. The scorer accepts any
   number of items.
+
+## Amendment 1 (2026-12-04): dev set and held-out set
+
+**Context.** Phase 3.1 fixes detector bugs that the corpus v1 run exposed. Once its misses
+guide fixes, corpus v1 measures how well JANUS fits corpus v1, not how well it generalises.
+
+**Decision.**
+
+- `benchmarks/corpus/` (corpus v1) is the **dev set** from now on. Its per-label misses may
+  guide fixes, so its scores will drift optimistic over time. `make benchmark` scores it and
+  writes `benchmarks/results.json`, with every miss and false positive listed.
+- `benchmarks/holdout/` (holdout v1) is the **held-out set**. It follows the same rules as v1:
+  - new code, in a different style and with different libraries;
+  - the same hard-case tags;
+  - labels written from code and policy only.
+  It was committed in `ba109a8`, before any Phase 3.1 detector fix and before JANUS ever ran
+  on it.
+- The holdout is scored only at phase boundaries (`make holdout`, also run by
+  `make metrics`), never during development, and never to guide a fix.
+- `benchmarks/holdout-results.json` stores aggregates only: per detector, per risk class, per
+  tag, key-size accuracy and clean-file false positives. There are no per-label misses or
+  false-positive lists, so there is nothing label-level to tune against.
+- Fixes are tested against `tests/fixtures/`, never against either corpus.
+- The README leads with the holdout numbers. Dev-set numbers are shown second and labelled as
+  such.
+- If holdout details are ever used to design a fix, the holdout is retired into the dev set
+  and a new holdout is written and committed before the next fix.
+
+**Consequences.** The holdout number is the honest estimate of generalisation. It will
+usually be lower than the dev number, and both are reported.

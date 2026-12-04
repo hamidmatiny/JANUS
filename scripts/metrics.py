@@ -1,7 +1,8 @@
 """Regenerate metrics/metrics.json from real runs. The README may only cite numbers from here.
 
 Collects: test counts, coverage, rules version/entry counts, detector data sizes and the
-benchmark summary (it runs scripts/benchmark.py, which writes benchmarks/results.json).
+benchmark summaries (it runs scripts/benchmark.py for the dev set and the held-out set).
+`make metrics` is a phase-boundary command: it scores the holdout (ADR-0006 amendment 1).
 Phase 7 adds the lab (lab/results.json) summary.
 """
 
@@ -21,6 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build"
 OUT = ROOT / "metrics" / "metrics.json"
 BENCHMARK = ROOT / "benchmarks" / "results.json"
+HOLDOUT = ROOT / "benchmarks" / "holdout-results.json"
 
 
 def _git_commit() -> str | None:
@@ -70,18 +72,23 @@ def _run_tests() -> tuple[dict[str, int], float]:
     return tests, round(float(coverage["percent_covered"]), 2)
 
 
-def _run_benchmark() -> dict[str, object]:
-    subprocess.run([sys.executable, "scripts/benchmark.py"], cwd=ROOT, check=True)
-    res = json.loads(BENCHMARK.read_text(encoding="utf-8"))
+def _summary(path: Path) -> dict[str, object]:
+    res = json.loads(path.read_text(encoding="utf-8"))
     return {
-        "source": "benchmarks/results.json",
+        "source": str(path.relative_to(ROOT)),
         "corpus": res["corpus"],
         "overall": res["overall"],
         "per_detector": res["per_detector"],
         "key_size_accuracy": res["key_size_accuracy"],
         "clean_file_false_positives": res["clean_file_false_positives"],
-        "misses": len(res["misses"]),
+        "misses": res.get("misses_total", len(res.get("misses", []))),
     }
+
+
+def _run_benchmark() -> dict[str, object]:
+    subprocess.run([sys.executable, "scripts/benchmark.py"], cwd=ROOT, check=True)
+    subprocess.run([sys.executable, "scripts/benchmark.py", "--holdout"], cwd=ROOT, check=True)
+    return {"holdout": _summary(HOLDOUT), "dev": _summary(BENCHMARK)}
 
 
 def main() -> int:

@@ -1,7 +1,7 @@
 """Benchmark scorer tests (ADR-0006) on synthetic corpora with known answers.
 
-The real corpus is only checked for label integrity here; its scores live in
-benchmarks/results.json and are never asserted by tests (that would invite tuning).
+The real dev corpus and holdout are only checked for label integrity here (never scanned);
+their scores live in benchmarks/*results.json and are never asserted by tests.
 """
 
 from pathlib import Path
@@ -15,7 +15,9 @@ from janus.benchmark import Counts, Label, LabelFile, load_labels, match, run_be
 from janus.core.classifier import default_classifier
 from janus.core.models import Primitive
 
-CORPUS = Path(__file__).parent.parent / "benchmarks" / "corpus"
+BENCH = Path(__file__).parent.parent / "benchmarks"
+CORPUS = BENCH / "corpus"
+HOLDOUT = BENCH / "holdout"
 
 PY = """\
 import hashlib
@@ -179,12 +181,9 @@ def test_duplicate_label_ids_rejected() -> None:
 # ------------------------------------------------------------------ real corpus integrity
 
 
-def _corpus_label_files() -> list[Path]:
-    return sorted(CORPUS.glob("*/labels.yaml"))
-
-
-def test_real_corpus_labels_are_well_formed() -> None:
-    files = _corpus_label_files()
+@pytest.mark.parametrize("root", [CORPUS, HOLDOUT], ids=["dev", "holdout"])
+def test_real_corpus_labels_are_well_formed(root: Path) -> None:
+    files = sorted(root.glob("*/labels.yaml"))
     assert len(files) >= 6
     clf = default_classifier()
     for path in files:
@@ -209,9 +208,22 @@ def test_real_corpus_labels_are_well_formed() -> None:
             assert (c.rule_id, c.quantum_risk) == (lb.rule_id, lb.risk), lb.id
 
 
-def test_real_corpus_is_not_a_copy_of_the_fixtures() -> None:
-    fixtures = Path(__file__).parent / "fixtures"
-    fixture_texts = {p.read_bytes() for p in fixtures.rglob("*") if p.is_file()}
-    corpus_files = [p for p in CORPUS.rglob("*") if p.is_file() and p.name != "labels.yaml"]
-    assert corpus_files
-    assert not [p for p in corpus_files if p.read_bytes() in fixture_texts]
+def _texts(root: Path) -> set[bytes]:
+    return {p.read_bytes() for p in root.rglob("*") if p.is_file() and p.name != "labels.yaml"}
+
+
+def test_corpora_are_independent_of_fixtures_and_each_other() -> None:
+    fixtures = _texts(Path(__file__).parent / "fixtures")
+    dev, holdout = _texts(CORPUS), _texts(HOLDOUT)
+    assert dev
+    assert holdout
+    assert not dev & fixtures
+    assert not holdout & (fixtures | dev)
+
+
+def test_holdout_has_enough_labels_and_the_hard_case_tags() -> None:
+    labels = [lb for p in HOLDOUT.glob("*/labels.yaml") for lb in load_labels(p).labels]
+    assert len(labels) >= 60
+    tags = {t for lb in labels for t in lb.tags}
+    assert {"cross-function", "wrapper", "alias", "constant", "mixed-config", "no-rule"} <= tags
+    assert all(load_labels(p).clean_files for p in HOLDOUT.glob("*/labels.yaml"))

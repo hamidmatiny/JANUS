@@ -62,7 +62,7 @@ line-length = 100
 target-version = "py312"
 src = ["src", "tests", "scripts"]
 # Planted, intentionally insecure scan fixtures and the benchmark corpus are data, not project code.
-extend-exclude = ["tests/fixtures", "benchmarks/corpus"]
+extend-exclude = ["tests/fixtures", "benchmarks/corpus", "benchmarks/holdout"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF", "S", "PTH", "ANN", "C4", "PT"]
