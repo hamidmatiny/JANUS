@@ -1,6 +1,6 @@
 # Fixture: Java security properties. Markers use expect-next.
 jdk.tls.disabledAlgorithms=SSLv3, TLSv1, RC4, MD5withRSA
-# expect-next: x25519mlkem768, xdh, ec:256
+# expect-next: x25519mlkem768, xdh, ecdh:256
 jdk.tls.namedGroups=X25519MLKEM768, x25519, secp256r1
 # expect-next: tls1.1, tls1.3
 jdk.tls.client.protocols=TLSv1.1,TLSv1.3

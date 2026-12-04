@@ -1,5 +1,5 @@
 # Fixture: OpenSSL system default config.
 [system_default_sect]
 MinProtocol = TLSv1.2   # expect: tls1.2
-Groups = X25519MLKEM768:X25519:P-256   # expect: x25519mlkem768, xdh, ec:256
+Groups = X25519MLKEM768:X25519:P-256   # expect: x25519mlkem768, xdh, ecdh:256
 CipherString = DEFAULT@SECLEVEL=2

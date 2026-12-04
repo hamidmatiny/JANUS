@@ -34,6 +34,9 @@ Option 2. `src/janus/rules/algorithms.yaml` contains:
   `key_size_gte`, `key_size_in`, `parameter_set_in`, `parameter_set_lt` (numeric parameter
   sets only, e.g. BLAKE2b output bits; added in rules 2026.12.3) and `usage_in`.
 
+- `usage_rules` per entry (added in rules 2026.12.4): report another rule when an algorithm is
+  used as a given primitive. A named curve (`secp384r1`) used as a key-exchange group is ECDH,
+  not "Elliptic-curve key". Targets must exist and may not redirect again.
 - `usage_names` (added in rules 2026.12.2): a display-name template per base primitive and
   usage, e.g. `hash: {mac: "HMAC-{name}", kdf: "{name} (KDF)"}`. When an algorithm is used as
   a different primitive (SHA-1 inside HMAC), the classifier reports that name instead of the

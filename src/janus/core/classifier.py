@@ -60,6 +60,8 @@ class Classifier:
             )
 
         rule = match.rule
+        if usage is not None and usage in rule.usage_rules:
+            rule = self.rules.get(rule.usage_rules[usage])  # e.g. P-384 used as key-agree: ECDH
         ks = key_size if key_size is not None else match.key_size
         ps = parameter_set if parameter_set is not None else match.parameter_set
         risk, cnsa, note = rule.quantum_risk, rule.cnsa2_compliant, None

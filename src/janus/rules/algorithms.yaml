@@ -9,6 +9,7 @@
 # Lookup order: OID -> exact (normalised) alias/id -> patterns in file order (full match).
 # Normalisation: lowercase; runs of whitespace, "_" or "/" -> "-".
 # Overrides: first entry whose `when` conditions ALL hold wins.
+# usage_rules (per entry): report another rule when used as <primitive> (ec as key-agree -> ecdh).
 # usage_names: display name for a rule of primitive <base> used as <usage>. Keeps one displayed
 #   name -> one risk class (SHA-1 as a hash is BROKEN_CLASSICAL; HMAC-SHA-1 is QUANTUM_WEAKENED).
 #
@@ -17,7 +18,7 @@
 #   [131A]   NIST SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths
 #   [IR8547] NIST IR 8547 (ipd), Transition to Post-Quantum Cryptography Standards
 schema_version: 1
-version: "2026.12.3"
+version: "2026.12.4"
 updated: 2026-12-04
 
 usage_names:
@@ -230,6 +231,7 @@ algorithms:
     quantum_risk: QUANTUM_VULNERABLE
     cnsa2_compliant: false
     aliases: [ec, ecc, ec-key, ecpublickey, id-ecpublickey]
+    usage_rules: {key-agree: ecdh}  # a curve named as a TLS/SSH/JCA key-exchange group is ECDH
     patterns:
       - '^(?:p-?|secp|nistp|prime|ansip)(?P<key_size>192|224|256|384|521)(?:r1|v1|k1)?$'
       - '^brainpoolp(?P<key_size>160|192|224|256|320|384|512)[rt]1$'

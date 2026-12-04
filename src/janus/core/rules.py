@@ -89,6 +89,9 @@ class AlgorithmRule(_Strict):
     patterns: list[str] = Field(default_factory=list)
     oids: dict[str, str | None] = Field(default_factory=dict)
     overrides: list[Override] = Field(default_factory=list)
+    # Report a different rule when used as <primitive>, e.g. a named curve used for key
+    # agreement is ECDH, not "EC key". Targets must exist and must not redirect again.
+    usage_rules: dict[Primitive, str] = Field(default_factory=dict)
     replacement: str | None = None
     source: str = Field(min_length=10)
 
@@ -194,6 +197,12 @@ class RuleSet(_Strict):
                 if oid in by_oid:
                     raise ValueError(f"OID {oid} claimed by {by_oid[oid][0].id!r} and {rule.id!r}")
                 by_oid[oid] = (rule, param)
+        for rule in self.algorithms:
+            for usage, target in rule.usage_rules.items():
+                if target not in by_id:
+                    raise ValueError(f"rule {rule.id}: usage_rules.{usage} -> unknown {target!r}")
+                if by_id[target].usage_rules:
+                    raise ValueError(f"rule {rule.id}: usage_rules target {target!r} redirects")
         self._by_id, self._by_alias, self._by_oid = by_id, by_alias, by_oid
         return self
 

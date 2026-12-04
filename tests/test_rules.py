@@ -225,3 +225,13 @@ def test_usage_display_name() -> None:
     assert rs.display_name(rule, Primitive.MAC) == "HMAC-Foo"
     assert rs.display_name(rule, Primitive.KDF) == "Foo"
     assert rs.display_name(rule, None) == "Foo"
+
+
+@pytest.mark.parametrize(
+    ("usage_rules", "message"),
+    [({"key-agree": "nope"}, "unknown 'nope'"), ({"key-agree": "bar"}, "redirects")],
+)
+def test_usage_rules_targets_validated(usage_rules: dict[str, str], message: str) -> None:
+    bar = _rule(id="bar", name="Bar", usage_rules={"signature": "foo"})
+    with pytest.raises(ValueError, match=message):
+        RuleSet.model_validate(_ruleset(_rule(usage_rules=usage_rules), bar))

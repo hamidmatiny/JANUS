@@ -218,6 +218,17 @@ def test_blake2_risk_follows_output_bits(
     assert clf.classify(name, parameter_set=param).quantum_risk is risk
 
 
+def test_named_curve_used_for_key_agreement_is_ecdh(clf: Classifier) -> None:
+    group = clf.classify("secp384r1", usage=Primitive.KEY_AGREE)
+    assert (group.rule_id, group.display_name, group.key_size) == ("ecdh", "ECDH", 384)
+    assert group.quantum_risk is QuantumRisk.QUANTUM_VULNERABLE
+    weak = clf.classify("prime192v1", usage=Primitive.KEY_AGREE)  # ECDH override still applies
+    assert (weak.rule_id, weak.quantum_risk) == ("ecdh", QuantumRisk.BROKEN_CLASSICAL)
+    key = clf.classify("secp384r1")  # a key / certificate curve stays an EC key
+    assert (key.rule_id, key.key_size) == ("ec", 384)
+    assert clf.classify("secp384r1", usage=Primitive.SIGNATURE).rule_id == "ec"
+
+
 def test_usage_reported_as_primitive(clf: Classifier) -> None:
     assert clf.classify("RSA", usage=Primitive.SIGNATURE).primitive is Primitive.SIGNATURE
     assert clf.classify("RSA").primitive is Primitive.PKE

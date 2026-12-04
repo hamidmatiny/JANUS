@@ -11,7 +11,7 @@ function run(data) {
   const iv = crypto.randomBytes(16);
   const c = crypto.createCipheriv('aes-128-cbc', crypto.randomBytes(16), iv); // expect: aes:128
   const { publicKey } = crypto.generateKeyPairSync('rsa', { modulusLength: BITS }); // expect: rsa:2048
-  const ecdh = crypto.createECDH('prime256v1'); // expect: ec:256
+  const ecdh = crypto.createECDH('prime256v1'); // expect: ecdh:256
   const sign = crypto.createSign('RSA-SHA1'); // expect: rsa, sha1
   const kp = forge.pki.rsa.generateKeyPair({ bits: 1024 }); // expect: rsa:1024
   return [md5, sha, c, publicKey, ecdh, sign, kp];
