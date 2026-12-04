@@ -1,0 +1,322 @@
+# HOLDOUT ground truth, written BEFORE running JANUS on these artifacts (ADR-0006).
+schema_version: 1
+item: bin-holdout
+policy_version: 2026.12.4
+description: 'Binaries and firmware built reproducibly by benchmarks/binaries (make binaries; SHA-256 manifest committed).
+  Labels come from the source code and build flags. Known blind spot of the labels: glibc internals statically linked into
+  static binaries are not labelled.'
+clean_files:
+- artifacts/counter-static
+labels:
+- id: bin-holdout-01
+  detector: binary
+  file: artifacts/gateway-dyn
+  kind: linked-library
+  name: libssl.so.3
+  tags:
+  - dynamic
+  - O0
+- id: bin-holdout-02
+  detector: binary
+  file: artifacts/gateway-dyn
+  kind: linked-library
+  name: libcrypto.so.3
+  tags:
+  - dynamic
+  - O0
+- id: bin-holdout-03
+  detector: binary
+  file: artifacts/gateway-dyn
+  kind: usage
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  tags:
+  - dynamic
+  - O0
+  note: HMAC(EVP_sha1(), ...)
+- id: bin-holdout-04
+  detector: binary
+  file: artifacts/gateway-dyn
+  kind: usage
+  rule_id: 3des
+  risk: BROKEN_CLASSICAL
+  tags:
+  - dynamic
+  - O0
+  note: EVP_des_ede3_cbc
+- id: bin-holdout-05
+  detector: binary
+  file: artifacts/gateway-dyn
+  kind: usage
+  rule_id: chacha20-poly1305
+  risk: PQC_SAFE
+  tags:
+  - dynamic
+  - O0
+  note: EVP_chacha20_poly1305
+- id: bin-holdout-06
+  detector: binary
+  file: artifacts/gateway-dyn
+  kind: usage
+  rule_id: tls1.2
+  risk: UNKNOWN
+  tags:
+  - dynamic
+  - O0
+  - arg-only
+  note: SSL_CTX_set_min_proto_version(ctx, TLS1_2_VERSION)
+- id: bin-holdout-07
+  detector: binary
+  file: artifacts/uplink-dyn
+  kind: linked-library
+  name: libmbedcrypto.so.7
+  tags:
+  - dynamic
+  - O2
+  - stripped
+- id: bin-holdout-08
+  detector: binary
+  file: artifacts/uplink-dyn
+  kind: usage
+  rule_id: aes
+  key_size: 128
+  risk: QUANTUM_WEAKENED
+  tags:
+  - dynamic
+  - O2
+  - stripped
+  - arg-only
+  note: mbedtls_aes_setkey_enc(&ctx, key, 128)
+- id: bin-holdout-09
+  detector: binary
+  file: artifacts/uplink-dyn
+  kind: usage
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  tags:
+  - dynamic
+  - O2
+  - stripped
+  note: mbedtls_sha256_ret(..., is224=0)
+- id: bin-holdout-10
+  detector: binary
+  file: artifacts/uplink-dyn
+  kind: usage
+  rule_id: md5
+  risk: BROKEN_CLASSICAL
+  tags:
+  - dynamic
+  - O2
+  - stripped
+  note: mbedtls_md5_ret
+- id: bin-holdout-11
+  detector: binary
+  file: artifacts/signer-static-arm64
+  kind: implementation
+  rule_id: sha512
+  risk: PQC_SAFE
+  tags:
+  - static
+  - O2
+  - stripped
+  - arm64
+  note: own SHA-512, K table
+- id: bin-holdout-12
+  detector: binary
+  file: artifacts/signer-static-arm64
+  kind: implementation
+  name: Keccak (SHA-3 / SHAKE family)
+  risk: UNKNOWN
+  tags:
+  - static
+  - O2
+  - stripped
+  - arm64
+  note: own Keccak-f[1600]; digest size not determinable from the permutation
+- id: bin-holdout-13
+  detector: binary
+  file: artifacts/legacy-static
+  kind: implementation
+  rule_id: sha1
+  risk: BROKEN_CLASSICAL
+  tags:
+  - static
+  - O0
+  - inline-constants
+  note: own SHA-1 with H0/K written inline (no table)
+- id: bin-holdout-14
+  detector: binary
+  file: artifacts/legacy-static
+  kind: implementation
+  rule_id: des
+  risk: BROKEN_CLASSICAL
+  tags:
+  - static
+  - O0
+  note: own DES S-box tables
+- id: bin-holdout-15
+  detector: firmware
+  file: artifacts/cam-fw.img
+  inner: usr/bin/uplink
+  kind: linked-library
+  name: libmbedcrypto.so.7
+  tags:
+  - dynamic
+  - O2
+  - stripped
+  - firmware-cpio-gz
+- id: bin-holdout-16
+  detector: firmware
+  file: artifacts/cam-fw.img
+  inner: usr/bin/uplink
+  kind: usage
+  rule_id: aes
+  key_size: 128
+  risk: QUANTUM_WEAKENED
+  tags:
+  - dynamic
+  - O2
+  - stripped
+  - firmware-cpio-gz
+  - arg-only
+  note: mbedtls_aes_setkey_enc(&ctx, key, 128)
+- id: bin-holdout-17
+  detector: firmware
+  file: artifacts/cam-fw.img
+  inner: usr/bin/uplink
+  kind: usage
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  tags:
+  - dynamic
+  - O2
+  - stripped
+  - firmware-cpio-gz
+  note: mbedtls_sha256_ret(..., is224=0)
+- id: bin-holdout-18
+  detector: firmware
+  file: artifacts/cam-fw.img
+  inner: usr/bin/uplink
+  kind: usage
+  rule_id: md5
+  risk: BROKEN_CLASSICAL
+  tags:
+  - dynamic
+  - O2
+  - stripped
+  - firmware-cpio-gz
+  note: mbedtls_md5_ret
+- id: bin-holdout-19
+  detector: firmware
+  file: artifacts/cam-fw.img
+  inner: etc/nginx/nginx.conf
+  line: 5
+  kind: usage
+  rule_id: tls1.0
+  risk: BROKEN_CLASSICAL
+  tags:
+  - firmware-cpio-gz
+- id: bin-holdout-20
+  detector: firmware
+  file: artifacts/cam-fw.img
+  inner: etc/nginx/nginx.conf
+  line: 5
+  kind: usage
+  rule_id: tls1.2
+  risk: UNKNOWN
+  tags:
+  - firmware-cpio-gz
+- id: bin-holdout-21
+  detector: firmware
+  file: artifacts/cam-fw.img
+  inner: etc/nginx/nginx.conf
+  line: 6
+  kind: usage
+  rule_id: ecdh
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - firmware-cpio-gz
+- id: bin-holdout-22
+  detector: firmware
+  file: artifacts/cam-fw.img
+  inner: etc/nginx/nginx.conf
+  line: 6
+  kind: usage
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - firmware-cpio-gz
+- id: bin-holdout-23
+  detector: firmware
+  file: artifacts/cam-fw.img
+  inner: etc/nginx/nginx.conf
+  line: 6
+  kind: usage
+  rule_id: aes
+  key_size: 256
+  risk: PQC_SAFE
+  tags:
+  - firmware-cpio-gz
+- id: bin-holdout-24
+  detector: firmware
+  file: artifacts/cam-fw.img
+  inner: etc/nginx/nginx.conf
+  line: 6
+  kind: usage
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - firmware-cpio-gz
+  note: RC4-SHA static-RSA key exchange
+- id: bin-holdout-25
+  detector: firmware
+  file: artifacts/cam-fw.img
+  inner: etc/nginx/nginx.conf
+  line: 6
+  kind: usage
+  rule_id: rc4
+  risk: BROKEN_CLASSICAL
+  tags:
+  - firmware-cpio-gz
+- id: bin-holdout-26
+  detector: firmware
+  file: artifacts/cam-fw.img
+  inner: etc/nginx/nginx.conf
+  line: 6
+  kind: usage
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  tags:
+  - firmware-cpio-gz
+- id: bin-holdout-27
+  detector: firmware
+  file: artifacts/cam-fw.img
+  inner: etc/ssl/cam.crt
+  kind: usage
+  rule_id: rsa
+  key_size: 2048
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - firmware-cpio-gz
+  note: subject key
+- id: bin-holdout-28
+  detector: firmware
+  file: artifacts/cam-fw.img
+  inner: etc/ssl/cam.crt
+  kind: usage
+  rule_id: rsa
+  usage: signature
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - firmware-cpio-gz
+- id: bin-holdout-29
+  detector: firmware
+  file: artifacts/cam-fw.img
+  inner: etc/ssl/cam.crt
+  kind: usage
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  tags:
+  - firmware-cpio-gz

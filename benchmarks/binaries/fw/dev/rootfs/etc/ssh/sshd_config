@@ -1,0 +1,4 @@
+Port 22
+KexAlgorithms curve25519-sha256,diffie-hellman-group1-sha1
+Ciphers aes256-gcm@openssh.com,3des-cbc
+MACs hmac-sha2-256,hmac-md5

@@ -1,0 +1,300 @@
+# Ground truth, written BEFORE running JANUS on these artifacts (ADR-0006).
+schema_version: 1
+item: bin-dev
+policy_version: 2026.12.4
+description: 'Binaries and firmware built reproducibly by benchmarks/binaries (make binaries; SHA-256 manifest committed).
+  Labels come from the source code and build flags. Known blind spot of the labels: glibc internals statically linked into
+  static binaries are not labelled.'
+clean_files:
+- artifacts/hello-dyn
+labels:
+- id: bin-dev-01
+  detector: binary
+  file: artifacts/vault-dyn
+  kind: linked-library
+  name: libcrypto.so.3
+  tags:
+  - dynamic
+  - O2
+- id: bin-dev-02
+  detector: binary
+  file: artifacts/vault-dyn
+  kind: usage
+  rule_id: aes
+  key_size: 256
+  risk: PQC_SAFE
+  tags:
+  - dynamic
+  - O2
+  note: EVP_aes_256_gcm
+- id: bin-dev-03
+  detector: binary
+  file: artifacts/vault-dyn
+  kind: usage
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  tags:
+  - dynamic
+  - O2
+  note: EVP_sha256
+- id: bin-dev-04
+  detector: binary
+  file: artifacts/vault-dyn
+  kind: usage
+  rule_id: md5
+  risk: BROKEN_CLASSICAL
+  tags:
+  - dynamic
+  - O2
+  note: EVP_md5
+- id: bin-dev-05
+  detector: binary
+  file: artifacts/vault-dyn
+  kind: usage
+  rule_id: rsa
+  key_size: 3072
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - dynamic
+  - O2
+  - arg-only
+  note: 'EVP_PKEY_CTX_new_id(EVP_PKEY_RSA) + set_rsa_keygen_bits(3072): algorithm only in arguments'
+- id: bin-dev-06
+  detector: binary
+  file: artifacts/sodium-dyn
+  kind: linked-library
+  name: libsodium.so.23
+  tags:
+  - dynamic
+  - O2
+- id: bin-dev-07
+  detector: binary
+  file: artifacts/sodium-dyn
+  kind: usage
+  rule_id: xdh
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - dynamic
+  - O2
+  note: crypto_box_keypair / crypto_box_easy (X25519)
+- id: bin-dev-08
+  detector: binary
+  file: artifacts/sodium-dyn
+  kind: usage
+  rule_id: eddsa
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - dynamic
+  - O2
+  note: crypto_sign_keypair / crypto_sign_detached (Ed25519)
+- id: bin-dev-09
+  detector: binary
+  file: artifacts/sodium-dyn
+  kind: usage
+  rule_id: blake2b
+  parameter_set: '256'
+  risk: QUANTUM_WEAKENED
+  tags:
+  - dynamic
+  - O2
+  - arg-only
+  note: 'crypto_generichash with a 32-byte output: size only in the argument'
+- id: bin-dev-10
+  detector: binary
+  file: artifacts/hasher-static
+  kind: implementation
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  tags:
+  - static
+  - O2
+  - stripped
+  note: own SHA-256, K and H0 tables
+- id: bin-dev-11
+  detector: binary
+  file: artifacts/hasher-static
+  kind: implementation
+  rule_id: md5
+  risk: BROKEN_CLASSICAL
+  tags:
+  - static
+  - O2
+  - stripped
+  note: own MD5, T table
+- id: bin-dev-12
+  detector: binary
+  file: artifacts/cipher-static
+  kind: implementation
+  rule_id: aes
+  key_size: 128
+  risk: QUANTUM_WEAKENED
+  tags:
+  - static
+  - Os
+  note: own AES-128, S-box + inverse S-box tables
+- id: bin-dev-13
+  detector: binary
+  file: artifacts/cipher-static
+  kind: implementation
+  rule_id: chacha20-poly1305
+  risk: PQC_SAFE
+  tags:
+  - static
+  - Os
+  note: own ChaCha20, sigma string constant
+- id: bin-dev-14
+  detector: firmware
+  file: artifacts/router-fw.bin
+  inner: usr/bin/vault
+  kind: linked-library
+  name: libcrypto.so.3
+  tags:
+  - dynamic
+  - O2
+  - firmware-squashfs
+- id: bin-dev-15
+  detector: firmware
+  file: artifacts/router-fw.bin
+  inner: usr/bin/vault
+  kind: usage
+  rule_id: aes
+  key_size: 256
+  risk: PQC_SAFE
+  tags:
+  - dynamic
+  - O2
+  - firmware-squashfs
+  note: EVP_aes_256_gcm
+- id: bin-dev-16
+  detector: firmware
+  file: artifacts/router-fw.bin
+  inner: usr/bin/vault
+  kind: usage
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  tags:
+  - dynamic
+  - O2
+  - firmware-squashfs
+  note: EVP_sha256
+- id: bin-dev-17
+  detector: firmware
+  file: artifacts/router-fw.bin
+  inner: usr/bin/vault
+  kind: usage
+  rule_id: md5
+  risk: BROKEN_CLASSICAL
+  tags:
+  - dynamic
+  - O2
+  - firmware-squashfs
+  note: EVP_md5
+- id: bin-dev-18
+  detector: firmware
+  file: artifacts/router-fw.bin
+  inner: usr/bin/vault
+  kind: usage
+  rule_id: rsa
+  key_size: 3072
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - dynamic
+  - O2
+  - firmware-squashfs
+  - arg-only
+  note: 'EVP_PKEY_CTX_new_id(EVP_PKEY_RSA) + set_rsa_keygen_bits(3072): algorithm only in arguments'
+- id: bin-dev-19
+  detector: firmware
+  file: artifacts/router-fw.bin
+  inner: etc/ssh/sshd_config
+  line: 2
+  kind: usage
+  rule_id: xdh
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - firmware-squashfs
+- id: bin-dev-20
+  detector: firmware
+  file: artifacts/router-fw.bin
+  inner: etc/ssh/sshd_config
+  line: 2
+  kind: usage
+  rule_id: dh
+  key_size: 1024
+  risk: BROKEN_CLASSICAL
+  tags:
+  - firmware-squashfs
+  note: diffie-hellman-group1-sha1
+- id: bin-dev-21
+  detector: firmware
+  file: artifacts/router-fw.bin
+  inner: etc/ssh/sshd_config
+  line: 3
+  kind: usage
+  rule_id: aes
+  key_size: 256
+  risk: PQC_SAFE
+  tags:
+  - firmware-squashfs
+- id: bin-dev-22
+  detector: firmware
+  file: artifacts/router-fw.bin
+  inner: etc/ssh/sshd_config
+  line: 3
+  kind: usage
+  rule_id: 3des
+  risk: BROKEN_CLASSICAL
+  tags:
+  - firmware-squashfs
+- id: bin-dev-23
+  detector: firmware
+  file: artifacts/router-fw.bin
+  inner: etc/ssh/sshd_config
+  line: 4
+  kind: usage
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  tags:
+  - firmware-squashfs
+- id: bin-dev-24
+  detector: firmware
+  file: artifacts/router-fw.bin
+  inner: etc/ssh/sshd_config
+  line: 4
+  kind: usage
+  rule_id: md5
+  usage: mac
+  risk: BROKEN_CLASSICAL
+  tags:
+  - firmware-squashfs
+- id: bin-dev-25
+  detector: firmware
+  file: artifacts/router-fw.bin
+  inner: etc/ssl/certs/device.pem
+  kind: usage
+  rule_id: ec
+  key_size: 256
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - firmware-squashfs
+  note: P-256 subject key
+- id: bin-dev-26
+  detector: firmware
+  file: artifacts/router-fw.bin
+  inner: etc/ssl/certs/device.pem
+  kind: usage
+  rule_id: ecdsa
+  usage: signature
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - firmware-squashfs
+- id: bin-dev-27
+  detector: firmware
+  file: artifacts/router-fw.bin
+  inner: etc/ssl/certs/device.pem
+  kind: usage
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  tags:
+  - firmware-squashfs

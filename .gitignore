@@ -16,3 +16,7 @@ dist/
 .env
 .env.*
 !.env.example
+
+# Benchmark binaries are rebuilt reproducibly (make binaries); only the manifest is committed
+benchmarks/corpus/bin-dev/artifacts/
+benchmarks/holdout/bin-holdout/artifacts/

@@ -1,0 +1,12 @@
+b0c9a03b410e7114de54260b3e816df8c9c626d8fe0d1558990976c7bfebae6f  ./dev/cipher-static
+c81f5ddee47519edf60b51ec572586c1f5a12e9204c83d735e1ade09ada80935  ./dev/hasher-static
+1e33c9f34f407f678f276aee7c4ada75186564b2b5a88ffee589c3e263d5dced  ./dev/hello-dyn
+31276007c74da960b9b5ea513db43b264360dbfb40b57ddeb6d0dd2da3d04e1b  ./dev/router-fw.bin
+77be044160c8b010ef5644610af7cbdabf58f1cb787663846abee997066b4619  ./dev/sodium-dyn
+b20b18a4011816bd5a6c273d6bce6e36554756799f095f77f57b7ec9e4ce9a91  ./dev/vault-dyn
+f33bb6295c0a41ddf52759e2546d3ae3cd3fb6eb1682e349fd6ef42dc2dbe913  ./holdout/cam-fw.img
+b7185d0580bbb976aa8236c5eef8f91f23b24f9d2e325efbcc5fdad8f50f0cef  ./holdout/counter-static
+bc1c7e875617ae68b2c074584bfe569a0b08c13f02581856bea061da6e040e0e  ./holdout/gateway-dyn
+8186caf71dd3c11b0f67847f5a3afdc59404c886d58905dd40fef76069f86b30  ./holdout/legacy-static
+538c1632b6577c16feaf3b088888b2b1256f06ffb52bd49984c0f13138ffddf7  ./holdout/signer-static-arm64
+52ce91c3cd014228f27de793c54f98a06e0e0ab88876c853cd04d48ba7af2e27  ./holdout/uplink-dyn

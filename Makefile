@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help install lint format typecheck test ci benchmark holdout metrics clean
+.PHONY: help install lint format typecheck test ci binaries binaries-manifest benchmark holdout metrics clean
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
@@ -22,6 +22,25 @@ test: ## pytest with coverage gate (>= 85%)
 	uv run pytest
 
 ci: lint typecheck test ## Everything CI runs
+
+BENCH_IMAGE := janus-bench-build:local
+BENCH_OUT := build/bench-out
+DOCKER_BUILD_RUN = docker build --platform linux/amd64 -q -t $(BENCH_IMAGE) benchmarks/binaries >/dev/null && \
+	rm -rf $(BENCH_OUT) && mkdir -p $(BENCH_OUT) && \
+	docker run --rm --platform linux/amd64 --network none \
+	  -v "$(CURDIR)/benchmarks/binaries:/src:ro" -v "$(CURDIR)/$(BENCH_OUT):/out" \
+	  $(BENCH_IMAGE) sh /src/build.sh >/dev/null
+
+binaries: ## Build benchmark binaries/firmware reproducibly (Docker) and verify the SHA-256 manifest
+	$(DOCKER_BUILD_RUN)
+	cd $(BENCH_OUT) && shasum -a 256 -c ../../benchmarks/binaries/manifest.sha256
+	mkdir -p benchmarks/corpus/bin-dev/artifacts benchmarks/holdout/bin-holdout/artifacts
+	cp $(BENCH_OUT)/dev/* benchmarks/corpus/bin-dev/artifacts/
+	cp $(BENCH_OUT)/holdout/* benchmarks/holdout/bin-holdout/artifacts/
+
+binaries-manifest: ## (Re)write the SHA-256 manifest from a fresh build (only when sources change)
+	$(DOCKER_BUILD_RUN)
+	cd $(BENCH_OUT) && find . -type f | LC_ALL=C sort | xargs shasum -a 256 > ../../benchmarks/binaries/manifest.sha256
 
 benchmark: ## Score the dev set (benchmarks/corpus) -> benchmarks/results.json (+ README block)
 	uv run python scripts/benchmark.py
