@@ -1,0 +1,114 @@
+# HOLDOUT ground truth, written BEFORE running JANUS on this item (ADR-0006 amendment).
+schema_version: 1
+item: py-ingest
+policy_version: 2026.12.2
+description: 'Python ingest service in class style: pycryptodome, dataclass-held parameters, HKDF.'
+clean_files:
+- ingest/schema.py
+labels:
+- id: py-ingest-01
+  detector: source
+  file: ingest/envelope.py
+  line: 27
+  rule_id: rsa
+  key_size: 2048
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - cross-function
+  note: CryptoSettings.rsa_bits default 2048
+- id: py-ingest-02
+  detector: source
+  file: ingest/envelope.py
+  line: 30
+  rule_id: ec
+  key_size: 384
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - cross-function
+  note: CryptoSettings.curve default P-384
+- id: py-ingest-03
+  detector: source
+  file: ingest/envelope.py
+  line: 33
+  rule_id: rsa
+  usage: pke
+  risk: QUANTUM_VULNERABLE
+  note: RSA-OAEP; key object from the caller
+- id: py-ingest-04
+  detector: source
+  file: ingest/envelope.py
+  line: 33
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  note: OAEP hash
+- id: py-ingest-05
+  detector: source
+  file: ingest/envelope.py
+  line: 36
+  rule_id: aes
+  risk: UNKNOWN
+  note: key length from the caller; undeterminable
+- id: py-ingest-06
+  detector: source
+  file: ingest/envelope.py
+  line: 40
+  rule_id: aes
+  key_size: 128
+  risk: QUANTUM_WEAKENED
+  note: 16-byte literal key
+- id: py-ingest-07
+  detector: source
+  file: ingest/envelope.py
+  line: 43
+  rule_id: rsa
+  usage: signature
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - wrapper
+  note: RSA-PSS
+- id: py-ingest-08
+  detector: source
+  file: ingest/envelope.py
+  line: 43
+  rule_id: sha1
+  risk: BROKEN_CLASSICAL
+  note: SHA1.new(data) is the signature digest
+- id: py-ingest-09
+  detector: source
+  file: ingest/envelope.py
+  line: 46
+  rule_id: sha512
+  usage: kdf
+  risk: PQC_SAFE
+  tags:
+  - alias
+- id: py-ingest-10
+  detector: source
+  file: ingest/envelope.py
+  line: 46
+  name: hkdf
+  risk: UNKNOWN
+  tags:
+  - no-rule
+- id: py-ingest-11
+  detector: source
+  file: ingest/envelope.py
+  line: 50
+  rule_id: sha3-256
+  risk: QUANTUM_WEAKENED
+- id: py-ingest-12
+  detector: deps
+  file: requirements.txt
+  line: 2
+  package: pycryptodome
+- id: py-ingest-13
+  detector: deps
+  file: requirements.txt
+  line: 3
+  package: cryptography
+- id: py-ingest-14
+  detector: deps
+  file: requirements.txt
+  line: 5
+  package: passlib
+  note: password hashing (bcrypt)

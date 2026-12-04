@@ -1,0 +1,97 @@
+# HOLDOUT ground truth, written BEFORE running JANUS on this item (ADR-0006 amendment).
+schema_version: 1
+item: go-vault
+policy_version: 2026.12.2
+description: 'Go key service: methods on structs, package-level config, crypto/mlkem, tls.Config.'
+clean_files:
+- internal/keys/naming.go
+labels:
+- id: go-vault-01
+  detector: source
+  file: internal/keys/keys.go
+  line: 24
+  rule_id: rsa
+  key_size: 4096
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - cross-function
+  note: 'Default = Generator{bits: 4096}'
+- id: go-vault-02
+  detector: source
+  file: internal/keys/keys.go
+  line: 28
+  rule_id: rsa
+  key_size: 3072
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - constant
+- id: go-vault-03
+  detector: source
+  file: internal/keys/keys.go
+  line: 32
+  rule_id: aes
+  risk: UNKNOWN
+  note: key from caller
+- id: go-vault-04
+  detector: source
+  file: internal/keys/keys.go
+  line: 40
+  rule_id: sha1
+  risk: BROKEN_CLASSICAL
+- id: go-vault-05
+  detector: source
+  file: internal/keys/keys.go
+  line: 44
+  rule_id: ecdh
+  key_size: 256
+  risk: QUANTUM_VULNERABLE
+- id: go-vault-06
+  detector: source
+  file: internal/keys/keys.go
+  line: 48
+  rule_id: ml-kem
+  parameter_set: '1024'
+  risk: PQC_SAFE
+- id: go-vault-07
+  detector: source
+  file: internal/keys/keys.go
+  line: 53
+  rule_id: tls1.3
+  risk: UNKNOWN
+- id: go-vault-08
+  detector: source
+  file: internal/keys/keys.go
+  line: 54
+  rule_id: xdh
+  risk: QUANTUM_VULNERABLE
+- id: go-vault-09
+  detector: source
+  file: internal/keys/keys.go
+  line: 54
+  rule_id: ecdh
+  key_size: 256
+  risk: QUANTUM_VULNERABLE
+- id: go-vault-10
+  detector: source
+  file: internal/keys/keys.go
+  line: 59
+  rule_id: rsa
+  usage: pke
+  risk: QUANTUM_VULNERABLE
+- id: go-vault-11
+  detector: source
+  file: internal/keys/keys.go
+  line: 59
+  rule_id: sha1
+  risk: BROKEN_CLASSICAL
+  note: OAEP hash
+- id: go-vault-12
+  detector: deps
+  file: go.mod
+  line: 6
+  package: filippo.io/age
+- id: go-vault-13
+  detector: deps
+  file: go.mod
+  line: 7
+  package: github.com/cloudflare/circl

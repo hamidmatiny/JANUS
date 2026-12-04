@@ -1,0 +1,254 @@
+# HOLDOUT ground truth, written BEFORE running JANUS on this item (ADR-0006 amendment).
+schema_version: 1
+item: ops-configs
+policy_version: 2026.12.2
+description: 'Ops configs: Apache with protocol algebra, ssh client Host blocks, Azure/GCP Terraform, openssl.cnf, PKI files.'
+clean_files:
+- ssh/sshd_config.d/10-banner.conf
+labels:
+- id: ops-configs-01
+  detector: config
+  file: apache/ssl.conf
+  line: 4
+  rule_id: tls1.2
+  risk: UNKNOWN
+  tags:
+  - mixed-config
+  note: all -SSLv3 -TLSv1 -TLSv1.1
+- id: ops-configs-02
+  detector: config
+  file: apache/ssl.conf
+  line: 4
+  rule_id: tls1.3
+  risk: UNKNOWN
+  tags:
+  - mixed-config
+- id: ops-configs-03
+  detector: config
+  file: apache/ssl.conf
+  line: 5
+  rule_id: ecdh
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - mixed-config
+- id: ops-configs-04
+  detector: config
+  file: apache/ssl.conf
+  line: 5
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - mixed-config
+- id: ops-configs-05
+  detector: config
+  file: apache/ssl.conf
+  line: 5
+  rule_id: aes
+  key_size: 256
+  risk: PQC_SAFE
+  tags:
+  - mixed-config
+- id: ops-configs-06
+  detector: config
+  file: apache/ssl.conf
+  line: 5
+  rule_id: sha384
+  usage: mac
+  risk: PQC_SAFE
+  tags:
+  - mixed-config
+  note: ECDHE-RSA-AES256-SHA384 (CBC, HMAC-SHA-384); HIGH is a keyword and not labelled
+- id: ops-configs-07
+  detector: config
+  file: apache/ssl.conf
+  line: 6
+  rule_id: xdh
+  risk: QUANTUM_VULNERABLE
+- id: ops-configs-08
+  detector: config
+  file: apache/ssl.conf
+  line: 6
+  rule_id: ecdh
+  key_size: 256
+  risk: QUANTUM_VULNERABLE
+- id: ops-configs-09
+  detector: config
+  file: ssh/ssh_config
+  line: 3
+  rule_id: dh
+  key_size: 1024
+  risk: BROKEN_CLASSICAL
+  tags:
+  - mixed-config
+- id: ops-configs-10
+  detector: config
+  file: ssh/ssh_config
+  line: 4
+  rule_id: dsa
+  key_size: 1024
+  risk: BROKEN_CLASSICAL
+  tags:
+  - mixed-config
+  note: ssh-dss is 1024-bit DSA (RFC 4253)
+- id: ops-configs-11
+  detector: config
+  file: ssh/ssh_config
+  line: 5
+  rule_id: 3des
+  risk: BROKEN_CLASSICAL
+  tags:
+  - mixed-config
+- id: ops-configs-12
+  detector: config
+  file: ssh/ssh_config
+  line: 8
+  rule_id: sntrup761x25519
+  risk: HYBRID
+  tags:
+  - mixed-config
+- id: ops-configs-13
+  detector: config
+  file: ssh/ssh_config
+  line: 8
+  rule_id: xdh
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - mixed-config
+  note: curve25519-sha256
+- id: ops-configs-14
+  detector: config
+  file: ssh/ssh_config
+  line: 9
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  tags:
+  - mixed-config
+- id: ops-configs-15
+  detector: config
+  file: terraform/keys.tf
+  line:
+  - 1
+  - 4
+  - 5
+  rule_id: rsa
+  key_size: 4096
+  risk: QUANTUM_VULNERABLE
+- id: ops-configs-16
+  detector: config
+  file: terraform/keys.tf
+  line:
+  - 9
+  - 14
+  rule_id: ecdsa
+  key_size: 256
+  risk: QUANTUM_VULNERABLE
+- id: ops-configs-17
+  detector: config
+  file: terraform/keys.tf
+  line:
+  - 9
+  - 14
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+- id: ops-configs-18
+  detector: config
+  file: terraform/keys.tf
+  line:
+  - 18
+  - 19
+  rule_id: eddsa
+  risk: QUANTUM_VULNERABLE
+- id: ops-configs-19
+  detector: config
+  file: openssl/openssl.cnf
+  line: 10
+  rule_id: tls1.2
+  risk: UNKNOWN
+- id: ops-configs-20
+  detector: config
+  file: openssl/openssl.cnf
+  line: 12
+  rule_id: x25519mlkem768
+  risk: HYBRID
+  tags:
+  - mixed-config
+- id: ops-configs-21
+  detector: config
+  file: openssl/openssl.cnf
+  line: 12
+  rule_id: xdh
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - mixed-config
+- id: ops-configs-22
+  detector: config
+  file: openssl/openssl.cnf
+  line: 12
+  rule_id: ecdh
+  key_size: 384
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - mixed-config
+- id: ops-configs-23
+  detector: config
+  file: openssl/openssl.cnf
+  line: 13
+  rule_id: ecdsa
+  usage: signature
+  risk: QUANTUM_VULNERABLE
+- id: ops-configs-24
+  detector: config
+  file: openssl/openssl.cnf
+  line: 13
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+- id: ops-configs-25
+  detector: config
+  file: openssl/openssl.cnf
+  line: 13
+  rule_id: rsa
+  usage: signature
+  risk: QUANTUM_VULNERABLE
+  note: RSA-PSS+SHA256
+- id: ops-configs-26
+  detector: config
+  file: openssl/openssl.cnf
+  line: 13
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+- id: ops-configs-27
+  detector: config
+  file: openssl/openssl.cnf
+  line: 13
+  rule_id: eddsa
+  risk: QUANTUM_VULNERABLE
+- id: ops-configs-28
+  detector: certs
+  file: pki/portal.crt
+  line: null
+  rule_id: rsa
+  key_size: 3072
+  risk: QUANTUM_VULNERABLE
+  note: subject public key
+- id: ops-configs-29
+  detector: certs
+  file: pki/portal.crt
+  line: null
+  rule_id: rsa
+  usage: signature
+  risk: QUANTUM_VULNERABLE
+  note: sha512WithRSAEncryption
+- id: ops-configs-30
+  detector: certs
+  file: pki/portal.crt
+  line: null
+  rule_id: sha512
+  risk: PQC_SAFE
+- id: ops-configs-31
+  detector: certs
+  file: pki/deploy.pub
+  line: null
+  rule_id: eddsa
+  risk: QUANTUM_VULNERABLE
+  note: Ed25519 SubjectPublicKeyInfo

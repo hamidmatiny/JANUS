@@ -1,0 +1,7 @@
+[requires]
+openssl/3.3.2
+libsodium/1.0.20
+fmt/11.0.2
+
+[generators]
+CMakeDeps

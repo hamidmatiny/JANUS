@@ -1,0 +1,9 @@
+Host legacy-switch
+    HostName 10.0.4.2
+    KexAlgorithms +diffie-hellman-group1-sha1
+    HostKeyAlgorithms +ssh-dss
+    Ciphers +3des-cbc
+
+Host *
+    KexAlgorithms sntrup761x25519-sha512@openssh.com,curve25519-sha256
+    MACs hmac-sha2-256-etm@openssh.com

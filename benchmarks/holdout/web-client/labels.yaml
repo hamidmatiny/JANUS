@@ -1,0 +1,116 @@
+# HOLDOUT ground truth, written BEFORE running JANUS on this item (ADR-0006 amendment).
+schema_version: 1
+item: web-client
+policy_version: 2026.12.2
+description: Browser WebCrypto (crypto.subtle) and Node with a default import + destructuring.
+clean_files:
+- src/format.ts
+labels:
+- id: web-client-01
+  detector: source
+  file: src/keys.ts
+  line:
+  - 2
+  - 3
+  rule_id: ecdsa
+  key_size: 521
+  risk: QUANTUM_VULNERABLE
+- id: web-client-02
+  detector: source
+  file: src/keys.ts
+  line:
+  - 10
+  - 11
+  rule_id: rsa
+  key_size: 2048
+  usage: pke
+  risk: QUANTUM_VULNERABLE
+- id: web-client-03
+  detector: source
+  file: src/keys.ts
+  line:
+  - 10
+  - 11
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  note: RSA-OAEP hash
+- id: web-client-04
+  detector: source
+  file: src/keys.ts
+  line: 18
+  rule_id: aes
+  key_size: 256
+  risk: PQC_SAFE
+  tags:
+  - cross-function
+  note: sessionKey() -> aesKey(256)
+- id: web-client-05
+  detector: source
+  file: src/keys.ts
+  line: 24
+  rule_id: sha384
+  risk: PQC_SAFE
+- id: web-client-06
+  detector: source
+  file: src/server.js
+  line: 6
+  rule_id: rsa
+  usage: signature
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - alias
+- id: web-client-07
+  detector: source
+  file: src/server.js
+  line: 6
+  rule_id: sha1
+  risk: BROKEN_CLASSICAL
+  tags:
+  - alias
+- id: web-client-08
+  detector: source
+  file: src/server.js
+  line: 12
+  rule_id: 3des
+  risk: BROKEN_CLASSICAL
+  tags:
+  - alias
+- id: web-client-09
+  detector: source
+  file: src/server.js
+  line: 17
+  rule_id: sha512
+  usage: kdf
+  risk: PQC_SAFE
+  tags:
+  - alias
+- id: web-client-10
+  detector: source
+  file: src/server.js
+  line: 17
+  name: pbkdf2
+  risk: UNKNOWN
+  tags:
+  - alias
+  - no-rule
+- id: web-client-11
+  detector: deps
+  file: package.json
+  line: 7
+  package: jose
+- id: web-client-12
+  detector: deps
+  file: package.json
+  line: 8
+  package: tweetnacl
+- id: web-client-13
+  detector: deps
+  file: package.json
+  line: 9
+  package: argon2
+  note: Argon2 password hashing
+- id: web-client-14
+  detector: deps
+  file: package.json
+  line: 10
+  package: node-forge

@@ -1,0 +1,123 @@
+# HOLDOUT ground truth, written BEFORE running JANUS on this item (ADR-0006 amendment).
+schema_version: 1
+item: java-billing
+policy_version: 2026.12.2
+description: 'Java billing security helpers: wildcard imports, var, constants, size passed as parameter.'
+clean_files:
+- src/main/java/org/acme/billing/security/InvoiceFormatter.java
+labels:
+- id: java-billing-01
+  detector: source
+  file: src/main/java/org/acme/billing/security/CryptoSupport.java
+  line:
+  - 17
+  - 18
+  rule_id: dsa
+  key_size: 2048
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - wildcard-import
+- id: java-billing-02
+  detector: source
+  file: src/main/java/org/acme/billing/security/CryptoSupport.java
+  line:
+  - 23
+  - 24
+  rule_id: rsa
+  key_size: 3072
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - wildcard-import
+  - cross-function
+  note: invoiceSigner() -> rsa(3072)
+- id: java-billing-03
+  detector: source
+  file: src/main/java/org/acme/billing/security/CryptoSupport.java
+  line: 33
+  rule_id: ecdh
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - wildcard-import
+- id: java-billing-04
+  detector: source
+  file: src/main/java/org/acme/billing/security/CryptoSupport.java
+  line: 39
+  rule_id: aes
+  key_size: 128
+  risk: QUANTUM_WEAKENED
+  tags:
+  - wildcard-import
+  - constant
+  - cross-statement
+  note: raw = new byte[AES_KEY_BYTES = 16]
+- id: java-billing-05
+  detector: source
+  file: src/main/java/org/acme/billing/security/CryptoSupport.java
+  line: 43
+  rule_id: sha512
+  risk: PQC_SAFE
+  tags:
+  - wildcard-import
+  - constant
+- id: java-billing-06
+  detector: source
+  file: src/main/java/org/acme/billing/security/CryptoSupport.java
+  line: 47
+  rule_id: rc4
+  risk: BROKEN_CLASSICAL
+  tags:
+  - wildcard-import
+- id: java-billing-07
+  detector: source
+  file: src/main/java/org/acme/billing/security/CryptoSupport.java
+  line: 51
+  rule_id: rsa
+  usage: signature
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - wildcard-import
+- id: java-billing-08
+  detector: source
+  file: src/main/java/org/acme/billing/security/CryptoSupport.java
+  line: 51
+  rule_id: sha1
+  risk: BROKEN_CLASSICAL
+  tags:
+  - wildcard-import
+- id: java-billing-09
+  detector: source
+  file: src/main/java/org/acme/billing/security/CryptoSupport.java
+  line: 57
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  tags:
+  - wildcard-import
+- id: java-billing-10
+  detector: source
+  file: src/main/java/org/acme/billing/security/CryptoSupport.java
+  line: 58
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  tags:
+  - wildcard-import
+- id: java-billing-11
+  detector: source
+  file: src/main/java/org/acme/billing/security/CryptoSupport.java
+  line: 63
+  rule_id: aes
+  risk: UNKNOWN
+  tags:
+  - wildcard-import
+  note: key from caller; GCMParameterSpec(128) is the tag length, not the key
+- id: java-billing-12
+  detector: deps
+  file: build.gradle
+  line: 6
+  package: bcpkix-jdk18on
+- id: java-billing-13
+  detector: deps
+  file: build.gradle
+  line: 7
+  package: tink
