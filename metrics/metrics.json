@@ -1,22 +1,22 @@
 {
-  "generated_at": "2026-12-04T15:57:53+00:00",
-  "git_commit": "aef91d5",
+  "generated_at": "2026-12-04T18:14:00+00:00",
+  "git_commit": "6aec558",
   "janus_version": "0.1.0",
   "python": "3.12.12",
   "tests": {
-    "total": 440,
-    "passed": 440,
+    "total": 505,
+    "passed": 501,
     "failed": 0,
-    "skipped": 0,
+    "skipped": 4,
     "pytest_exit_code": 0
   },
-  "coverage_percent_branch_and_line": 96.21,
+  "coverage_percent_branch_and_line": 95.53,
   "rules": {
     "version": "2026.12.4",
     "algorithm_entries": 69
   },
   "detector_data": {
-    "source_api_rules": 182,
+    "source_api_rules": 192,
     "crypto_libraries": 58
   },
   "benchmark": {
@@ -24,22 +24,31 @@
       "source": "benchmarks/holdout-results.json",
       "corpus": {
         "path": "holdout",
-        "items": 6,
-        "labels": 96,
-        "files": 23,
+        "items": 7,
+        "labels": 125,
+        "files": 29,
         "label_policy_versions": [
-          "2026.12.2"
+          "2026.12.2",
+          "2026.12.4"
         ]
       },
       "overall": {
-        "tp": 81,
+        "tp": 108,
         "fp": 2,
-        "fn": 15,
-        "precision": 0.9759,
-        "recall": 0.8438,
-        "f1": 0.905
+        "fn": 17,
+        "precision": 0.9818,
+        "recall": 0.864,
+        "f1": 0.9191
       },
       "per_detector": {
+        "binary": {
+          "tp": 12,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.8571,
+          "f1": 0.9231
+        },
         "certs": {
           "tp": 4,
           "fp": 0,
@@ -64,6 +73,14 @@
           "recall": 0.7692,
           "f1": 0.8696
         },
+        "firmware": {
+          "tp": 15,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
         "source": {
           "tp": 41,
           "fp": 2,
@@ -74,33 +91,42 @@
         }
       },
       "key_size_accuracy": {
-        "correct": 17,
-        "total": 24,
-        "accuracy": 0.7083
+        "correct": 19,
+        "total": 28,
+        "accuracy": 0.6786
       },
       "clean_file_false_positives": 0,
-      "misses": 15
+      "misses": 17
     },
     "dev": {
       "source": "benchmarks/results.json",
       "corpus": {
         "path": "corpus",
-        "items": 6,
-        "labels": 115,
-        "files": 24,
+        "items": 7,
+        "labels": 142,
+        "files": 30,
         "label_policy_versions": [
-          "2026.12.2"
+          "2026.12.2",
+          "2026.12.4"
         ]
       },
       "overall": {
-        "tp": 106,
+        "tp": 133,
         "fp": 4,
         "fn": 9,
-        "precision": 0.9636,
-        "recall": 0.9217,
-        "f1": 0.9422
+        "precision": 0.9708,
+        "recall": 0.9366,
+        "f1": 0.9534
       },
       "per_detector": {
+        "binary": {
+          "tp": 13,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
         "certs": {
           "tp": 6,
           "fp": 0,
@@ -125,6 +151,14 @@
           "recall": 1.0,
           "f1": 1.0
         },
+        "firmware": {
+          "tp": 14,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
         "source": {
           "tp": 55,
           "fp": 4,
@@ -135,9 +169,9 @@
         }
       },
       "key_size_accuracy": {
-        "correct": 29,
-        "total": 34,
-        "accuracy": 0.8529
+        "correct": 33,
+        "total": 42,
+        "accuracy": 0.7857
       },
       "clean_file_false_positives": 0,
       "misses": 9
