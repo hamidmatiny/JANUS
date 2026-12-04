@@ -1,9 +1,10 @@
 {
-  "generated_at": "2026-12-04T15:18:59+00:00",
-  "git_commit": "8459d8c",
+  "set": "dev",
+  "generated_at": "2026-12-04T15:52:00+00:00",
+  "git_commit": "eb2e1d8",
   "janus_version": "0.1.0",
   "schema_version": 1,
-  "rules_version": "2026.12.2",
+  "rules_version": "2026.12.4",
   "corpus": {
     "path": "corpus",
     "items": 6,
@@ -14,12 +15,12 @@
     ]
   },
   "overall": {
-    "tp": 83,
-    "fp": 9,
-    "fn": 32,
-    "precision": 0.9022,
-    "recall": 0.7217,
-    "f1": 0.8019
+    "tp": 106,
+    "fp": 4,
+    "fn": 9,
+    "precision": 0.9636,
+    "recall": 0.9217,
+    "f1": 0.9422
   },
   "per_detector": {
     "certs": {
@@ -31,78 +32,78 @@
       "f1": 1.0
     },
     "config": {
-      "tp": 28,
-      "fp": 2,
-      "fn": 5,
-      "precision": 0.9333,
-      "recall": 0.8485,
-      "f1": 0.8889
+      "tp": 33,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
     },
     "deps": {
-      "tp": 8,
-      "fp": 2,
-      "fn": 4,
-      "precision": 0.8,
-      "recall": 0.6667,
-      "f1": 0.7273
+      "tp": 12,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
     },
     "source": {
-      "tp": 41,
-      "fp": 5,
-      "fn": 23,
-      "precision": 0.8913,
-      "recall": 0.6406,
-      "f1": 0.7455
+      "tp": 55,
+      "fp": 4,
+      "fn": 9,
+      "precision": 0.9322,
+      "recall": 0.8594,
+      "f1": 0.8943
     }
   },
   "per_risk_class": {
     "BROKEN_CLASSICAL": {
-      "tp": 8,
-      "fp": 3,
-      "fn": 2,
-      "precision": 0.7273,
-      "recall": 0.8,
-      "f1": 0.7619
+      "tp": 9,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.9,
+      "f1": 0.9474
     },
     "QUANTUM_VULNERABLE": {
-      "tp": 27,
-      "fp": 5,
-      "fn": 14,
-      "precision": 0.8438,
-      "recall": 0.6585,
-      "f1": 0.7397
+      "tp": 39,
+      "fp": 2,
+      "fn": 2,
+      "precision": 0.9512,
+      "recall": 0.9512,
+      "f1": 0.9512
     },
     "QUANTUM_WEAKENED": {
-      "tp": 11,
+      "tp": 18,
       "fp": 0,
-      "fn": 11,
+      "fn": 4,
       "precision": 1.0,
-      "recall": 0.5,
-      "f1": 0.6667
+      "recall": 0.8182,
+      "f1": 0.9
     },
     "PQC_SAFE": {
-      "tp": 19,
-      "fp": 1,
-      "fn": 1,
-      "precision": 0.95,
-      "recall": 0.95,
-      "f1": 0.95
+      "tp": 20,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
     },
     "HYBRID": {
-      "tp": 2,
+      "tp": 3,
       "fp": 0,
-      "fn": 1,
+      "fn": 0,
       "precision": 1.0,
-      "recall": 0.6667,
-      "f1": 0.8
+      "recall": 1.0,
+      "f1": 1.0
     },
     "UNKNOWN": {
-      "tp": 4,
+      "tp": 5,
       "fp": 2,
-      "fn": 3,
-      "precision": 0.6667,
-      "recall": 0.5714,
-      "f1": 0.6154
+      "fn": 2,
+      "precision": 0.7143,
+      "recall": 0.7143,
+      "f1": 0.7143
     }
   },
   "per_tag": {
@@ -188,9 +189,9 @@
     }
   },
   "key_size_accuracy": {
-    "correct": 23,
-    "total": 28,
-    "accuracy": 0.8214
+    "correct": 29,
+    "total": 34,
+    "accuracy": 0.8529
   },
   "clean_file_false_positives": 0,
   "items": {
@@ -226,14 +227,14 @@
     },
     "go-gateway": {
       "labels": 21,
-      "findings": 8,
+      "findings": 21,
       "overall": {
-        "tp": 8,
+        "tp": 21,
         "fp": 0,
-        "fn": 13,
+        "fn": 0,
         "precision": 1.0,
-        "recall": 0.381,
-        "f1": 0.5517
+        "recall": 1.0,
+        "f1": 1.0
       },
       "per_detector": {
         "deps": {
@@ -245,25 +246,25 @@
           "f1": 1.0
         },
         "source": {
-          "tp": 6,
+          "tp": 19,
           "fp": 0,
-          "fn": 13,
+          "fn": 0,
           "precision": 1.0,
-          "recall": 0.3158,
-          "f1": 0.48
+          "recall": 1.0,
+          "f1": 1.0
         }
       }
     },
     "infra": {
       "labels": 39,
-      "findings": 36,
+      "findings": 39,
       "overall": {
-        "tp": 34,
-        "fp": 2,
-        "fn": 5,
-        "precision": 0.9444,
-        "recall": 0.8718,
-        "f1": 0.9067
+        "tp": 39,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
       },
       "per_detector": {
         "certs": {
@@ -275,12 +276,12 @@
           "f1": 1.0
         },
         "config": {
-          "tp": 28,
-          "fp": 2,
-          "fn": 5,
-          "precision": 0.9333,
-          "recall": 0.8485,
-          "f1": 0.8889
+          "tp": 33,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
         }
       }
     },
@@ -288,21 +289,21 @@
       "labels": 16,
       "findings": 17,
       "overall": {
-        "tp": 13,
-        "fp": 4,
-        "fn": 3,
-        "precision": 0.7647,
-        "recall": 0.8125,
-        "f1": 0.7879
+        "tp": 15,
+        "fp": 2,
+        "fn": 1,
+        "precision": 0.8824,
+        "recall": 0.9375,
+        "f1": 0.9091
       },
       "per_detector": {
         "deps": {
-          "tp": 0,
-          "fp": 2,
-          "fn": 2,
-          "precision": 0.0,
-          "recall": 0.0,
-          "f1": null
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
         },
         "source": {
           "tp": 13,
@@ -316,53 +317,53 @@
     },
     "node-api": {
       "labels": 13,
-      "findings": 9,
+      "findings": 10,
       "overall": {
-        "tp": 7,
-        "fp": 2,
-        "fn": 6,
-        "precision": 0.7778,
-        "recall": 0.5385,
-        "f1": 0.6364
+        "tp": 9,
+        "fp": 1,
+        "fn": 4,
+        "precision": 0.9,
+        "recall": 0.6923,
+        "f1": 0.7826
       },
       "per_detector": {
         "deps": {
-          "tp": 2,
+          "tp": 3,
           "fp": 0,
-          "fn": 1,
+          "fn": 0,
           "precision": 1.0,
-          "recall": 0.6667,
-          "f1": 0.8
+          "recall": 1.0,
+          "f1": 1.0
         },
         "source": {
-          "tp": 5,
-          "fp": 2,
-          "fn": 5,
-          "precision": 0.7143,
-          "recall": 0.5,
-          "f1": 0.5882
+          "tp": 6,
+          "fp": 1,
+          "fn": 4,
+          "precision": 0.8571,
+          "recall": 0.6,
+          "f1": 0.7059
         }
       }
     },
     "py-billing": {
       "labels": 18,
-      "findings": 13,
+      "findings": 14,
       "overall": {
-        "tp": 13,
+        "tp": 14,
         "fp": 0,
-        "fn": 5,
+        "fn": 4,
         "precision": 1.0,
-        "recall": 0.7222,
-        "f1": 0.8387
+        "recall": 0.7778,
+        "f1": 0.875
       },
       "per_detector": {
         "deps": {
-          "tp": 2,
+          "tp": 3,
           "fp": 0,
-          "fn": 1,
+          "fn": 0,
           "precision": 1.0,
-          "recall": 0.6667,
-          "f1": 0.8
+          "recall": 1.0,
+          "f1": 1.0
         },
         "source": {
           "tp": 11,
@@ -377,240 +378,6 @@
   },
   "misses": [
     {
-      "item": "go-gateway",
-      "label": "go-gateway-01",
-      "detector": "source",
-      "file": "internal/tlsconf/tls.go",
-      "line": 11,
-      "expected": "tls1.2",
-      "key_size": null,
-      "risk": "UNKNOWN",
-      "tags": [],
-      "note": null,
-      "reason": "not detected"
-    },
-    {
-      "item": "go-gateway",
-      "label": "go-gateway-02",
-      "detector": "source",
-      "file": "internal/tlsconf/tls.go",
-      "line": 13,
-      "expected": "ecdh",
-      "key_size": null,
-      "risk": "QUANTUM_VULNERABLE",
-      "tags": [],
-      "note": null,
-      "reason": "not detected"
-    },
-    {
-      "item": "go-gateway",
-      "label": "go-gateway-03",
-      "detector": "source",
-      "file": "internal/tlsconf/tls.go",
-      "line": 13,
-      "expected": "ecdsa",
-      "key_size": null,
-      "risk": "QUANTUM_VULNERABLE",
-      "tags": [],
-      "note": null,
-      "reason": "not detected"
-    },
-    {
-      "item": "go-gateway",
-      "label": "go-gateway-04",
-      "detector": "source",
-      "file": "internal/tlsconf/tls.go",
-      "line": 13,
-      "expected": "aes",
-      "key_size": 256,
-      "risk": "PQC_SAFE",
-      "tags": [],
-      "note": null,
-      "reason": "not detected"
-    },
-    {
-      "item": "go-gateway",
-      "label": "go-gateway-05",
-      "detector": "source",
-      "file": "internal/tlsconf/tls.go",
-      "line": 14,
-      "expected": "ecdh",
-      "key_size": null,
-      "risk": "QUANTUM_VULNERABLE",
-      "tags": [],
-      "note": null,
-      "reason": "not detected"
-    },
-    {
-      "item": "go-gateway",
-      "label": "go-gateway-06",
-      "detector": "source",
-      "file": "internal/tlsconf/tls.go",
-      "line": 14,
-      "expected": "rsa",
-      "key_size": null,
-      "risk": "QUANTUM_VULNERABLE",
-      "tags": [],
-      "note": null,
-      "reason": "not detected"
-    },
-    {
-      "item": "go-gateway",
-      "label": "go-gateway-07",
-      "detector": "source",
-      "file": "internal/tlsconf/tls.go",
-      "line": 14,
-      "expected": "aes",
-      "key_size": 128,
-      "risk": "QUANTUM_WEAKENED",
-      "tags": [],
-      "note": null,
-      "reason": "not detected"
-    },
-    {
-      "item": "go-gateway",
-      "label": "go-gateway-08",
-      "detector": "source",
-      "file": "internal/tlsconf/tls.go",
-      "line": 14,
-      "expected": "sha1",
-      "key_size": null,
-      "risk": "QUANTUM_WEAKENED",
-      "tags": [],
-      "note": null,
-      "reason": "not detected"
-    },
-    {
-      "item": "go-gateway",
-      "label": "go-gateway-09",
-      "detector": "source",
-      "file": "internal/tlsconf/tls.go",
-      "line": 15,
-      "expected": "rsa",
-      "key_size": null,
-      "risk": "QUANTUM_VULNERABLE",
-      "tags": [],
-      "note": null,
-      "reason": "not detected"
-    },
-    {
-      "item": "go-gateway",
-      "label": "go-gateway-10",
-      "detector": "source",
-      "file": "internal/tlsconf/tls.go",
-      "line": 15,
-      "expected": "3des",
-      "key_size": null,
-      "risk": "BROKEN_CLASSICAL",
-      "tags": [],
-      "note": null,
-      "reason": "not detected"
-    },
-    {
-      "item": "go-gateway",
-      "label": "go-gateway-11",
-      "detector": "source",
-      "file": "internal/tlsconf/tls.go",
-      "line": 15,
-      "expected": "sha1",
-      "key_size": null,
-      "risk": "QUANTUM_WEAKENED",
-      "tags": [],
-      "note": null,
-      "reason": "not detected"
-    },
-    {
-      "item": "go-gateway",
-      "label": "go-gateway-12",
-      "detector": "source",
-      "file": "internal/tlsconf/tls.go",
-      "line": 17,
-      "expected": "x25519mlkem768",
-      "key_size": null,
-      "risk": "HYBRID",
-      "tags": [],
-      "note": null,
-      "reason": "not detected"
-    },
-    {
-      "item": "go-gateway",
-      "label": "go-gateway-13",
-      "detector": "source",
-      "file": "internal/tlsconf/tls.go",
-      "line": 17,
-      "expected": "ecdh",
-      "key_size": 384,
-      "risk": "QUANTUM_VULNERABLE",
-      "tags": [],
-      "note": null,
-      "reason": "not detected"
-    },
-    {
-      "item": "infra",
-      "label": "infra-06",
-      "detector": "config",
-      "file": "nginx/api.conf",
-      "line": 7,
-      "expected": "ecdh",
-      "key_size": null,
-      "risk": "QUANTUM_VULNERABLE",
-      "tags": [],
-      "note": null,
-      "reason": "not detected"
-    },
-    {
-      "item": "infra",
-      "label": "infra-10",
-      "detector": "config",
-      "file": "nginx/api.conf",
-      "line": 7,
-      "expected": "rsa",
-      "key_size": null,
-      "risk": "QUANTUM_VULNERABLE",
-      "tags": [],
-      "note": null,
-      "reason": "not detected"
-    },
-    {
-      "item": "infra",
-      "label": "infra-12",
-      "detector": "config",
-      "file": "nginx/api.conf",
-      "line": 7,
-      "expected": "sha1",
-      "key_size": null,
-      "risk": "QUANTUM_WEAKENED",
-      "tags": [],
-      "note": null,
-      "reason": "not detected"
-    },
-    {
-      "item": "infra",
-      "label": "infra-14",
-      "detector": "config",
-      "file": "nginx/api.conf",
-      "line": 8,
-      "expected": "ecdh",
-      "key_size": 384,
-      "risk": "QUANTUM_VULNERABLE",
-      "tags": [],
-      "note": null,
-      "reason": "detected as ec"
-    },
-    {
-      "item": "infra",
-      "label": "infra-32",
-      "detector": "config",
-      "file": "java/java.security",
-      "line": 2,
-      "expected": "ecdh",
-      "key_size": 256,
-      "risk": "QUANTUM_VULNERABLE",
-      "tags": [],
-      "note": null,
-      "reason": "detected as ec"
-    },
-    {
       "item": "java-auth",
       "label": "java-auth-14",
       "detector": "source",
@@ -624,32 +391,6 @@
       ],
       "note": "default of System.getProperty(\"checksum.alg\", \"SHA-256\")",
       "reason": "detected as java.security.messagedigest.getinstance(<dynamic>)"
-    },
-    {
-      "item": "java-auth",
-      "label": "java-auth-15",
-      "detector": "deps",
-      "file": "pom.xml",
-      "line": 10,
-      "expected": "bcprov-jdk18on",
-      "key_size": null,
-      "risk": null,
-      "tags": [],
-      "note": null,
-      "reason": "not detected"
-    },
-    {
-      "item": "java-auth",
-      "label": "java-auth-16",
-      "detector": "deps",
-      "file": "pom.xml",
-      "line": 15,
-      "expected": "jjwt-api",
-      "key_size": null,
-      "risk": null,
-      "tags": [],
-      "note": "JWT signing",
-      "reason": "not detected"
     },
     {
       "item": "node-api",
@@ -713,32 +454,6 @@
       "reason": "not detected"
     },
     {
-      "item": "node-api",
-      "label": "node-api-09",
-      "detector": "source",
-      "file": "src/session.ts",
-      "line": 13,
-      "expected": "ecdh",
-      "key_size": 384,
-      "risk": "QUANTUM_VULNERABLE",
-      "tags": [],
-      "note": null,
-      "reason": "detected as ec"
-    },
-    {
-      "item": "node-api",
-      "label": "node-api-12",
-      "detector": "deps",
-      "file": "package.json",
-      "line": 8,
-      "expected": "bcryptjs",
-      "key_size": null,
-      "risk": null,
-      "tags": [],
-      "note": "bcrypt password hashing",
-      "reason": "not detected"
-    },
-    {
       "item": "py-billing",
       "label": "py-billing-05",
       "detector": "source",
@@ -797,19 +512,6 @@
       ],
       "note": "KDF itself has no rules entry",
       "reason": "not detected"
-    },
-    {
-      "item": "py-billing",
-      "label": "py-billing-18",
-      "detector": "deps",
-      "file": "requirements.txt",
-      "line": 4,
-      "expected": "argon2-cffi",
-      "key_size": null,
-      "risk": null,
-      "tags": [],
-      "note": "Argon2 password hashing",
-      "reason": "not detected"
     }
   ],
   "false_positives": [
@@ -825,59 +527,15 @@
       "evidence": "EVP_PKEY_CTX_set_rsa_keygen_bits(pctx, bits);"
     },
     {
-      "item": "infra",
-      "detector": "config",
-      "file": "java/java.security",
-      "line": 2,
-      "got": "ec",
-      "key_size": 256,
-      "risk": "QUANTUM_VULNERABLE",
-      "clean_file": false,
-      "evidence": "jdk.tls.namedGroups=x25519, secp256r1, ffdhe2048"
-    },
-    {
-      "item": "infra",
-      "detector": "config",
-      "file": "nginx/api.conf",
-      "line": 8,
+      "item": "java-auth",
+      "detector": "source",
+      "file": "src/main/java/com/example/auth/KeyService.java",
+      "line": 36,
       "got": "ec",
       "key_size": 384,
       "risk": "QUANTUM_VULNERABLE",
       "clean_file": false,
-      "evidence": "ssl_ecdh_curve X25519MLKEM768:secp384r1;"
-    },
-    {
-      "item": "java-auth",
-      "detector": "deps",
-      "file": "pom.xml",
-      "line": 8,
-      "got": "org.bouncycastle:bcprov-jdk18on",
-      "key_size": null,
-      "risk": null,
-      "clean_file": false,
-      "evidence": "maven dependency org.bouncycastle:bcprov-jdk18on 1.78.1"
-    },
-    {
-      "item": "java-auth",
-      "detector": "deps",
-      "file": "pom.xml",
-      "line": 13,
-      "got": "io.jsonwebtoken:jjwt-api",
-      "key_size": null,
-      "risk": null,
-      "clean_file": false,
-      "evidence": "maven dependency io.jsonwebtoken:jjwt-api 0.12.6"
-    },
-    {
-      "item": "java-auth",
-      "detector": "source",
-      "file": "src/main/java/com/example/auth/KeyService.java",
-      "line": 35,
-      "got": "ec",
-      "key_size": 1024,
-      "risk": "QUANTUM_VULNERABLE",
-      "clean_file": false,
-      "evidence": "KeyPairGenerator kpg = KeyPairGenerator.getInstance(\"EC\");"
+      "evidence": "kpg.initialize(new ECGenParameterSpec(\"secp384r1\"));"
     },
     {
       "item": "java-auth",
@@ -900,84 +558,9 @@
       "risk": "UNKNOWN",
       "clean_file": false,
       "evidence": "return createHash(alg).update(data).digest('hex');"
-    },
-    {
-      "item": "node-api",
-      "detector": "source",
-      "file": "src/session.ts",
-      "line": 13,
-      "got": "ec",
-      "key_size": 384,
-      "risk": "QUANTUM_VULNERABLE",
-      "clean_file": false,
-      "evidence": "const ecdh = nodeCrypto.createECDH('secp384r1');"
     }
   ],
-  "risk_mismatches": [
-    {
-      "item": "c-device",
-      "label": "c-device-04",
-      "detector": "source",
-      "file": "src/crypto_port.c",
-      "line": 45,
-      "expected": "sha1",
-      "key_size": null,
-      "risk": "QUANTUM_WEAKENED",
-      "tags": [],
-      "note": null,
-      "got_risk": "BROKEN_CLASSICAL",
-      "got_key_size": null
-    },
-    {
-      "item": "java-auth",
-      "label": "java-auth-01",
-      "detector": "source",
-      "file": "src/main/java/com/example/auth/KeyService.java",
-      "line": [
-        19,
-        20
-      ],
-      "expected": "rsa",
-      "key_size": 2048,
-      "risk": "QUANTUM_VULNERABLE",
-      "tags": [
-        "cross-function"
-      ],
-      "note": "bits from tokenKeys() -> rsaKeyPair(2048)",
-      "got_risk": "BROKEN_CLASSICAL",
-      "got_key_size": 1024
-    },
-    {
-      "item": "py-billing",
-      "label": "py-billing-11",
-      "detector": "source",
-      "file": "billing/crypto_utils.py",
-      "line": 54,
-      "expected": "sha1",
-      "key_size": null,
-      "risk": "QUANTUM_WEAKENED",
-      "tags": [],
-      "note": null,
-      "got_risk": "BROKEN_CLASSICAL",
-      "got_key_size": null
-    },
-    {
-      "item": "py-billing",
-      "label": "py-billing-15",
-      "detector": "source",
-      "file": "billing/crypto_utils.py",
-      "line": 67,
-      "expected": "blake2b",
-      "key_size": null,
-      "risk": "QUANTUM_WEAKENED",
-      "tags": [
-        "alias"
-      ],
-      "note": "digest_size=32 -> BLAKE2b-256",
-      "got_risk": "PQC_SAFE",
-      "got_key_size": null
-    }
-  ],
+  "risk_mismatches": [],
   "label_policy_drift": [],
   "scan_errors": []
 }
