@@ -1,0 +1,9 @@
+{
+  "name": "c-device",
+  "version": "0.9.0",
+  "dependencies": [
+    "mbedtls",
+    "zlib",
+    "openssl"
+  ]
+}

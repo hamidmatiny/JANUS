@@ -59,8 +59,8 @@ packages = ["src/janus"]
 line-length = 100
 target-version = "py312"
 src = ["src", "tests", "scripts"]
-# Planted, intentionally insecure scan fixtures are data, not project code.
-extend-exclude = ["tests/fixtures"]
+# Planted, intentionally insecure scan fixtures and the benchmark corpus are data, not project code.
+extend-exclude = ["tests/fixtures", "benchmarks/corpus"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF", "S", "PTH", "ANN", "C4", "PT"]

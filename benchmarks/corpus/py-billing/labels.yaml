@@ -1,0 +1,158 @@
+# Ground truth written BEFORE running JANUS on this item (see ADR-0006).
+schema_version: 1
+item: py-billing
+policy_version: 2026.12.2
+description: 'Python billing service: aliased imports, cross-function key sizes, library wrappers.'
+clean_files:
+- billing/models.py
+labels:
+- id: py-billing-01
+  detector: source
+  file: billing/crypto_utils.py
+  line: 15
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  tags:
+  - constant
+- id: py-billing-02
+  detector: source
+  file: billing/crypto_utils.py
+  line: 19
+  rule_id: rsa
+  key_size: 4096
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - alias
+  - cross-function
+  note: bits comes from archive_key() -> new_rsa_key(4096)
+- id: py-billing-03
+  detector: source
+  file: billing/crypto_utils.py
+  line: 23
+  rule_id: rsa
+  key_size: 3072
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - alias
+  - constant
+- id: py-billing-04
+  detector: source
+  file: billing/crypto_utils.py
+  line: 31
+  rule_id: ec
+  key_size: 256
+  risk: QUANTUM_VULNERABLE
+- id: py-billing-05
+  detector: source
+  file: billing/crypto_utils.py
+  line: 35
+  rule_id: rsa
+  usage: signature
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - wrapper
+  note: RSA-PSS signature; key object comes from the caller
+- id: py-billing-06
+  detector: source
+  file: billing/crypto_utils.py
+  line: 40
+  rule_id: aes
+  key_size: 256
+  risk: PQC_SAFE
+- id: py-billing-07
+  detector: source
+  file: billing/crypto_utils.py
+  line: 42
+  rule_id: aes
+  key_size: 256
+  risk: PQC_SAFE
+  tags:
+  - cross-statement
+  note: key from AESGCM.generate_key(bit_length=256) two lines above
+- id: py-billing-08
+  detector: source
+  file: billing/crypto_utils.py
+  line: 46
+  rule_id: chacha20-poly1305
+  risk: PQC_SAFE
+- id: py-billing-09
+  detector: source
+  file: billing/crypto_utils.py
+  line: 50
+  rule_id: aes
+  key_size: 128
+  risk: QUANTUM_WEAKENED
+  tags:
+  - wrapper
+  note: Fernet = AES-128-CBC + HMAC-SHA256 (fernet spec)
+- id: py-billing-10
+  detector: source
+  file: billing/crypto_utils.py
+  line: 50
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  tags:
+  - wrapper
+  note: Fernet HMAC-SHA256
+- id: py-billing-11
+  detector: source
+  file: billing/crypto_utils.py
+  line: 54
+  rule_id: sha1
+  usage: kdf
+  risk: QUANTUM_WEAKENED
+- id: py-billing-12
+  detector: source
+  file: billing/crypto_utils.py
+  line: 54
+  name: pbkdf2
+  risk: UNKNOWN
+  tags:
+  - no-rule
+  note: KDF itself has no rules entry
+- id: py-billing-13
+  detector: source
+  file: billing/crypto_utils.py
+  line: 59
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  tags:
+  - alias
+- id: py-billing-14
+  detector: source
+  file: billing/crypto_utils.py
+  line: 63
+  rule_id: md5
+  risk: BROKEN_CLASSICAL
+  tags:
+  - alias
+  note: non-security use, but policy classifies MD5 regardless
+- id: py-billing-15
+  detector: source
+  file: billing/crypto_utils.py
+  line: 67
+  rule_id: blake2b
+  risk: QUANTUM_WEAKENED
+  tags:
+  - alias
+  note: digest_size=32 -> BLAKE2b-256
+  parameter_set: '256'
+- id: py-billing-16
+  detector: deps
+  file: requirements.txt
+  line: 1
+  package: cryptography
+- id: py-billing-17
+  detector: deps
+  file: requirements.txt
+  line: 3
+  package: PyJWT
+  note: JWT signing/verification (RS/ES/HS algorithms)
+- id: py-billing-18
+  detector: deps
+  file: requirements.txt
+  line: 4
+  package: argon2-cffi
+  note: Argon2 password hashing

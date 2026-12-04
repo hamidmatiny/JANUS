@@ -1,0 +1,133 @@
+# Ground truth written BEFORE running JANUS on this item (see ADR-0006).
+schema_version: 1
+item: java-auth
+policy_version: 2026.12.2
+description: 'Java auth service: JCA getInstance with constants, cross-function key sizes, dynamic names.'
+clean_files:
+- src/main/java/com/example/auth/AuthController.java
+labels:
+- id: java-auth-01
+  detector: source
+  file: src/main/java/com/example/auth/KeyService.java
+  line:
+  - 19
+  - 20
+  rule_id: rsa
+  key_size: 2048
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - cross-function
+  note: bits from tokenKeys() -> rsaKeyPair(2048)
+- id: java-auth-02
+  detector: source
+  file: src/main/java/com/example/auth/KeyService.java
+  line:
+  - 29
+  - 30
+  rule_id: rsa
+  key_size: 1024
+  risk: BROKEN_CLASSICAL
+  tags:
+  - constant
+- id: java-auth-03
+  detector: source
+  file: src/main/java/com/example/auth/KeyService.java
+  line:
+  - 35
+  - 36
+  rule_id: ec
+  key_size: 384
+  risk: QUANTUM_VULNERABLE
+- id: java-auth-04
+  detector: source
+  file: src/main/java/com/example/auth/KeyService.java
+  line: 41
+  rule_id: ecdsa
+  usage: signature
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - constant
+- id: java-auth-05
+  detector: source
+  file: src/main/java/com/example/auth/KeyService.java
+  line: 41
+  rule_id: sha384
+  risk: PQC_SAFE
+  tags:
+  - constant
+- id: java-auth-06
+  detector: source
+  file: src/main/java/com/example/auth/KeyService.java
+  line: 48
+  rule_id: aes
+  risk: UNKNOWN
+  note: key length comes from the caller and is not determinable
+- id: java-auth-07
+  detector: source
+  file: src/main/java/com/example/auth/KeyService.java
+  line: 49
+  rule_id: aes
+  risk: UNKNOWN
+- id: java-auth-08
+  detector: source
+  file: src/main/java/com/example/auth/KeyService.java
+  line:
+  - 54
+  - 55
+  rule_id: aes
+  key_size: 256
+  risk: PQC_SAFE
+- id: java-auth-09
+  detector: source
+  file: src/main/java/com/example/auth/KeyService.java
+  line: 60
+  rule_id: 3des
+  risk: BROKEN_CLASSICAL
+- id: java-auth-10
+  detector: source
+  file: src/main/java/com/example/auth/KeyService.java
+  line: 61
+  rule_id: 3des
+  risk: BROKEN_CLASSICAL
+- id: java-auth-11
+  detector: source
+  file: src/main/java/com/example/auth/KeyService.java
+  line: 66
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+- id: java-auth-12
+  detector: source
+  file: src/main/java/com/example/auth/KeyService.java
+  line: 67
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+- id: java-auth-13
+  detector: source
+  file: src/main/java/com/example/auth/KeyService.java
+  line: 72
+  rule_id: sha1
+  risk: BROKEN_CLASSICAL
+  tags:
+  - fully-qualified
+- id: java-auth-14
+  detector: source
+  file: src/main/java/com/example/auth/KeyService.java
+  line: 77
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  tags:
+  - dynamic
+  note: default of System.getProperty("checksum.alg", "SHA-256")
+- id: java-auth-15
+  detector: deps
+  file: pom.xml
+  line: 10
+  package: bcprov-jdk18on
+- id: java-auth-16
+  detector: deps
+  file: pom.xml
+  line: 15
+  package: jjwt-api
+  note: JWT signing

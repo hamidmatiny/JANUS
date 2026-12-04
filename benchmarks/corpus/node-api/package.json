@@ -1,0 +1,12 @@
+{
+  "name": "node-api",
+  "version": "2.3.0",
+  "private": true,
+  "dependencies": {
+    "express": "4.21.2",
+    "jsonwebtoken": "9.0.2",
+    "bcryptjs": "2.4.3",
+    "@noble/hashes": "1.6.1",
+    "lodash": "4.17.21"
+  }
+}

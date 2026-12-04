@@ -1,0 +1,69 @@
+# Ground truth written BEFORE running JANUS on this item (see ADR-0006).
+schema_version: 1
+item: c-device
+policy_version: 2026.12.2
+description: 'C firmware port layer: OpenSSL EVP behind wrappers, key size via macro through a parameter, mbedTLS.'
+clean_files:
+- src/ringbuf.c
+labels:
+- id: c-device-01
+  detector: source
+  file: src/crypto_port.c
+  line: 12
+  rule_id: 3des
+  risk: BROKEN_CLASSICAL
+  tags:
+  - wrapper
+- id: c-device-02
+  detector: source
+  file: src/crypto_port.c
+  line: 12
+  rule_id: aes
+  key_size: 256
+  risk: PQC_SAFE
+  tags:
+  - wrapper
+- id: c-device-03
+  detector: source
+  file: src/crypto_port.c
+  line:
+  - 28
+  - 31
+  rule_id: rsa
+  key_size: 2048
+  risk: QUANTUM_VULNERABLE
+  tags:
+  - cross-function
+  - macro
+  note: bits from device_identity() -> port_keygen(DEVICE_RSA_BITS=2048)
+- id: c-device-04
+  detector: source
+  file: src/crypto_port.c
+  line: 45
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+- id: c-device-05
+  detector: source
+  file: src/crypto_port.c
+  line: 50
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  note: last argument 0 selects SHA-256 (1 would be SHA-224)
+- id: c-device-06
+  detector: source
+  file: src/crypto_port.c
+  line: 55
+  rule_id: aes
+  key_size: 128
+  risk: QUANTUM_WEAKENED
+- id: c-device-07
+  detector: deps
+  file: vcpkg.json
+  line: 5
+  package: mbedtls
+- id: c-device-08
+  detector: deps
+  file: vcpkg.json
+  line: 7
+  package: openssl
