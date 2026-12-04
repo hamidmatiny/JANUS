@@ -56,7 +56,10 @@ proprietary rule packs.
   - key-material byte lengths (`os.urandom(16)`, `make([]byte, 32)`, `new byte[16]`,
     `crypto.randomBytes(32)`, `unsigned char key[16]`);
   - follow-up calls on the returned object (`kpg.initialize(2048)` after
-    `KeyPairGenerator.getInstance("RSA")`).
+    `KeyPairGenerator.getInstance("RSA")`). These are matched only within the same function
+    scope and only after the creating call. Before Phase 3.1 they were matched file-wide, so
+    a `kpg` reused in another method could lend a wrong key size; for example an EC
+    generator got 1024 from an RSA method.
 - **Dynamic algorithm names** (e.g. `Cipher.getInstance(algo)` with `algo` unresolved) are still
   reported, at confidence 0.5. Their name is unmatched, so the classifier yields `UNKNOWN` for
   manual review instead of silently dropping real crypto usage.

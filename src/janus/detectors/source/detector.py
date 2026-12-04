@@ -115,6 +115,24 @@ _INT = frozenset(
 )
 _NULL = frozenset({"none", "null", "undefined", "nil", "null_literal"})
 _COMMENTS = frozenset({"comment", "line_comment", "block_comment"})
+# Nodes that open a new function scope (follow-up calls never cross these).
+_SCOPES = frozenset(
+    {
+        "function_definition",  # python, c, c++
+        "lambda",
+        "method_declaration",  # java, go
+        "constructor_declaration",
+        "lambda_expression",  # java, c++
+        "function_declaration",  # go, js/ts
+        "func_literal",
+        "function_expression",  # js/ts
+        "function",
+        "arrow_function",
+        "method_definition",
+        "generator_function_declaration",
+        "generator_function",
+    }
+)
 _WRAPPERS = frozenset({"parenthesized_expression", "expression_list"})
 _BYTE_GEN_ARG0 = frozenset(
     {
@@ -633,10 +651,21 @@ class _FileAnalysis:
         return None
 
     def _followup(self, call: Node, method: str, arg: int) -> int | None:
+        """Read e.g. ``kpg.initialize(2048)`` for ``kpg = KeyPairGenerator.getInstance(...)``.
+
+        Only follow-up calls in the same function scope and after the creating call count, so
+        a variable name reused in another method never lends its key size (ADR-0004).
+        """
         var = _assigned_name(call)
         if var is None:
             return None
-        for follow in self.by_callee.get(f"{var}.{method}", []):
+        scope = _scope_id(call)
+        follows = [
+            f
+            for f in self.by_callee.get(f"{var}.{method}", [])
+            if f.start_byte > call.end_byte and _scope_id(f) == scope
+        ]
+        for follow in sorted(follows, key=lambda n: n.start_byte):
             pos, _ = self.args(follow)
             if not -len(pos) <= arg < len(pos):
                 continue
@@ -651,6 +680,16 @@ class _FileAnalysis:
                     if ks is not None:
                         return ks
         return None
+
+
+def _scope_id(node: Node) -> int | None:
+    """Id of the innermost enclosing function-like node (None = module level)."""
+    cur = node.parent
+    while cur is not None:
+        if cur.type in _SCOPES:
+            return cur.id
+        cur = cur.parent
+    return None
 
 
 def _assigned_name(call: Node) -> str | None:

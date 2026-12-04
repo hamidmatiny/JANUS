@@ -278,3 +278,15 @@ def test_hybrid_group_is_not_double_counted(
         for c in (clf.classify_asset(o.crypto) for o in DET.detect(src, src.name))
     )
     assert got == expected
+
+
+def test_followup_never_crosses_function_scope() -> None:
+    """kpg.initialize(...) in one method must not size a generator in another (Phase 3.1)."""
+    path = FIXTURES / "source" / "java" / "KeyScoping.java"
+    sizes = {
+        (o.location.line, o.crypto.name, o.crypto.key_size)
+        for o in DET.detect(path, path.name)
+        if o.crypto.name in ("RSA", "EC", "DSA")
+    }
+    assert sizes == {(9, "RSA", None), (15, "RSA", 1024), (21, "EC", 384), (27, "EC", None),
+                     (33, "DSA", None)}  # fmt: skip
