@@ -66,6 +66,9 @@ class ApiRule(_Strict):
     primitive: Primitive = Primitive.UNKNOWN
     asset_type: CryptoAssetType = CryptoAssetType.ALGORITHM
     ignore: list[str] = Field(default_factory=list)
+    # True: matches a qualified constant reference (e.g. Go tls.TLS_RSA_WITH_AES_128_CBC_SHA),
+    # never a call. False: matches calls only.
+    reference: bool = False
 
     _regex: re.Pattern[str] | None = PrivateAttr(default=None)
 
@@ -160,11 +163,16 @@ class SourceApiRules(_Strict):
         """The usage a call imposes on hash algorithms passed to it, if any."""
         return self._usage.get(lang, {}).get(fqn)
 
-    def match(self, lang: str, fqn: str) -> tuple[BoundRule, re.Match[str] | None] | None:
-        hits = self._exact.get(lang, {}).get(fqn)
+    def match(
+        self, lang: str, fqn: str, *, reference: bool = False
+    ) -> tuple[BoundRule, re.Match[str] | None] | None:
+        """First rule for ``fqn``: call rules by default, constant-reference rules if asked."""
+        hits = [b for b in self._exact.get(lang, {}).get(fqn, []) if b.rule.reference is reference]
         if hits:
             return hits[0], None
         for bound in self._regex.get(lang, []):
+            if bound.rule.reference is not reference:
+                continue
             rx = bound.rule.regex
             m = rx.fullmatch(fqn) if rx is not None else None
             if m:

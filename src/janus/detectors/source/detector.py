@@ -83,6 +83,8 @@ _CALLS: dict[LanguageKey, frozenset[str]] = {
     "javascript": frozenset({"call_expression", "new_expression"}),
 }
 _ALL_CALLS = frozenset().union(*_CALLS.values())
+# Qualified constant references matched by `reference: true` rules (never callees).
+_REFERENCES: dict[LanguageKey, frozenset[str]] = {"go": frozenset({"selector_expression"})}
 _STRING = frozenset(
     {
         "string",
@@ -208,6 +210,7 @@ class _FileAnalysis:
         self.consts: dict[str, Node] = {}
         self.fixed: dict[str, Val] = {}
         self.calls: list[Node] = []
+        self.refs: list[Node] = []
         self.by_callee: dict[str, list[Node]] = {}
         root = _parser(dialect).parse(source).root_node
         self._index(root)
@@ -216,6 +219,7 @@ class _FileAnalysis:
 
     def _index(self, root: Node) -> None:
         call_types = _CALLS[self.lang]
+        ref_types = _REFERENCES.get(self.lang, frozenset())
         stack = [root]
         while stack:
             node = stack.pop()
@@ -225,10 +229,13 @@ class _FileAnalysis:
             if t in call_types:
                 self.calls.append(node)
                 self.by_callee.setdefault(self.callee_text(node), []).append(node)
+            elif t in ref_types and not _is_callee(node):
+                self.refs.append(node)
             self._index_imports(node)
             self._index_consts(node)
             stack.extend(reversed(node.children))
         self.calls.sort(key=lambda n: n.start_byte)
+        self.refs.sort(key=lambda n: n.start_byte)
 
     def _index_imports(self, node: Node) -> None:
         t = node.type
@@ -541,6 +548,12 @@ class _FileAnalysis:
             if bound.library is not None and not self._has_library(bound.library):
                 continue
             yield from self._observe(call, fqn, bound, m, rel)
+        for ref in self.refs:
+            for fqn in self.resolve(re.sub(r"\s+", "", _text(ref))):
+                matched = self.rules.match(self.lang, fqn, reference=True)
+                if matched is not None:
+                    yield from self._observe(ref, fqn, matched[0], matched[1], rel)
+                    break
 
     def _has_library(self, library: str) -> bool:
         prefixes = self.rules.c_libraries.get(library, [])
@@ -702,6 +715,15 @@ class _FileAnalysis:
                     if ks is not None:
                         return ks
         return None
+
+
+def _is_callee(node: Node) -> bool:
+    parent = node.parent
+    return (
+        parent is not None
+        and parent.type in _ALL_CALLS
+        and (parent.child_by_field_name("function") == node)
+    )
 
 
 def _with_context(primitive: Primitive, context: Primitive | None) -> Primitive:

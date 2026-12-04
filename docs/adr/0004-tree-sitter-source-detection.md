@@ -60,6 +60,12 @@ proprietary rule packs.
     scope and only after the creating call. Before Phase 3.1 they were matched file-wide, so
     a `kpg` reused in another method could lend a wrong key size; for example an EC
     generator got 1024 from an RSA method.
+- **Constant references** (`reference: true` rules, Phase 3.1; Go only for now): some
+  crypto is selected by referring to a package constant, not by calling anything, e.g.
+  `tls.Config{CipherSuites: []uint16{tls.TLS_RSA_WITH_3DES_EDE_CBC_SHA}}`. Qualified
+  references that are not callees are resolved through the imports and matched against
+  reference rules (cipher suites, `VersionTLS1x`, `CurveP*`, `X25519`, hybrid groups).
+  Call rules never match references, and reference rules never match calls.
 - **Usage contexts** (`usage_contexts` in `source_apis.yaml`, Phase 3.1): a hash call that is
   an argument of an HMAC or KDF call in the same scope is reported with that usage.
   `HMAC(EVP_sha1(), …)` gives `mac`, and `PBKDF2HMAC(algorithm=hashes.SHA1())` gives `kdf`.

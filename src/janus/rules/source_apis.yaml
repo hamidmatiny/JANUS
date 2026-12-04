@@ -18,10 +18,12 @@
 # key_size may be a list of specs (first that resolves wins); key_size_unit: bits|bytes.
 # key_size_followup: {method, arg} reads e.g. kpg.initialize(2048) on the returned object
 #   (same function scope only, after the creating call).
+# reference: true marks a rule that matches a qualified CONSTANT reference instead of a call
+#   (Go only for now: crypto/tls cipher-suite, version and curve constants).
 # usage_contexts: calls whose ARGUMENTS re-type a nested hash observation, e.g.
 #   PBKDF2HMAC(algorithm=hashes.SHA1()) -> sha1 used as kdf; HMAC(EVP_sha1(), ...) -> mac.
 schema_version: 1
-version: "2026.12.2"
+version: "2026.12.3"
 
 c_libraries:
   openssl: ["openssl/"]
@@ -318,6 +320,28 @@ languages:
         - calls: [crypto/hmac.New]
           name: {arg: 0, transform: ["segment:-2"]}
           primitive: mac
+
+    - source: "Go crypto/tls exported constants (pkg.go.dev/crypto/tls#pkg-constants)"
+      rules:  # `reference: true` = matched as a constant reference, e.g. in tls.Config{...}
+        - call_regex: '^crypto/tls\.TLS_(?!FALLBACK_SCSV$)[A-Z0-9_]+$'
+          reference: true
+          name: {callee: true, transform: [last, cipher_string]}
+        - call_regex: '^crypto/tls\.Version(?:TLS1[0-3]|SSL30)$'
+          reference: true
+          name: {callee: true, transform: [last, "strip:^Version"]}
+          asset_type: protocol
+        - call_regex: '^crypto/tls\.CurveP(?:256|384|521)$'
+          reference: true
+          algorithm: ECDH
+          key_size: {callee: true, transform: [digits]}
+          primitive: key-agree
+        - calls: [crypto/tls.X25519]
+          reference: true
+          algorithm: X25519
+          primitive: key-agree
+        - call_regex: '^crypto/tls\.(?P<name>X25519MLKEM768|SecP256r1MLKEM768|SecP384r1MLKEM1024)$'
+          reference: true
+          primitive: key-agree
 
     - source: "golang.org/x/crypto and cloudflare/circl (pkg.go.dev)"
       rules:

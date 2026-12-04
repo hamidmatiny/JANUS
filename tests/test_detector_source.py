@@ -365,3 +365,25 @@ def test_blake2_output_size_is_honoured(line: int, display: str, risk: QuantumRi
         clf.classify_asset(o.crypto) for o in DET.detect(path, path.name) if o.location.line == line
     ]
     assert (c.display_name, c.quantum_risk) == (display, risk)
+
+
+def test_go_tls_constants_classify() -> None:
+    path = FIXTURES / "source" / "go" / "tls_config.go"
+    clf = default_classifier()
+    got = {
+        (o.location.line, c.display_name, c.key_size, c.quantum_risk)
+        for o in DET.detect(path, path.name)
+        for c in [clf.classify_asset(o.crypto)]
+    }
+    # the MAC of a CBC suite is HMAC-SHA-1, not a bare (BROKEN) SHA-1 hash
+    assert (14, "HMAC-SHA-1", None, QuantumRisk.QUANTUM_WEAKENED) in got
+    assert (22, "ECDH", 384, QuantumRisk.QUANTUM_VULNERABLE) in got
+    assert (29, "TLS 1.0", None, QuantumRisk.BROKEN_CLASSICAL) in got
+
+
+def test_go_constant_lookalikes_without_import(tmp_path: Path) -> None:
+    code = (
+        "package x\n\ntype cfg struct{ VersionTLS10 int }\n\n"
+        "func f() int {\n\ttls := cfg{}\n\treturn tls.VersionTLS10\n}\n"
+    )
+    assert _scan(tmp_path, "l.go", code) == []
