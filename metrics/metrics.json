@@ -1,16 +1,16 @@
 {
-  "generated_at": "2026-12-04T18:51:16+00:00",
-  "git_commit": "78ba9f3",
+  "generated_at": "2026-12-04T19:34:13+00:00",
+  "git_commit": "e7fd93d",
   "janus_version": "0.1.0",
   "python": "3.12.12",
   "tests": {
-    "total": 581,
-    "passed": 577,
+    "total": 629,
+    "passed": 621,
     "failed": 0,
-    "skipped": 4,
+    "skipped": 8,
     "pytest_exit_code": 0
   },
-  "coverage_percent_branch_and_line": 96.11,
+  "coverage_percent_branch_and_line": 95.89,
   "rules": {
     "version": "2026.12.4",
     "algorithm_entries": 69
