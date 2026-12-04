@@ -29,6 +29,16 @@ Marker = tuple[int, str | None, int | None]
 _MARK = re.compile(r"expect(?P<next>-next)?:\s*(?P<items>.+)$")
 
 
+_ANSI = re.compile(r"\x1b\[[0-9;]*m")
+_BOX = re.compile(r"[│╭╮╰╯─]")
+
+
+def plain(text: str) -> str:
+    """CLI output without colour codes, box borders or wrapping (rich styles output
+    differently on CI terminals, e.g. GitHub Actions forces colour)."""
+    return " ".join(_BOX.sub(" ", _ANSI.sub("", text)).split())
+
+
 def expected_markers(path: Path) -> Counter[Marker]:
     out: Counter[Marker] = Counter()
     for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):

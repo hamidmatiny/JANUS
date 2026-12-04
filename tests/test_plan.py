@@ -26,6 +26,7 @@ from janus.engine import scan
 from janus.risk.assets import load_assets
 from janus.risk.plan import build_plan
 from janus.risk.render import plan_json, plan_markdown
+from tests.conftest import plain
 
 ROOT = Path(__file__).parent.parent
 CORPUS = ROOT / "benchmarks" / "corpus"
@@ -239,4 +240,4 @@ def test_cli_plan_defaults_to_today_and_records_it() -> None:
 def test_cli_plan_rejects_bad_input(args: list[str], message: str) -> None:
     r = runner.invoke(app, ["plan", str(CORPUS / "infra"), *args])
     assert r.exit_code == 2
-    assert message in r.output
+    assert message in plain(r.output)

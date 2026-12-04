@@ -9,7 +9,7 @@ from typer.testing import CliRunner
 from janus import __version__
 from janus.cli import app
 from janus.core.rules import load_ruleset
-from tests.conftest import FIXTURES
+from tests.conftest import FIXTURES, plain
 
 runner = CliRunner()
 
@@ -36,9 +36,10 @@ def test_version() -> None:
 def test_scan_table_output() -> None:
     result = runner.invoke(app, ["scan", str(FIXTURES / "source" / "python")])
     assert result.exit_code == 0, result.output
-    assert "crypto_usage.py:20" in result.output
-    assert "BROKEN_CLASSICAL" in result.output
-    assert "findings (" in result.output
+    out = plain(result.output)
+    assert "crypto_usage.py:20" in out
+    assert "BROKEN_CLASSICAL" in out
+    assert "findings (" in out
 
 
 def test_scan_json_and_output_file(tmp_path: Path) -> None:

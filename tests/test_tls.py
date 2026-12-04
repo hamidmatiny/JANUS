@@ -5,6 +5,7 @@ refused targets cause no DNS query or handshake at all.
 """
 
 import datetime as dt
+import re
 from pathlib import Path
 
 import pytest
@@ -34,7 +35,7 @@ from janus.tls.probe import (
     parse_s_client,
 )
 from janus.tls.scanner import preflight, scan_endpoints
-from tests.conftest import FIXTURES
+from tests.conftest import FIXTURES, plain
 
 runner = CliRunner()
 
@@ -336,11 +337,10 @@ def test_cli_refuses_non_allowlisted_host(monkeypatch: pytest.MonkeyPatch) -> No
 def test_cli_requires_a_target_or_tls() -> None:
     r = runner.invoke(app, ["scan"])
     assert r.exit_code == 2
-    assert "TARGET path and/or --tls" in r.output
+    assert "TARGET path and/or --tls" in plain(r.output)
 
 
 def test_compose_and_ci_pin_the_prober_image() -> None:
-    import re
 
     root = Path(__file__).parent.parent
     compose = (root / "docker" / "tls-compose.yaml").read_text(encoding="utf-8")
