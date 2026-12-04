@@ -139,6 +139,11 @@ def test_raw_scan_never_parses_elf_or_reports_linked_libraries(tmp_path: Path) -
     obs = list(FirmwareDetector().detect(img, "fw.bin"))
     assert {o.crypto.properties["evidence_kind"] for o in obs} == {"constant"}
     assert [o.crypto.name for o in obs] == ["AES"]
+    # Even a blob that *starts* with ELF magic is never parsed by the raw scan (the engine
+    # routes such files to the binary detector, but detect() itself must not parse).
+    raw_elf = _image(tmp_path, "elf.bin", elf)
+    kinds = {o.crypto.properties["evidence_kind"] for o in FirmwareDetector().detect(raw_elf, "e")}
+    assert kinds == {"constant"}
 
 
 def test_scan_without_extraction_is_independent_of_docker(

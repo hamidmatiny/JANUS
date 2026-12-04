@@ -38,7 +38,6 @@ def test_version() -> None:
     [
         (["report", "scan.json", "-f", "sarif"], 6),
         (["report", "scan.json", "-f", "html"], 6),
-        (["plan", "scan.json"], 5),
         (["diff", "a.json", "b.json"], 6),
     ],
 )

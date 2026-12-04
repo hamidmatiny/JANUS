@@ -1,0 +1,52 @@
+# JANUS risk-model parameters (ADR-0010; formulas and reasoning in docs/risk-model.md).
+# Validated at load time: weights >= 0 and sum to 1; table values in [0, 1]; every enum member
+# present; R monotone in risk severity. Bump `version` on any change.
+schema_version: 1
+version: "2026.12.0"
+
+# R: risk-class value (project spec, Section 3).
+risk_class:
+  BROKEN_CLASSICAL: 1.0
+  QUANTUM_VULNERABLE: 0.8
+  UNKNOWN: 0.5
+  QUANTUM_WEAKENED: 0.4
+  HYBRID: 0.1
+  PQC_SAFE: 0.0
+
+# E: exposure value (project spec, Section 3).
+exposure:
+  network_facing: 1.0
+  internal: 0.6
+  offline: 0.3
+
+# Y: default migration years per asset kind. Spec values for source/config/binary/firmware;
+# the other kinds are JANUS choices, reasoned in docs/risk-model.md.
+migration_years:
+  source_code: 1.0
+  config: 0.5
+  service_binary: 2.0
+  embedded_firmware: 5.0
+  dependency: 1.0
+  certificate_store: 0.5
+  tls_endpoint: 0.5
+
+# X: default shelf life (years data must stay secret) when the asset file gives none (spec: 10).
+default_shelf_life_years: 10.0
+# Exposure when the asset file gives none (spec leaves it open; see docs/risk-model.md).
+default_exposure: internal
+
+# Z: assumed years until a cryptographically relevant quantum computer (spec default 10).
+years_to_crqc: 10.0
+
+# DoW PQC deadlines and the D horizon (spec: D = 1 - months_remaining / 72).
+deadlines:
+  high_impact: "2030-12-31"
+  default: "2031-12-31"
+deadline_horizon_months: 72
+
+# Weights (spec defaults), must sum to 1.
+weights:
+  risk: 0.40       # w_r
+  exposure: 0.20   # w_e
+  hndl: 0.25       # w_h  (Mosca / harvest-now-decrypt-later)
+  deadline: 0.15   # w_d

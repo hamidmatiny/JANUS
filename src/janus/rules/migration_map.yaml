@@ -1,0 +1,141 @@
+# JANUS migration map (ADR-0011): algorithm / usage / asset kind -> CNSA 2.0 replacement,
+# transition option and effort tier. First match wins; the last entry must be a catch-all.
+# Validated at load time against algorithms.yaml (ids, enums, coverage). Bump `version` on change.
+#
+# References:
+#   [CNSA2]   NSA, CNSA 2.0 algorithm suite and FAQ (2022, updated 2024)
+#   [FIPS203] ML-KEM   [FIPS204] ML-DSA   [SP800-208] LMS / XMSS
+#   [HYBRID]  IETF draft-ietf-tls-ecdhe-mlkem (X25519MLKEM768 / SecP384r1MLKEM1024)
+#   [SSHPQ]   OpenSSH 9.9+ mlkem768x25519-sha256
+schema_version: 1
+version: "2026.12.0"
+
+entries:
+  # ------------------------------------------------------------------ signatures
+  - match: {rule_ids: [rsa, ecdsa, eddsa, dsa, ec, sm2], usage: [signature], asset_kind: [embedded_firmware]}
+    replacement: "LMS or XMSS (SP 800-208) for firmware/software signing"
+    transition: "Dual-sign images (classical + LMS) until all verifiers accept LMS"
+    effort: high
+    source: "[CNSA2] mandates LMS/XMSS for software and firmware signing; [SP800-208]."
+  - match: {rule_ids: [rsa, ecdsa, eddsa, dsa, ec, sm2], usage: [signature]}
+    replacement: "ML-DSA-87"
+    transition: "Composite ML-DSA-87 + classical certificates, or dual certificate chains"
+    effort: high
+    source: "[CNSA2] digital signatures: ML-DSA-87; [FIPS204]."
+  - match: {rule_ids: [ecdsa, eddsa, dsa]}
+    replacement: "ML-DSA-87"
+    transition: "Composite ML-DSA-87 + classical certificates, or dual certificate chains"
+    effort: high
+    source: "[CNSA2] digital signatures: ML-DSA-87; [FIPS204]."
+
+  # ------------------------------------------------------------------ key establishment
+  - match: {rule_ids: [ecdh, xdh, dh, ec, elgamal, ecies, sm2]}
+    replacement: "ML-KEM-1024"
+    transition: "Hybrid X25519MLKEM768 (TLS) / mlkem768x25519-sha256 (SSH), then ML-KEM-1024"
+    effort: medium
+    source: "[CNSA2] key establishment: ML-KEM-1024; [FIPS203]; [HYBRID]; [SSHPQ]."
+  - match: {rule_id: rsa}
+    replacement: "ML-KEM-1024 (key establishment) / ML-DSA-87 (signatures)"
+    transition: "Hybrid X25519MLKEM768 key exchange; composite or dual certificates for RSA signatures"
+    effort: high
+    source: "[CNSA2]; [FIPS203]; [FIPS204]; [HYBRID]. Usage unknown, so both are named."
+
+  # ------------------------------------------------------------------ hybrid / pre-standard / non-CNSA PQC
+  - match: {rule_ids: [x25519mlkem768, secp256r1mlkem768, x25519kyber768draft00, sntrup761x25519]}
+    replacement: "ML-KEM-1024"
+    transition: "Already a hybrid transition state; move to SecP384r1MLKEM1024 or pure ML-KEM-1024"
+    effort: low
+    source: "[CNSA2] end state is ML-KEM-1024; [HYBRID]."
+  - match: {rule_id: secp384r1mlkem1024}
+    replacement: "ML-KEM-1024"
+    transition: "Hybrid with an ML-KEM-1024 component: drop the classical half once peers allow"
+    effort: low
+    source: "[CNSA2]; [HYBRID]."
+  - match: {rule_id: composite-mldsa}
+    replacement: "ML-DSA-87"
+    transition: "Composite signature is the transition state; move to pure ML-DSA-87"
+    effort: low
+    source: "[CNSA2]; [FIPS204]."
+  - match: {rule_ids: [ml-kem, kyber, hqc, frodokem, classic-mceliece]}
+    replacement: "ML-KEM-1024"
+    transition: "Use the ML-KEM-1024 parameter set (or hybrid SecP384r1MLKEM1024)"
+    effort: low
+    source: "[CNSA2] requires ML-KEM-1024; other KEMs are not CNSA 2.0 algorithms; [FIPS203]."
+  - match: {rule_ids: [ml-dsa, dilithium, slh-dsa, sphincs-plus, fn-dsa]}
+    replacement: "ML-DSA-87 (or LMS/XMSS for firmware signing)"
+    transition: "Use the ML-DSA-87 parameter set"
+    effort: low
+    source: "[CNSA2] requires ML-DSA-87; SLH-DSA and FN-DSA are not CNSA 2.0 algorithms; [FIPS204]."
+  - match: {rule_ids: [lms, xmss]}
+    replacement: "LMS or XMSS with CNSA 2.0 parameters (SHA-256/192 or SHAKE256/192 families)"
+    transition: "Confirm parameter sets and state management"
+    effort: low
+    source: "[CNSA2]; [SP800-208]."
+
+  # ------------------------------------------------------------------ symmetric
+  - match: {rule_id: aes}
+    replacement: "AES-256 (GCM)"
+    transition: "Re-key with 256-bit keys; keep the mode, prefer GCM"
+    effort: low
+    source: "[CNSA2] symmetric: AES-256."
+  - match: {rule_ids: [des, 3des, rc2, rc4, blowfish, idea, cast5, camellia, sm4]}
+    replacement: "AES-256 (GCM)"
+    transition: "Replace the cipher; re-encrypt data at rest"
+    effort: medium
+    source: "[CNSA2] symmetric: AES-256; legacy ciphers are disallowed by SP 800-131A Rev. 2."
+  - match: {rule_id: chacha20-poly1305}
+    replacement: "AES-256-GCM"
+    transition: "ChaCha20-Poly1305 is quantum-adequate but not a CNSA 2.0 algorithm"
+    effort: low
+    source: "[CNSA2] lists AES-256 only."
+
+  # ------------------------------------------------------------------ hashes and MACs
+  - match: {usage: [mac]}
+    replacement: "HMAC-SHA-384"
+    transition: "Switch the HMAC hash; MAC keys can stay"
+    effort: low
+    source: "[CNSA2] hashing: SHA-384/SHA-512."
+  - match: {usage: [kdf]}
+    replacement: "SHA-384-based KDF (HKDF-SHA-384 / PBKDF2-HMAC-SHA-384)"
+    transition: "Change the KDF hash; re-derive keys"
+    effort: low
+    source: "[CNSA2] hashing: SHA-384/SHA-512."
+  - match: {rule_ids: [md2, md4, md5, sha1, sha224, sha256, sha512-t, ripemd160, sm3, blake2s, blake2b, sha3-224, sha3-256, sha3-384, sha3-512, shake128, shake256]}
+    replacement: "SHA-384 (or SHA-512)"
+    transition: "Change the digest; recompute stored hashes and signatures over them"
+    effort: low
+    source: "[CNSA2] hashing: SHA-384/SHA-512 (SHA-3 and BLAKE2 are not CNSA 2.0 algorithms)."
+
+  # ------------------------------------------------------------------ protocols
+  - match: {rule_ids: [sslv2, sslv3, tls1.0, tls1.1, tls1.2]}
+    replacement: "TLS 1.3 with ML-KEM-1024 key exchange"
+    transition: "TLS 1.3 with hybrid X25519MLKEM768 / SecP384r1MLKEM1024 groups"
+    effort: medium
+    source: "[CNSA2]; [HYBRID]; RFC 8996 deprecates TLS 1.0/1.1."
+  - match: {rule_id: tls1.3}
+    replacement: "TLS 1.3 with ML-KEM-1024 key exchange and ML-DSA-87 certificates"
+    transition: "Enable hybrid X25519MLKEM768 / SecP384r1MLKEM1024 groups"
+    effort: low
+    source: "[CNSA2]; [HYBRID]."
+  - match: {rule_ids: [export-grade, null-cipher]}
+    replacement: "Remove; TLS 1.3 AEAD suites only"
+    transition: "Disable immediately"
+    effort: low
+    source: "FREAK (CVE-2015-0204), Logjam (CVE-2015-4000); [CNSA2]."
+  - match: {rule_id: ssh1}
+    replacement: "SSH-2 with mlkem768x25519-sha256 / ML-KEM key exchange"
+    transition: "Disable SSH-1; enable mlkem768x25519-sha256"
+    effort: low
+    source: "[SSHPQ]; SSH-1 is obsolete (RFC 4251 era)."
+  - match: {rule_id: dual-ec-drbg}
+    replacement: "CTR_DRBG (AES-256) or HMAC_DRBG (SHA-384)"
+    transition: "Replace the DRBG"
+    effort: low
+    source: "SP 800-90A Rev. 1 withdrew Dual_EC_DRBG; [CNSA2]."
+
+  # ------------------------------------------------------------------ catch-all (must be last)
+  - match: {}
+    replacement: "Manual review: no recommendation for this finding"
+    transition: "Identify the algorithm and usage, then re-run the plan"
+    effort: medium
+    source: "JANUS catch-all: unmatched or unrecognised cryptography."

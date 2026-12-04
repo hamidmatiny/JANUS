@@ -6,7 +6,7 @@ output writers. ``ScanResult`` is the JSON-serialisable unit that is persisted a
 
 import hashlib
 from collections import Counter
-from datetime import UTC, datetime
+from datetime import datetime
 from enum import StrEnum
 from typing import Self
 
@@ -249,10 +249,6 @@ class ScanError(_Model):
     path: str | None = None
 
 
-def _utcnow() -> datetime:
-    return datetime.now(UTC)
-
-
 class ScanResult(_Model):
     """Everything one ``janus scan`` produced."""
 
@@ -260,7 +256,8 @@ class ScanResult(_Model):
     janus_version: str
     rules_version: str
     target: str
-    started_at: datetime = Field(default_factory=_utcnow)
+    # Set by the caller (the CLI reads the clock; src/ never does, ADR-0010). None = not recorded.
+    started_at: datetime | None = None
     finished_at: datetime | None = None
     assets: list[Asset] = Field(default_factory=list)
     findings: list[Finding] = Field(default_factory=list)

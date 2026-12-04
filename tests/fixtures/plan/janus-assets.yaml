@@ -1,0 +1,27 @@
+# Asset metadata for the plan snapshot over benchmarks/corpus (dev set).
+schema_version: 1
+defaults:
+  shelf_life_years: 10
+assets:
+  - name: billing-service
+    paths: ["py-billing/*"]
+    exposure: network_facing
+    shelf_life_years: 7
+    high_impact: true
+  - name: auth-service
+    paths: ["java-auth/*"]
+    exposure: network_facing
+    shelf_life_years: 25
+    high_impact: true
+  - name: api-gateway
+    paths: ["go-gateway/*", "node-api/*"]
+    exposure: network_facing
+  - name: device-firmware
+    paths: ["c-device/*"]
+    exposure: offline
+    shelf_life_years: 15
+    migration_years: 5
+  - name: platform-infra
+    paths: ["infra/*"]
+    exposure: internal
+    shelf_life_years: 3

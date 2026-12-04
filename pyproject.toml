@@ -18,6 +18,7 @@ classifiers = [
 dependencies = [
     "cryptography>=44",
     "jsonschema>=4.23",
+    "networkx>=3.4",
     "pydantic>=2.10",
     "pyelftools>=0.31",
     "pyyaml>=6.0.2",
@@ -39,11 +40,13 @@ janus = "janus.cli:app"
 [dependency-groups]
 dev = [
     "bcrypt>=5.1.0",
+    "hypothesis>=6.120",
     "mypy>=1.15",
     "pytest>=8.3",
     "pytest-cov>=6.0",
     "ruff>=0.9",
     "types-jsonschema>=4.26.0.20261006",
+    "types-networkx>=3.6.1.20261204",
     "types-pyyaml>=6.0.12",
 ]
 

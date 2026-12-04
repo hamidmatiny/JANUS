@@ -253,14 +253,15 @@ class _Builder:
     def document(self) -> Json:
         r = self.result
         target_name = PurePath(r.target).name or r.target
-        serial = uuid.uuid5(_SERIAL_NAMESPACE, f"{r.target}|{r.started_at.isoformat()}")
+        stamp = r.started_at.isoformat() if r.started_at is not None else ""
+        serial = uuid.uuid5(_SERIAL_NAMESPACE, f"{r.target}|{stamp}")
         return {
             "bomFormat": "CycloneDX",
             "specVersion": SPEC_VERSION,
             "serialNumber": f"urn:uuid:{serial}",
             "version": 1,
             "metadata": {
-                "timestamp": r.started_at.isoformat(),
+                **({"timestamp": stamp} if stamp else {}),
                 "tools": {
                     "components": [
                         {

@@ -3,7 +3,7 @@
 import os
 from collections import Counter
 from collections.abc import Iterator, Sequence
-from datetime import UTC, datetime
+from datetime import datetime
 from pathlib import Path
 
 from janus import __version__
@@ -70,6 +70,8 @@ def scan(
     detectors: Sequence[Detector] | None = None,
     classifier: Classifier | None = None,
     extract_firmware: ExtractionLimits | None = None,
+    started_at: datetime | None = None,
+    exclude: frozenset[str] = frozenset(),
 ) -> ScanResult:
     """Scan ``target`` (file or directory) and return a classified ScanResult."""
     target = target.resolve()
@@ -77,13 +79,12 @@ def scan(
         raise FileNotFoundError(f"scan target does not exist: {target}")
     dets = list(detectors) if detectors is not None else default_detectors(extract_firmware)
     clf = classifier or default_classifier()
-    started = datetime.now(UTC)
     root = target if target.is_dir() else target.parent
     assets: dict[str, Asset] = {}
     findings: dict[str, Finding] = {}
     errors: list[ScanError] = []
 
-    for path in iter_files(target):
+    for path in iter_files(target, DEFAULT_EXCLUDES | exclude):
         rel = path.relative_to(root).as_posix()
         for det in dets:
             try:
@@ -138,8 +139,7 @@ def scan(
         janus_version=__version__,
         rules_version=clf.rules_version,
         target=str(target),
-        started_at=started,
-        finished_at=datetime.now(UTC),
+        started_at=started_at,  # the caller owns the clock (ADR-0010)
         assets=sorted(assets.values(), key=lambda a: a.id),
         findings=ordered,
         errors=errors,

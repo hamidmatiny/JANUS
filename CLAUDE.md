@@ -58,6 +58,9 @@ uv run janus scan ./tests/fixtures/source
 - Fixtures use `expect: rule_id[:key_size]` comment markers; tests compare exact multisets.
 - `src/janus/rules/binary_constants.yaml` / `binary_libraries.yaml`: constant tables and crypto
   sonames/banners for binaries (ADR-0008). Constant values are re-derived by tests.
+- `src/janus/rules/risk_model.yaml`: R/E tables, Y per asset kind, X/Z defaults, deadlines,
+  weights (sum to 1). `src/janus/rules/migration_map.yaml`: replacement / transition / effort
+  per algorithm, usage and asset kind (ADR-0010, ADR-0011; formulas in docs/risk-model.md).
 - `src/janus/cbom/schema/`: vendored CycloneDX 1.6.2 schemas, pinned by SHA-256 (ADR-0007).
   Never edit them; to upgrade, vendor new files and update the ADR table and `SCHEMA_SHA256`.
 - Never commit private keys. Cert/key fixtures are generated in `tests/conftest.py`; only
@@ -73,6 +76,13 @@ uv run janus scan ./tests/fixtures/source
 - Benchmark binaries are our own code, built reproducibly (`benchmarks/binaries`, digest-pinned
   image, `--platform linux/amd64`, SOURCE_DATE_EPOCH). Only the SHA-256 manifest is committed.
 
+## Risk / plan rules (ADR-0010)
+- No wall-clock reads anywhere in `src/` except the CLI (`cli._now`); `janus plan --as-of`
+  is recorded in the plan. A test walks the AST to enforce this.
+- Missing key size / parameter set never lowers a priority (worst case + needs review).
+- Plans are deterministic: no timestamps or absolute paths; snapshot test on the corpus
+  (`JANUS_UPDATE_SNAPSHOTS=1` only after reviewing the diff).
+
 ## Benchmark rules (ADR-0006)
 - `benchmarks/corpus/` is new code, never copied from `tests/fixtures/`.
 - Labels are written from the code and the policy, and committed BEFORE JANUS runs on a new
@@ -87,7 +97,7 @@ uv run janus scan ./tests/fixtures/source
 - [x] Phase 2: source / dependency / cert / config detectors (verified 2026-12-04)
 - [x] Phase 3: benchmark corpus v1, CycloneDX 1.6 CBOM, Markdown report (verified 2026-12-04)
 - [x] Phase 4: binary + firmware detectors (Docker) (verified 2026-12-04)
-- [ ] Phase 5: risk engine, graph, migration plan
+- [x] Phase 5: risk engine, graph, migration plan (verified 2026-12-04)
 - [ ] Phase 6: TLS scanner, SARIF, HTML report, history/diff
 - [ ] Phase 7: PQC migration verification lab
 - [ ] Phase 8: packaging, GitHub Action, docs, v1.0.0

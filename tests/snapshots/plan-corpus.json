@@ -1,0 +1,3442 @@
+{
+  "as_of": "2026-12-04",
+  "assets": [
+    {
+      "asset": "api-gateway",
+      "files": 6,
+      "findings": 31,
+      "items": 22,
+      "max_priority": 87.3166
+    },
+    {
+      "asset": "auth-service",
+      "files": 2,
+      "findings": 17,
+      "items": 10,
+      "max_priority": 89.815
+    },
+    {
+      "asset": "billing-service",
+      "files": 2,
+      "findings": 14,
+      "items": 12,
+      "max_priority": 64.815
+    },
+    {
+      "asset": "device-firmware",
+      "files": 2,
+      "findings": 9,
+      "items": 7,
+      "max_priority": 73.3166
+    },
+    {
+      "asset": "platform-infra",
+      "files": 6,
+      "findings": 39,
+      "items": 22,
+      "max_priority": 54.3166
+    }
+  ],
+  "groups": [
+    {
+      "deadline": "2030-12-31",
+      "items": [
+        {
+          "algorithm": "ECDSA",
+          "asset": "auth-service",
+          "asset_kind": "source_code",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2030-12-31",
+          "defaults_used": [],
+          "effective_risk": "BROKEN_CLASSICAL",
+          "effort": "high",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "d7d2559dfc733ab1"
+          ],
+          "high_impact": true,
+          "key_size": null,
+          "locations": [
+            "java-auth/src/main/java/com/example/auth/KeyService.java:41"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 25.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 89.815,
+          "rank": 1,
+          "recommendation_source": "[CNSA2] digital signatures: ML-DSA-87; [FIPS204].",
+          "replacement": "ML-DSA-87",
+          "review_reasons": [
+            "key size / parameter set unknown: scored as worst case BROKEN_CLASSICAL"
+          ],
+          "rule_id": "ecdsa",
+          "score": {
+            "D": 0.320999,
+            "E": 1.0,
+            "H": 1,
+            "R": 1.0
+          },
+          "transition": "Composite ML-DSA-87 + classical certificates, or dual certificate chains",
+          "usage": "signature"
+        },
+        {
+          "algorithm": "RSA",
+          "asset": "auth-service",
+          "asset_kind": "source_code",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2030-12-31",
+          "defaults_used": [],
+          "effective_risk": "BROKEN_CLASSICAL",
+          "effort": "high",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "4012e6bbce6d600f"
+          ],
+          "high_impact": true,
+          "key_size": null,
+          "locations": [
+            "java-auth/src/main/java/com/example/auth/KeyService.java:19"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 25.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 89.815,
+          "rank": 2,
+          "recommendation_source": "[CNSA2]; [FIPS203]; [FIPS204]; [HYBRID]. Usage unknown, so both are named.",
+          "replacement": "ML-KEM-1024 (key establishment) / ML-DSA-87 (signatures)",
+          "review_reasons": [
+            "key size / parameter set unknown: scored as worst case BROKEN_CLASSICAL"
+          ],
+          "rule_id": "rsa",
+          "score": {
+            "D": 0.320999,
+            "E": 1.0,
+            "H": 1,
+            "R": 1.0
+          },
+          "transition": "Hybrid X25519MLKEM768 key exchange; composite or dual certificates for RSA signatures",
+          "usage": "pke"
+        },
+        {
+          "algorithm": "RSA (1024-bit)",
+          "asset": "auth-service",
+          "asset_kind": "source_code",
+          "classified_risk": "BROKEN_CLASSICAL",
+          "deadline": "2030-12-31",
+          "defaults_used": [],
+          "effective_risk": "BROKEN_CLASSICAL",
+          "effort": "high",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "6e946b0810516f13"
+          ],
+          "high_impact": true,
+          "key_size": 1024,
+          "locations": [
+            "java-auth/src/main/java/com/example/auth/KeyService.java:29"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 25.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 89.815,
+          "rank": 3,
+          "recommendation_source": "[CNSA2]; [FIPS203]; [FIPS204]; [HYBRID]. Usage unknown, so both are named.",
+          "replacement": "ML-KEM-1024 (key establishment) / ML-DSA-87 (signatures)",
+          "review_reasons": [],
+          "rule_id": "rsa",
+          "score": {
+            "D": 0.320999,
+            "E": 1.0,
+            "H": 1,
+            "R": 1.0
+          },
+          "transition": "Hybrid X25519MLKEM768 key exchange; composite or dual certificates for RSA signatures",
+          "usage": "pke"
+        },
+        {
+          "algorithm": "SHA-1",
+          "asset": "auth-service",
+          "asset_kind": "source_code",
+          "classified_risk": "BROKEN_CLASSICAL",
+          "deadline": "2030-12-31",
+          "defaults_used": [],
+          "effective_risk": "BROKEN_CLASSICAL",
+          "effort": "low",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "97450484617955fe"
+          ],
+          "high_impact": true,
+          "key_size": null,
+          "locations": [
+            "java-auth/src/main/java/com/example/auth/KeyService.java:72"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 25.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 89.815,
+          "rank": 4,
+          "recommendation_source": "[CNSA2] hashing: SHA-384/SHA-512 (SHA-3 and BLAKE2 are not CNSA 2.0 algorithms).",
+          "replacement": "SHA-384 (or SHA-512)",
+          "review_reasons": [],
+          "rule_id": "sha1",
+          "score": {
+            "D": 0.320999,
+            "E": 1.0,
+            "H": 1,
+            "R": 1.0
+          },
+          "transition": "Change the digest; recompute stored hashes and signatures over them",
+          "usage": "hash"
+        },
+        {
+          "algorithm": "Triple DES (TDEA)",
+          "asset": "auth-service",
+          "asset_kind": "source_code",
+          "classified_risk": "BROKEN_CLASSICAL",
+          "deadline": "2030-12-31",
+          "defaults_used": [],
+          "effective_risk": "BROKEN_CLASSICAL",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "89edb8943054e1fd",
+            "ae3e6f43a0ba843f"
+          ],
+          "high_impact": true,
+          "key_size": null,
+          "locations": [
+            "java-auth/src/main/java/com/example/auth/KeyService.java:60",
+            "java-auth/src/main/java/com/example/auth/KeyService.java:61"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 25.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 2,
+          "parameter_set": null,
+          "priority": 89.815,
+          "rank": 5,
+          "recommendation_source": "[CNSA2] symmetric: AES-256; legacy ciphers are disallowed by SP 800-131A Rev. 2.",
+          "replacement": "AES-256 (GCM)",
+          "review_reasons": [],
+          "rule_id": "3des",
+          "score": {
+            "D": 0.320999,
+            "E": 1.0,
+            "H": 1,
+            "R": 1.0
+          },
+          "transition": "Replace the cipher; re-encrypt data at rest",
+          "usage": "block-cipher"
+        },
+        {
+          "algorithm": "Elliptic-curve key / named curve (384-bit)",
+          "asset": "auth-service",
+          "asset_kind": "source_code",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2030-12-31",
+          "defaults_used": [],
+          "effective_risk": "QUANTUM_VULNERABLE",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "86db3cc95312228d",
+            "d9a447af5932be2f"
+          ],
+          "high_impact": true,
+          "key_size": 384,
+          "locations": [
+            "java-auth/src/main/java/com/example/auth/KeyService.java:35",
+            "java-auth/src/main/java/com/example/auth/KeyService.java:36"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 25.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 2,
+          "parameter_set": null,
+          "priority": 71.852,
+          "rank": 6,
+          "recommendation_source": "[CNSA2] key establishment: ML-KEM-1024; [FIPS203]; [HYBRID]; [SSHPQ].",
+          "replacement": "ML-KEM-1024",
+          "review_reasons": [],
+          "rule_id": "ec",
+          "score": {
+            "D": 0.320999,
+            "E": 1.0,
+            "H": 1,
+            "R": 0.8
+          },
+          "transition": "Hybrid X25519MLKEM768 (TLS) / mlkem768x25519-sha256 (SSH), then ML-KEM-1024",
+          "usage": "other"
+        },
+        {
+          "algorithm": "MD5",
+          "asset": "billing-service",
+          "asset_kind": "source_code",
+          "classified_risk": "BROKEN_CLASSICAL",
+          "deadline": "2030-12-31",
+          "defaults_used": [],
+          "effective_risk": "BROKEN_CLASSICAL",
+          "effort": "low",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "85acd3a891dae42d"
+          ],
+          "high_impact": true,
+          "key_size": null,
+          "locations": [
+            "py-billing/billing/crypto_utils.py:63"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 1.0,
+            "shelf_life_years": 7.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 64.815,
+          "rank": 7,
+          "recommendation_source": "[CNSA2] hashing: SHA-384/SHA-512 (SHA-3 and BLAKE2 are not CNSA 2.0 algorithms).",
+          "replacement": "SHA-384 (or SHA-512)",
+          "review_reasons": [],
+          "rule_id": "md5",
+          "score": {
+            "D": 0.320999,
+            "E": 1.0,
+            "H": 0,
+            "R": 1.0
+          },
+          "transition": "Change the digest; recompute stored hashes and signatures over them",
+          "usage": "hash"
+        },
+        {
+          "algorithm": "RSA",
+          "asset": "billing-service",
+          "asset_kind": "source_code",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2030-12-31",
+          "defaults_used": [],
+          "effective_risk": "BROKEN_CLASSICAL",
+          "effort": "high",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "1eeea6b36b12853c"
+          ],
+          "high_impact": true,
+          "key_size": null,
+          "locations": [
+            "py-billing/billing/crypto_utils.py:19"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 1.0,
+            "shelf_life_years": 7.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 64.815,
+          "rank": 8,
+          "recommendation_source": "[CNSA2]; [FIPS203]; [FIPS204]; [HYBRID]. Usage unknown, so both are named.",
+          "replacement": "ML-KEM-1024 (key establishment) / ML-DSA-87 (signatures)",
+          "review_reasons": [
+            "key size / parameter set unknown: scored as worst case BROKEN_CLASSICAL"
+          ],
+          "rule_id": "rsa",
+          "score": {
+            "D": 0.320999,
+            "E": 1.0,
+            "H": 0,
+            "R": 1.0
+          },
+          "transition": "Hybrid X25519MLKEM768 key exchange; composite or dual certificates for RSA signatures",
+          "usage": "pke"
+        },
+        {
+          "algorithm": "Elliptic-curve key / named curve (256-bit)",
+          "asset": "billing-service",
+          "asset_kind": "source_code",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2030-12-31",
+          "defaults_used": [],
+          "effective_risk": "QUANTUM_VULNERABLE",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "4780b2f2fc166ec7"
+          ],
+          "high_impact": true,
+          "key_size": 256,
+          "locations": [
+            "py-billing/billing/crypto_utils.py:31"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 1.0,
+            "shelf_life_years": 7.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 51.852,
+          "rank": 9,
+          "recommendation_source": "[CNSA2] key establishment: ML-KEM-1024; [FIPS203]; [HYBRID]; [SSHPQ].",
+          "replacement": "ML-KEM-1024",
+          "review_reasons": [],
+          "rule_id": "ec",
+          "score": {
+            "D": 0.320999,
+            "E": 1.0,
+            "H": 0,
+            "R": 0.8
+          },
+          "transition": "Hybrid X25519MLKEM768 (TLS) / mlkem768x25519-sha256 (SSH), then ML-KEM-1024",
+          "usage": "other"
+        },
+        {
+          "algorithm": "RSA (3072-bit)",
+          "asset": "billing-service",
+          "asset_kind": "source_code",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2030-12-31",
+          "defaults_used": [],
+          "effective_risk": "QUANTUM_VULNERABLE",
+          "effort": "high",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "1025c29f59201b00"
+          ],
+          "high_impact": true,
+          "key_size": 3072,
+          "locations": [
+            "py-billing/billing/crypto_utils.py:23"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 1.0,
+            "shelf_life_years": 7.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 51.852,
+          "rank": 10,
+          "recommendation_source": "[CNSA2]; [FIPS203]; [FIPS204]; [HYBRID]. Usage unknown, so both are named.",
+          "replacement": "ML-KEM-1024 (key establishment) / ML-DSA-87 (signatures)",
+          "review_reasons": [],
+          "rule_id": "rsa",
+          "score": {
+            "D": 0.320999,
+            "E": 1.0,
+            "H": 0,
+            "R": 0.8
+          },
+          "transition": "Hybrid X25519MLKEM768 key exchange; composite or dual certificates for RSA signatures",
+          "usage": "pke"
+        },
+        {
+          "algorithm": "AES",
+          "asset": "auth-service",
+          "asset_kind": "source_code",
+          "classified_risk": "UNKNOWN",
+          "deadline": "2030-12-31",
+          "defaults_used": [],
+          "effective_risk": "UNKNOWN",
+          "effort": "low",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "2f73a077b5e376f3",
+            "909b7054a88b2e05"
+          ],
+          "high_impact": true,
+          "key_size": null,
+          "locations": [
+            "java-auth/src/main/java/com/example/auth/KeyService.java:48",
+            "java-auth/src/main/java/com/example/auth/KeyService.java:49"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 25.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 2,
+          "parameter_set": null,
+          "priority": 44.9075,
+          "rank": 11,
+          "recommendation_source": "[CNSA2] symmetric: AES-256.",
+          "replacement": "AES-256 (GCM)",
+          "review_reasons": [
+            "key size / parameter set unknown: classified UNKNOWN (already worst case)"
+          ],
+          "rule_id": "aes",
+          "score": {
+            "D": 0.320999,
+            "E": 1.0,
+            "H": 1,
+            "R": 0.5
+          },
+          "transition": "Re-key with 256-bit keys; keep the mode, prefer GCM",
+          "usage": "block-cipher"
+        },
+        {
+          "algorithm": "Bouncy Castle",
+          "asset": "auth-service",
+          "asset_kind": "dependency",
+          "classified_risk": "UNKNOWN",
+          "deadline": "2030-12-31",
+          "defaults_used": [],
+          "effective_risk": "UNKNOWN",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "13e427bbf8ffe191"
+          ],
+          "high_impact": true,
+          "key_size": null,
+          "locations": [
+            "java-auth/pom.xml:8"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 25.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 44.9075,
+          "rank": 12,
+          "recommendation_source": "JANUS catch-all: unmatched or unrecognised cryptography.",
+          "replacement": "Manual review: no recommendation for this finding",
+          "review_reasons": [
+            "no classification rule matched"
+          ],
+          "rule_id": null,
+          "score": {
+            "D": 0.320999,
+            "E": 1.0,
+            "H": 1,
+            "R": 0.5
+          },
+          "transition": "Identify the algorithm and usage, then re-run the plan",
+          "usage": "unknown"
+        },
+        {
+          "algorithm": "JJWT",
+          "asset": "auth-service",
+          "asset_kind": "dependency",
+          "classified_risk": "UNKNOWN",
+          "deadline": "2030-12-31",
+          "defaults_used": [],
+          "effective_risk": "UNKNOWN",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "864d945c9f98478e"
+          ],
+          "high_impact": true,
+          "key_size": null,
+          "locations": [
+            "java-auth/pom.xml:13"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 25.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 44.9075,
+          "rank": 13,
+          "recommendation_source": "JANUS catch-all: unmatched or unrecognised cryptography.",
+          "replacement": "Manual review: no recommendation for this finding",
+          "review_reasons": [
+            "no classification rule matched"
+          ],
+          "rule_id": null,
+          "score": {
+            "D": 0.320999,
+            "E": 1.0,
+            "H": 1,
+            "R": 0.5
+          },
+          "transition": "Identify the algorithm and usage, then re-run the plan",
+          "usage": "unknown"
+        },
+        {
+          "algorithm": "java.security.MessageDigest.getInstance(<dynamic>)",
+          "asset": "auth-service",
+          "asset_kind": "source_code",
+          "classified_risk": "UNKNOWN",
+          "deadline": "2030-12-31",
+          "defaults_used": [],
+          "effective_risk": "UNKNOWN",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "761f2faab235eaf1"
+          ],
+          "high_impact": true,
+          "key_size": null,
+          "locations": [
+            "java-auth/src/main/java/com/example/auth/KeyService.java:77"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 25.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 44.9075,
+          "rank": 14,
+          "recommendation_source": "JANUS catch-all: unmatched or unrecognised cryptography.",
+          "replacement": "Manual review: no recommendation for this finding",
+          "review_reasons": [
+            "no classification rule matched"
+          ],
+          "rule_id": null,
+          "score": {
+            "D": 0.320999,
+            "E": 1.0,
+            "H": 1,
+            "R": 0.5
+          },
+          "transition": "Identify the algorithm and usage, then re-run the plan",
+          "usage": "hash"
+        },
+        {
+          "algorithm": "PyJWT",
+          "asset": "billing-service",
+          "asset_kind": "dependency",
+          "classified_risk": "UNKNOWN",
+          "deadline": "2030-12-31",
+          "defaults_used": [],
+          "effective_risk": "UNKNOWN",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "2266e8a0677591ce"
+          ],
+          "high_impact": true,
+          "key_size": null,
+          "locations": [
+            "py-billing/requirements.txt:3"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 1.0,
+            "shelf_life_years": 7.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 32.4075,
+          "rank": 15,
+          "recommendation_source": "JANUS catch-all: unmatched or unrecognised cryptography.",
+          "replacement": "Manual review: no recommendation for this finding",
+          "review_reasons": [
+            "no classification rule matched"
+          ],
+          "rule_id": null,
+          "score": {
+            "D": 0.320999,
+            "E": 1.0,
+            "H": 0,
+            "R": 0.5
+          },
+          "transition": "Identify the algorithm and usage, then re-run the plan",
+          "usage": "unknown"
+        },
+        {
+          "algorithm": "argon2-cffi (Argon2 password hashing)",
+          "asset": "billing-service",
+          "asset_kind": "dependency",
+          "classified_risk": "UNKNOWN",
+          "deadline": "2030-12-31",
+          "defaults_used": [],
+          "effective_risk": "UNKNOWN",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "f0697fcd651a4df0"
+          ],
+          "high_impact": true,
+          "key_size": null,
+          "locations": [
+            "py-billing/requirements.txt:4"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 1.0,
+            "shelf_life_years": 7.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 32.4075,
+          "rank": 16,
+          "recommendation_source": "JANUS catch-all: unmatched or unrecognised cryptography.",
+          "replacement": "Manual review: no recommendation for this finding",
+          "review_reasons": [
+            "no classification rule matched"
+          ],
+          "rule_id": null,
+          "score": {
+            "D": 0.320999,
+            "E": 1.0,
+            "H": 0,
+            "R": 0.5
+          },
+          "transition": "Identify the algorithm and usage, then re-run the plan",
+          "usage": "unknown"
+        },
+        {
+          "algorithm": "pyca/cryptography",
+          "asset": "billing-service",
+          "asset_kind": "dependency",
+          "classified_risk": "UNKNOWN",
+          "deadline": "2030-12-31",
+          "defaults_used": [],
+          "effective_risk": "UNKNOWN",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "d38e73b526f384ba"
+          ],
+          "high_impact": true,
+          "key_size": null,
+          "locations": [
+            "py-billing/requirements.txt:1"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 1.0,
+            "shelf_life_years": 7.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 32.4075,
+          "rank": 17,
+          "recommendation_source": "JANUS catch-all: unmatched or unrecognised cryptography.",
+          "replacement": "Manual review: no recommendation for this finding",
+          "review_reasons": [
+            "no classification rule matched"
+          ],
+          "rule_id": null,
+          "score": {
+            "D": 0.320999,
+            "E": 1.0,
+            "H": 0,
+            "R": 0.5
+          },
+          "transition": "Identify the algorithm and usage, then re-run the plan",
+          "usage": "unknown"
+        },
+        {
+          "algorithm": "BLAKE2b-256",
+          "asset": "billing-service",
+          "asset_kind": "source_code",
+          "classified_risk": "QUANTUM_WEAKENED",
+          "deadline": "2030-12-31",
+          "defaults_used": [],
+          "effective_risk": "QUANTUM_WEAKENED",
+          "effort": "low",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "3fbdeeb8be626c7c"
+          ],
+          "high_impact": true,
+          "key_size": null,
+          "locations": [
+            "py-billing/billing/crypto_utils.py:67"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 1.0,
+            "shelf_life_years": 7.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": "256",
+          "priority": 25.926,
+          "rank": 18,
+          "recommendation_source": "[CNSA2] hashing: SHA-384/SHA-512 (SHA-3 and BLAKE2 are not CNSA 2.0 algorithms).",
+          "replacement": "SHA-384 (or SHA-512)",
+          "review_reasons": [],
+          "rule_id": "blake2b",
+          "score": {
+            "D": 0.320999,
+            "E": 1.0,
+            "H": 0,
+            "R": 0.4
+          },
+          "transition": "Change the digest; recompute stored hashes and signatures over them",
+          "usage": "hash"
+        },
+        {
+          "algorithm": "HMAC-SHA-256",
+          "asset": "billing-service",
+          "asset_kind": "source_code",
+          "classified_risk": "QUANTUM_WEAKENED",
+          "deadline": "2030-12-31",
+          "defaults_used": [],
+          "effective_risk": "QUANTUM_WEAKENED",
+          "effort": "low",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "3bc27bc90c6b84b5"
+          ],
+          "high_impact": true,
+          "key_size": null,
+          "locations": [
+            "py-billing/billing/crypto_utils.py:59"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 1.0,
+            "shelf_life_years": 7.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 25.926,
+          "rank": 19,
+          "recommendation_source": "[CNSA2] hashing: SHA-384/SHA-512.",
+          "replacement": "HMAC-SHA-384",
+          "review_reasons": [],
+          "rule_id": "sha256",
+          "score": {
+            "D": 0.320999,
+            "E": 1.0,
+            "H": 0,
+            "R": 0.4
+          },
+          "transition": "Switch the HMAC hash; MAC keys can stay",
+          "usage": "mac"
+        },
+        {
+          "algorithm": "SHA-1 (KDF)",
+          "asset": "billing-service",
+          "asset_kind": "source_code",
+          "classified_risk": "QUANTUM_WEAKENED",
+          "deadline": "2030-12-31",
+          "defaults_used": [],
+          "effective_risk": "QUANTUM_WEAKENED",
+          "effort": "low",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "3ae74ad75c0a7ff4"
+          ],
+          "high_impact": true,
+          "key_size": null,
+          "locations": [
+            "py-billing/billing/crypto_utils.py:54"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 1.0,
+            "shelf_life_years": 7.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 25.926,
+          "rank": 20,
+          "recommendation_source": "[CNSA2] hashing: SHA-384/SHA-512.",
+          "replacement": "SHA-384-based KDF (HKDF-SHA-384 / PBKDF2-HMAC-SHA-384)",
+          "review_reasons": [],
+          "rule_id": "sha1",
+          "score": {
+            "D": 0.320999,
+            "E": 1.0,
+            "H": 0,
+            "R": 0.4
+          },
+          "transition": "Change the KDF hash; re-derive keys",
+          "usage": "kdf"
+        },
+        {
+          "algorithm": "SHA-256",
+          "asset": "billing-service",
+          "asset_kind": "source_code",
+          "classified_risk": "QUANTUM_WEAKENED",
+          "deadline": "2030-12-31",
+          "defaults_used": [],
+          "effective_risk": "QUANTUM_WEAKENED",
+          "effort": "low",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "4fbabbca0834683e"
+          ],
+          "high_impact": true,
+          "key_size": null,
+          "locations": [
+            "py-billing/billing/crypto_utils.py:15"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 1.0,
+            "shelf_life_years": 7.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 25.926,
+          "rank": 21,
+          "recommendation_source": "[CNSA2] hashing: SHA-384/SHA-512 (SHA-3 and BLAKE2 are not CNSA 2.0 algorithms).",
+          "replacement": "SHA-384 (or SHA-512)",
+          "review_reasons": [],
+          "rule_id": "sha256",
+          "score": {
+            "D": 0.320999,
+            "E": 1.0,
+            "H": 0,
+            "R": 0.4
+          },
+          "transition": "Change the digest; recompute stored hashes and signatures over them",
+          "usage": "hash"
+        },
+        {
+          "algorithm": "ChaCha20-Poly1305",
+          "asset": "billing-service",
+          "asset_kind": "source_code",
+          "classified_risk": "PQC_SAFE",
+          "deadline": "2030-12-31",
+          "defaults_used": [],
+          "effective_risk": "PQC_SAFE",
+          "effort": "low",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "25ffeff56adfd287"
+          ],
+          "high_impact": true,
+          "key_size": null,
+          "locations": [
+            "py-billing/billing/crypto_utils.py:46"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 1.0,
+            "shelf_life_years": 7.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 0.0,
+          "rank": 22,
+          "recommendation_source": "[CNSA2] lists AES-256 only.",
+          "replacement": "AES-256-GCM",
+          "review_reasons": [],
+          "rule_id": "chacha20-poly1305",
+          "score": {
+            "D": 0.320999,
+            "E": 1.0,
+            "H": 0,
+            "R": 0.0
+          },
+          "transition": "ChaCha20-Poly1305 is quantum-adequate but not a CNSA 2.0 algorithm",
+          "usage": "ae"
+        }
+      ],
+      "label": "High-impact systems (DoW)"
+    },
+    {
+      "deadline": "2031-12-31",
+      "items": [
+        {
+          "algorithm": "ECDH",
+          "asset": "api-gateway",
+          "asset_kind": "source_code",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact",
+            "shelf_life_years"
+          ],
+          "effective_risk": "BROKEN_CLASSICAL",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "5f81dcee07866fb8",
+            "79dd1fd87fea5f2a"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "go-gateway/internal/tlsconf/tls.go:13",
+            "go-gateway/internal/tlsconf/tls.go:14"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 10.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 2,
+          "parameter_set": null,
+          "priority": 87.3166,
+          "rank": 1,
+          "recommendation_source": "[CNSA2] key establishment: ML-KEM-1024; [FIPS203]; [HYBRID]; [SSHPQ].",
+          "replacement": "ML-KEM-1024",
+          "review_reasons": [
+            "key size / parameter set unknown: scored as worst case BROKEN_CLASSICAL"
+          ],
+          "rule_id": "ecdh",
+          "score": {
+            "D": 0.154443,
+            "E": 1.0,
+            "H": 1,
+            "R": 1.0
+          },
+          "transition": "Hybrid X25519MLKEM768 (TLS) / mlkem768x25519-sha256 (SSH), then ML-KEM-1024",
+          "usage": "key-agree"
+        },
+        {
+          "algorithm": "ECDSA",
+          "asset": "api-gateway",
+          "asset_kind": "source_code",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact",
+            "shelf_life_years"
+          ],
+          "effective_risk": "BROKEN_CLASSICAL",
+          "effort": "high",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "054ad5c7e04cc864",
+            "6d4b896d431bb96e"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "go-gateway/internal/signer/signer.go:24",
+            "go-gateway/internal/tlsconf/tls.go:13"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 10.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 2,
+          "parameter_set": null,
+          "priority": 87.3166,
+          "rank": 2,
+          "recommendation_source": "[CNSA2] digital signatures: ML-DSA-87; [FIPS204].",
+          "replacement": "ML-DSA-87",
+          "review_reasons": [
+            "key size / parameter set unknown: scored as worst case BROKEN_CLASSICAL"
+          ],
+          "rule_id": "ecdsa",
+          "score": {
+            "D": 0.154443,
+            "E": 1.0,
+            "H": 1,
+            "R": 1.0
+          },
+          "transition": "Composite ML-DSA-87 + classical certificates, or dual certificate chains",
+          "usage": "signature"
+        },
+        {
+          "algorithm": "MD5",
+          "asset": "api-gateway",
+          "asset_kind": "source_code",
+          "classified_risk": "BROKEN_CLASSICAL",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact",
+            "shelf_life_years"
+          ],
+          "effective_risk": "BROKEN_CLASSICAL",
+          "effort": "low",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "0345f1ff073fd0e4"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "node-api/src/session.ts:18"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 10.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 87.3166,
+          "rank": 3,
+          "recommendation_source": "[CNSA2] hashing: SHA-384/SHA-512 (SHA-3 and BLAKE2 are not CNSA 2.0 algorithms).",
+          "replacement": "SHA-384 (or SHA-512)",
+          "review_reasons": [],
+          "rule_id": "md5",
+          "score": {
+            "D": 0.154443,
+            "E": 1.0,
+            "H": 1,
+            "R": 1.0
+          },
+          "transition": "Change the digest; recompute stored hashes and signatures over them",
+          "usage": "hash"
+        },
+        {
+          "algorithm": "RSA",
+          "asset": "api-gateway",
+          "asset_kind": "source_code",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact",
+            "shelf_life_years"
+          ],
+          "effective_risk": "BROKEN_CLASSICAL",
+          "effort": "high",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "97a8aba701c4f579"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "go-gateway/internal/tlsconf/tls.go:15"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 10.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 87.3166,
+          "rank": 4,
+          "recommendation_source": "[CNSA2]; [FIPS203]; [FIPS204]; [HYBRID]. Usage unknown, so both are named.",
+          "replacement": "ML-KEM-1024 (key establishment) / ML-DSA-87 (signatures)",
+          "review_reasons": [
+            "key size / parameter set unknown: scored as worst case BROKEN_CLASSICAL"
+          ],
+          "rule_id": "rsa",
+          "score": {
+            "D": 0.154443,
+            "E": 1.0,
+            "H": 1,
+            "R": 1.0
+          },
+          "transition": "Hybrid X25519MLKEM768 key exchange; composite or dual certificates for RSA signatures",
+          "usage": "pke"
+        },
+        {
+          "algorithm": "RSA",
+          "asset": "api-gateway",
+          "asset_kind": "source_code",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact",
+            "shelf_life_years"
+          ],
+          "effective_risk": "BROKEN_CLASSICAL",
+          "effort": "high",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "b6863c80d35f4484"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "go-gateway/internal/tlsconf/tls.go:14"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 10.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 87.3166,
+          "rank": 5,
+          "recommendation_source": "[CNSA2] digital signatures: ML-DSA-87; [FIPS204].",
+          "replacement": "ML-DSA-87",
+          "review_reasons": [
+            "key size / parameter set unknown: scored as worst case BROKEN_CLASSICAL"
+          ],
+          "rule_id": "rsa",
+          "score": {
+            "D": 0.154443,
+            "E": 1.0,
+            "H": 1,
+            "R": 1.0
+          },
+          "transition": "Composite ML-DSA-87 + classical certificates, or dual certificate chains",
+          "usage": "signature"
+        },
+        {
+          "algorithm": "Triple DES (TDEA)",
+          "asset": "api-gateway",
+          "asset_kind": "source_code",
+          "classified_risk": "BROKEN_CLASSICAL",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact",
+            "shelf_life_years"
+          ],
+          "effective_risk": "BROKEN_CLASSICAL",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "14a60064be21cc22"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "go-gateway/internal/tlsconf/tls.go:15"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 10.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 87.3166,
+          "rank": 6,
+          "recommendation_source": "[CNSA2] symmetric: AES-256; legacy ciphers are disallowed by SP 800-131A Rev. 2.",
+          "replacement": "AES-256 (GCM)",
+          "review_reasons": [],
+          "rule_id": "3des",
+          "score": {
+            "D": 0.154443,
+            "E": 1.0,
+            "H": 1,
+            "R": 1.0
+          },
+          "transition": "Replace the cipher; re-encrypt data at rest",
+          "usage": "block-cipher"
+        },
+        {
+          "algorithm": "RSA",
+          "asset": "device-firmware",
+          "asset_kind": "source_code",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "BROKEN_CLASSICAL",
+          "effort": "high",
+          "evidence_kind": "usage",
+          "exposure": "offline",
+          "findings": [
+            "8c8e3393635ec3ba",
+            "d83f0287e5e8ed2c"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "c-device/src/crypto_port.c:28",
+            "c-device/src/crypto_port.c:31"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 5.0,
+            "shelf_life_years": 15.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 2,
+          "parameter_set": null,
+          "priority": 73.3166,
+          "rank": 7,
+          "recommendation_source": "[CNSA2]; [FIPS203]; [FIPS204]; [HYBRID]. Usage unknown, so both are named.",
+          "replacement": "ML-KEM-1024 (key establishment) / ML-DSA-87 (signatures)",
+          "review_reasons": [
+            "key size / parameter set unknown: scored as worst case BROKEN_CLASSICAL"
+          ],
+          "rule_id": "rsa",
+          "score": {
+            "D": 0.154443,
+            "E": 0.3,
+            "H": 1,
+            "R": 1.0
+          },
+          "transition": "Hybrid X25519MLKEM768 key exchange; composite or dual certificates for RSA signatures",
+          "usage": "pke"
+        },
+        {
+          "algorithm": "Triple DES (TDEA)",
+          "asset": "device-firmware",
+          "asset_kind": "source_code",
+          "classified_risk": "BROKEN_CLASSICAL",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "BROKEN_CLASSICAL",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "offline",
+          "findings": [
+            "4bea99a9b42b01e0"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "c-device/src/crypto_port.c:12"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 5.0,
+            "shelf_life_years": 15.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 73.3166,
+          "rank": 8,
+          "recommendation_source": "[CNSA2] symmetric: AES-256; legacy ciphers are disallowed by SP 800-131A Rev. 2.",
+          "replacement": "AES-256 (GCM)",
+          "review_reasons": [],
+          "rule_id": "3des",
+          "score": {
+            "D": 0.154443,
+            "E": 0.3,
+            "H": 1,
+            "R": 1.0
+          },
+          "transition": "Replace the cipher; re-encrypt data at rest",
+          "usage": "block-cipher"
+        },
+        {
+          "algorithm": "ECDH (384-bit)",
+          "asset": "api-gateway",
+          "asset_kind": "source_code",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact",
+            "shelf_life_years"
+          ],
+          "effective_risk": "QUANTUM_VULNERABLE",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "9aa983d9962f460c",
+            "ab7517fd33c4c2c6"
+          ],
+          "high_impact": false,
+          "key_size": 384,
+          "locations": [
+            "go-gateway/internal/tlsconf/tls.go:17",
+            "node-api/src/session.ts:13"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 10.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 2,
+          "parameter_set": null,
+          "priority": 69.8533,
+          "rank": 9,
+          "recommendation_source": "[CNSA2] key establishment: ML-KEM-1024; [FIPS203]; [HYBRID]; [SSHPQ].",
+          "replacement": "ML-KEM-1024",
+          "review_reasons": [],
+          "rule_id": "ecdh",
+          "score": {
+            "D": 0.154443,
+            "E": 1.0,
+            "H": 1,
+            "R": 0.8
+          },
+          "transition": "Hybrid X25519MLKEM768 (TLS) / mlkem768x25519-sha256 (SSH), then ML-KEM-1024",
+          "usage": "key-agree"
+        },
+        {
+          "algorithm": "ECDSA (521-bit)",
+          "asset": "api-gateway",
+          "asset_kind": "source_code",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact",
+            "shelf_life_years"
+          ],
+          "effective_risk": "QUANTUM_VULNERABLE",
+          "effort": "high",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "873783860e58ae49"
+          ],
+          "high_impact": false,
+          "key_size": 521,
+          "locations": [
+            "go-gateway/internal/signer/signer.go:16"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 10.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 69.8533,
+          "rank": 10,
+          "recommendation_source": "[CNSA2] digital signatures: ML-DSA-87; [FIPS204].",
+          "replacement": "ML-DSA-87",
+          "review_reasons": [],
+          "rule_id": "ecdsa",
+          "score": {
+            "D": 0.154443,
+            "E": 1.0,
+            "H": 1,
+            "R": 0.8
+          },
+          "transition": "Composite ML-DSA-87 + classical certificates, or dual certificate chains",
+          "usage": "signature"
+        },
+        {
+          "algorithm": "EdDSA-25519",
+          "asset": "api-gateway",
+          "asset_kind": "source_code",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact",
+            "shelf_life_years"
+          ],
+          "effective_risk": "QUANTUM_VULNERABLE",
+          "effort": "high",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "219734af7616aaa3"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "go-gateway/internal/signer/signer.go:20"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 10.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": "25519",
+          "priority": 69.8533,
+          "rank": 11,
+          "recommendation_source": "[CNSA2] digital signatures: ML-DSA-87; [FIPS204].",
+          "replacement": "ML-DSA-87",
+          "review_reasons": [],
+          "rule_id": "eddsa",
+          "score": {
+            "D": 0.154443,
+            "E": 1.0,
+            "H": 1,
+            "R": 0.8
+          },
+          "transition": "Composite ML-DSA-87 + classical certificates, or dual certificate chains",
+          "usage": "signature"
+        },
+        {
+          "algorithm": "Elliptic-curve key / named curve (256-bit)",
+          "asset": "api-gateway",
+          "asset_kind": "source_code",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact",
+            "shelf_life_years"
+          ],
+          "effective_risk": "QUANTUM_VULNERABLE",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "ee9a9defa272832c"
+          ],
+          "high_impact": false,
+          "key_size": 256,
+          "locations": [
+            "node-api/src/crypto.js:31"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 10.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 69.8533,
+          "rank": 12,
+          "recommendation_source": "[CNSA2] key establishment: ML-KEM-1024; [FIPS203]; [HYBRID]; [SSHPQ].",
+          "replacement": "ML-KEM-1024",
+          "review_reasons": [],
+          "rule_id": "ec",
+          "score": {
+            "D": 0.154443,
+            "E": 1.0,
+            "H": 1,
+            "R": 0.8
+          },
+          "transition": "Hybrid X25519MLKEM768 (TLS) / mlkem768x25519-sha256 (SSH), then ML-KEM-1024",
+          "usage": "other"
+        },
+        {
+          "algorithm": "ECDH",
+          "asset": "platform-infra",
+          "asset_kind": "config",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "BROKEN_CLASSICAL",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "internal",
+          "findings": [
+            "53c2086ab5c0778f",
+            "a091dddb7cf6c9d0"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "infra/nginx/api.conf:7"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 0.5,
+            "shelf_life_years": 3.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 2,
+          "parameter_set": null,
+          "priority": 54.3166,
+          "rank": 13,
+          "recommendation_source": "[CNSA2] key establishment: ML-KEM-1024; [FIPS203]; [HYBRID]; [SSHPQ].",
+          "replacement": "ML-KEM-1024",
+          "review_reasons": [
+            "key size / parameter set unknown: scored as worst case BROKEN_CLASSICAL"
+          ],
+          "rule_id": "ecdh",
+          "score": {
+            "D": 0.154443,
+            "E": 0.6,
+            "H": 0,
+            "R": 1.0
+          },
+          "transition": "Hybrid X25519MLKEM768 (TLS) / mlkem768x25519-sha256 (SSH), then ML-KEM-1024",
+          "usage": "key-agree"
+        },
+        {
+          "algorithm": "ECDSA",
+          "asset": "platform-infra",
+          "asset_kind": "certificate_store",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "BROKEN_CLASSICAL",
+          "effort": "high",
+          "evidence_kind": "usage",
+          "exposure": "internal",
+          "findings": [
+            "08bf9d74e36a2dc3",
+            "74ff90b4572bf254"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "infra/nginx/api.conf:7",
+            "infra/tls/edge-p384.pem:1"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 0.5,
+            "shelf_life_years": 3.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 2,
+          "parameter_set": null,
+          "priority": 54.3166,
+          "rank": 14,
+          "recommendation_source": "[CNSA2] digital signatures: ML-DSA-87; [FIPS204].",
+          "replacement": "ML-DSA-87",
+          "review_reasons": [
+            "key size / parameter set unknown: scored as worst case BROKEN_CLASSICAL"
+          ],
+          "rule_id": "ecdsa",
+          "score": {
+            "D": 0.154443,
+            "E": 0.6,
+            "H": 0,
+            "R": 1.0
+          },
+          "transition": "Composite ML-DSA-87 + classical certificates, or dual certificate chains",
+          "usage": "signature"
+        },
+        {
+          "algorithm": "RSA",
+          "asset": "platform-infra",
+          "asset_kind": "config",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "BROKEN_CLASSICAL",
+          "effort": "high",
+          "evidence_kind": "usage",
+          "exposure": "internal",
+          "findings": [
+            "445f56e861504c31"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "infra/nginx/api.conf:7"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 0.5,
+            "shelf_life_years": 3.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 54.3166,
+          "rank": 15,
+          "recommendation_source": "[CNSA2]; [FIPS203]; [FIPS204]; [HYBRID]. Usage unknown, so both are named.",
+          "replacement": "ML-KEM-1024 (key establishment) / ML-DSA-87 (signatures)",
+          "review_reasons": [
+            "key size / parameter set unknown: scored as worst case BROKEN_CLASSICAL"
+          ],
+          "rule_id": "rsa",
+          "score": {
+            "D": 0.154443,
+            "E": 0.6,
+            "H": 0,
+            "R": 1.0
+          },
+          "transition": "Hybrid X25519MLKEM768 key exchange; composite or dual certificates for RSA signatures",
+          "usage": "pke"
+        },
+        {
+          "algorithm": "RSA",
+          "asset": "platform-infra",
+          "asset_kind": "config",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "BROKEN_CLASSICAL",
+          "effort": "high",
+          "evidence_kind": "usage",
+          "exposure": "internal",
+          "findings": [
+            "273d36278e1fb3d0",
+            "47a5013a162c730d",
+            "6f234ba3c12e1621",
+            "ba1dd5c65408575e"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "infra/nginx/api.conf:7",
+            "infra/ssh/sshd_config:6",
+            "infra/tls/api-rsa2048.pem:1"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 0.5,
+            "shelf_life_years": 3.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 4,
+          "parameter_set": null,
+          "priority": 54.3166,
+          "rank": 16,
+          "recommendation_source": "[CNSA2] digital signatures: ML-DSA-87; [FIPS204].",
+          "replacement": "ML-DSA-87",
+          "review_reasons": [
+            "key size / parameter set unknown: scored as worst case BROKEN_CLASSICAL"
+          ],
+          "rule_id": "rsa",
+          "score": {
+            "D": 0.154443,
+            "E": 0.6,
+            "H": 0,
+            "R": 1.0
+          },
+          "transition": "Composite ML-DSA-87 + classical certificates, or dual certificate chains",
+          "usage": "signature"
+        },
+        {
+          "algorithm": "Triple DES (TDEA)",
+          "asset": "platform-infra",
+          "asset_kind": "config",
+          "classified_risk": "BROKEN_CLASSICAL",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "BROKEN_CLASSICAL",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "internal",
+          "findings": [
+            "61b4285a6d175d6d"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "infra/nginx/api.conf:7"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 0.5,
+            "shelf_life_years": 3.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 54.3166,
+          "rank": 17,
+          "recommendation_source": "[CNSA2] symmetric: AES-256; legacy ciphers are disallowed by SP 800-131A Rev. 2.",
+          "replacement": "AES-256 (GCM)",
+          "review_reasons": [],
+          "rule_id": "3des",
+          "score": {
+            "D": 0.154443,
+            "E": 0.6,
+            "H": 0,
+            "R": 1.0
+          },
+          "transition": "Replace the cipher; re-encrypt data at rest",
+          "usage": "block-cipher"
+        },
+        {
+          "algorithm": "@noble/hashes",
+          "asset": "api-gateway",
+          "asset_kind": "dependency",
+          "classified_risk": "UNKNOWN",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact",
+            "shelf_life_years"
+          ],
+          "effective_risk": "UNKNOWN",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "5eef50c420213e14"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "node-api/package.json:9"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 10.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 43.6583,
+          "rank": 18,
+          "recommendation_source": "JANUS catch-all: unmatched or unrecognised cryptography.",
+          "replacement": "Manual review: no recommendation for this finding",
+          "review_reasons": [
+            "no classification rule matched"
+          ],
+          "rule_id": null,
+          "score": {
+            "D": 0.154443,
+            "E": 1.0,
+            "H": 1,
+            "R": 0.5
+          },
+          "transition": "Identify the algorithm and usage, then re-run the plan",
+          "usage": "unknown"
+        },
+        {
+          "algorithm": "TLS 1.2",
+          "asset": "api-gateway",
+          "asset_kind": "source_code",
+          "classified_risk": "UNKNOWN",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact",
+            "shelf_life_years"
+          ],
+          "effective_risk": "UNKNOWN",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "47f70da094034a18"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "go-gateway/internal/tlsconf/tls.go:11"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 10.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 43.6583,
+          "rank": 19,
+          "recommendation_source": "[CNSA2]; [HYBRID]; RFC 8996 deprecates TLS 1.0/1.1.",
+          "replacement": "TLS 1.3 with ML-KEM-1024 key exchange",
+          "review_reasons": [
+            "parameters undeterminable (UNKNOWN)"
+          ],
+          "rule_id": "tls1.2",
+          "score": {
+            "D": 0.154443,
+            "E": 1.0,
+            "H": 1,
+            "R": 0.5
+          },
+          "transition": "TLS 1.3 with hybrid X25519MLKEM768 / SecP384r1MLKEM1024 groups",
+          "usage": "other"
+        },
+        {
+          "algorithm": "bcryptjs (bcrypt password hashing)",
+          "asset": "api-gateway",
+          "asset_kind": "dependency",
+          "classified_risk": "UNKNOWN",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact",
+            "shelf_life_years"
+          ],
+          "effective_risk": "UNKNOWN",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "79122bb473829999"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "node-api/package.json:8"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 10.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 43.6583,
+          "rank": 20,
+          "recommendation_source": "JANUS catch-all: unmatched or unrecognised cryptography.",
+          "replacement": "Manual review: no recommendation for this finding",
+          "review_reasons": [
+            "no classification rule matched"
+          ],
+          "rule_id": null,
+          "score": {
+            "D": 0.154443,
+            "E": 1.0,
+            "H": 1,
+            "R": 0.5
+          },
+          "transition": "Identify the algorithm and usage, then re-run the plan",
+          "usage": "unknown"
+        },
+        {
+          "algorithm": "crypto.createHash(<dynamic>)",
+          "asset": "api-gateway",
+          "asset_kind": "source_code",
+          "classified_risk": "UNKNOWN",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact",
+            "shelf_life_years"
+          ],
+          "effective_risk": "UNKNOWN",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "6afaa63907d0618e"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "node-api/src/crypto.js:19"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 10.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 43.6583,
+          "rank": 21,
+          "recommendation_source": "JANUS catch-all: unmatched or unrecognised cryptography.",
+          "replacement": "Manual review: no recommendation for this finding",
+          "review_reasons": [
+            "no classification rule matched"
+          ],
+          "rule_id": null,
+          "score": {
+            "D": 0.154443,
+            "E": 1.0,
+            "H": 1,
+            "R": 0.5
+          },
+          "transition": "Identify the algorithm and usage, then re-run the plan",
+          "usage": "hash"
+        },
+        {
+          "algorithm": "golang-jwt",
+          "asset": "api-gateway",
+          "asset_kind": "dependency",
+          "classified_risk": "UNKNOWN",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact",
+            "shelf_life_years"
+          ],
+          "effective_risk": "UNKNOWN",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "0fdd80fa4896c978"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "go-gateway/go.mod:6"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 10.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 43.6583,
+          "rank": 22,
+          "recommendation_source": "JANUS catch-all: unmatched or unrecognised cryptography.",
+          "replacement": "Manual review: no recommendation for this finding",
+          "review_reasons": [
+            "no classification rule matched"
+          ],
+          "rule_id": null,
+          "score": {
+            "D": 0.154443,
+            "E": 1.0,
+            "H": 1,
+            "R": 0.5
+          },
+          "transition": "Identify the algorithm and usage, then re-run the plan",
+          "usage": "unknown"
+        },
+        {
+          "algorithm": "golang.org/x/crypto",
+          "asset": "api-gateway",
+          "asset_kind": "dependency",
+          "classified_risk": "UNKNOWN",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact",
+            "shelf_life_years"
+          ],
+          "effective_risk": "UNKNOWN",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "c909a2154267d207"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "go-gateway/go.mod:8"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 10.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 43.6583,
+          "rank": 23,
+          "recommendation_source": "JANUS catch-all: unmatched or unrecognised cryptography.",
+          "replacement": "Manual review: no recommendation for this finding",
+          "review_reasons": [
+            "no classification rule matched"
+          ],
+          "rule_id": null,
+          "score": {
+            "D": 0.154443,
+            "E": 1.0,
+            "H": 1,
+            "R": 0.5
+          },
+          "transition": "Identify the algorithm and usage, then re-run the plan",
+          "usage": "unknown"
+        },
+        {
+          "algorithm": "jsonwebtoken",
+          "asset": "api-gateway",
+          "asset_kind": "dependency",
+          "classified_risk": "UNKNOWN",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact",
+            "shelf_life_years"
+          ],
+          "effective_risk": "UNKNOWN",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "1671752e3f469362"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "node-api/package.json:7"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 10.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 43.6583,
+          "rank": 24,
+          "recommendation_source": "JANUS catch-all: unmatched or unrecognised cryptography.",
+          "replacement": "Manual review: no recommendation for this finding",
+          "review_reasons": [
+            "no classification rule matched"
+          ],
+          "rule_id": null,
+          "score": {
+            "D": 0.154443,
+            "E": 1.0,
+            "H": 1,
+            "R": 0.5
+          },
+          "transition": "Identify the algorithm and usage, then re-run the plan",
+          "usage": "unknown"
+        },
+        {
+          "algorithm": "Diffie-Hellman (finite field) (2048-bit)",
+          "asset": "platform-infra",
+          "asset_kind": "config",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "QUANTUM_VULNERABLE",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "internal",
+          "findings": [
+            "f0ca4f754583d002"
+          ],
+          "high_impact": false,
+          "key_size": 2048,
+          "locations": [
+            "infra/java/java.security:2"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 0.5,
+            "shelf_life_years": 3.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 43.4533,
+          "rank": 25,
+          "recommendation_source": "[CNSA2] key establishment: ML-KEM-1024; [FIPS203]; [HYBRID]; [SSHPQ].",
+          "replacement": "ML-KEM-1024",
+          "review_reasons": [],
+          "rule_id": "dh",
+          "score": {
+            "D": 0.154443,
+            "E": 0.6,
+            "H": 0,
+            "R": 0.8
+          },
+          "transition": "Hybrid X25519MLKEM768 (TLS) / mlkem768x25519-sha256 (SSH), then ML-KEM-1024",
+          "usage": "key-agree"
+        },
+        {
+          "algorithm": "Diffie-Hellman (finite field) [14]",
+          "asset": "platform-infra",
+          "asset_kind": "config",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "QUANTUM_VULNERABLE",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "internal",
+          "findings": [
+            "a51e6ea8633a43a9"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "infra/ssh/sshd_config:3"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 0.5,
+            "shelf_life_years": 3.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": "14",
+          "priority": 43.4533,
+          "rank": 26,
+          "recommendation_source": "[CNSA2] key establishment: ML-KEM-1024; [FIPS203]; [HYBRID]; [SSHPQ].",
+          "replacement": "ML-KEM-1024",
+          "review_reasons": [],
+          "rule_id": "dh",
+          "score": {
+            "D": 0.154443,
+            "E": 0.6,
+            "H": 0,
+            "R": 0.8
+          },
+          "transition": "Hybrid X25519MLKEM768 (TLS) / mlkem768x25519-sha256 (SSH), then ML-KEM-1024",
+          "usage": "key-agree"
+        },
+        {
+          "algorithm": "ECDH (256-bit)",
+          "asset": "platform-infra",
+          "asset_kind": "config",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "QUANTUM_VULNERABLE",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "internal",
+          "findings": [
+            "f2352982b6522e6e"
+          ],
+          "high_impact": false,
+          "key_size": 256,
+          "locations": [
+            "infra/java/java.security:2"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 0.5,
+            "shelf_life_years": 3.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 43.4533,
+          "rank": 27,
+          "recommendation_source": "[CNSA2] key establishment: ML-KEM-1024; [FIPS203]; [HYBRID]; [SSHPQ].",
+          "replacement": "ML-KEM-1024",
+          "review_reasons": [],
+          "rule_id": "ecdh",
+          "score": {
+            "D": 0.154443,
+            "E": 0.6,
+            "H": 0,
+            "R": 0.8
+          },
+          "transition": "Hybrid X25519MLKEM768 (TLS) / mlkem768x25519-sha256 (SSH), then ML-KEM-1024",
+          "usage": "key-agree"
+        },
+        {
+          "algorithm": "ECDH (384-bit)",
+          "asset": "platform-infra",
+          "asset_kind": "config",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "QUANTUM_VULNERABLE",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "internal",
+          "findings": [
+            "f17adabd6fc6414a"
+          ],
+          "high_impact": false,
+          "key_size": 384,
+          "locations": [
+            "infra/nginx/api.conf:8"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 0.5,
+            "shelf_life_years": 3.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 43.4533,
+          "rank": 28,
+          "recommendation_source": "[CNSA2] key establishment: ML-KEM-1024; [FIPS203]; [HYBRID]; [SSHPQ].",
+          "replacement": "ML-KEM-1024",
+          "review_reasons": [],
+          "rule_id": "ecdh",
+          "score": {
+            "D": 0.154443,
+            "E": 0.6,
+            "H": 0,
+            "R": 0.8
+          },
+          "transition": "Hybrid X25519MLKEM768 (TLS) / mlkem768x25519-sha256 (SSH), then ML-KEM-1024",
+          "usage": "key-agree"
+        },
+        {
+          "algorithm": "ECDSA (256-bit)",
+          "asset": "platform-infra",
+          "asset_kind": "config",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "QUANTUM_VULNERABLE",
+          "effort": "high",
+          "evidence_kind": "usage",
+          "exposure": "internal",
+          "findings": [
+            "ba240d3513a5a532"
+          ],
+          "high_impact": false,
+          "key_size": 256,
+          "locations": [
+            "infra/ssh/sshd_config:7"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 0.5,
+            "shelf_life_years": 3.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 43.4533,
+          "rank": 29,
+          "recommendation_source": "[CNSA2] digital signatures: ML-DSA-87; [FIPS204].",
+          "replacement": "ML-DSA-87",
+          "review_reasons": [],
+          "rule_id": "ecdsa",
+          "score": {
+            "D": 0.154443,
+            "E": 0.6,
+            "H": 0,
+            "R": 0.8
+          },
+          "transition": "Composite ML-DSA-87 + classical certificates, or dual certificate chains",
+          "usage": "signature"
+        },
+        {
+          "algorithm": "EdDSA-25519",
+          "asset": "platform-infra",
+          "asset_kind": "config",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "QUANTUM_VULNERABLE",
+          "effort": "high",
+          "evidence_kind": "usage",
+          "exposure": "internal",
+          "findings": [
+            "0bb6d1c789cc5ac2",
+            "c1c135b205910b5b"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "infra/ssh/sshd_config:6",
+            "infra/ssh/sshd_config:7"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 0.5,
+            "shelf_life_years": 3.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 2,
+          "parameter_set": "25519",
+          "priority": 43.4533,
+          "rank": 30,
+          "recommendation_source": "[CNSA2] digital signatures: ML-DSA-87; [FIPS204].",
+          "replacement": "ML-DSA-87",
+          "review_reasons": [],
+          "rule_id": "eddsa",
+          "score": {
+            "D": 0.154443,
+            "E": 0.6,
+            "H": 0,
+            "R": 0.8
+          },
+          "transition": "Composite ML-DSA-87 + classical certificates, or dual certificate chains",
+          "usage": "signature"
+        },
+        {
+          "algorithm": "Elliptic-curve key / named curve (384-bit)",
+          "asset": "platform-infra",
+          "asset_kind": "certificate_store",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "QUANTUM_VULNERABLE",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "internal",
+          "findings": [
+            "75876ccca21b0c80"
+          ],
+          "high_impact": false,
+          "key_size": 384,
+          "locations": [
+            "infra/tls/edge-p384.pem:1"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 0.5,
+            "shelf_life_years": 3.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 43.4533,
+          "rank": 31,
+          "recommendation_source": "[CNSA2] key establishment: ML-KEM-1024; [FIPS203]; [HYBRID]; [SSHPQ].",
+          "replacement": "ML-KEM-1024",
+          "review_reasons": [],
+          "rule_id": "ec",
+          "score": {
+            "D": 0.154443,
+            "E": 0.6,
+            "H": 0,
+            "R": 0.8
+          },
+          "transition": "Hybrid X25519MLKEM768 (TLS) / mlkem768x25519-sha256 (SSH), then ML-KEM-1024",
+          "usage": "other"
+        },
+        {
+          "algorithm": "RSA (2048-bit)",
+          "asset": "platform-infra",
+          "asset_kind": "certificate_store",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "QUANTUM_VULNERABLE",
+          "effort": "high",
+          "evidence_kind": "usage",
+          "exposure": "internal",
+          "findings": [
+            "c2201e5f14f1d421"
+          ],
+          "high_impact": false,
+          "key_size": 2048,
+          "locations": [
+            "infra/tls/api-rsa2048.pem:1"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 0.5,
+            "shelf_life_years": 3.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 43.4533,
+          "rank": 32,
+          "recommendation_source": "[CNSA2]; [FIPS203]; [FIPS204]; [HYBRID]. Usage unknown, so both are named.",
+          "replacement": "ML-KEM-1024 (key establishment) / ML-DSA-87 (signatures)",
+          "review_reasons": [],
+          "rule_id": "rsa",
+          "score": {
+            "D": 0.154443,
+            "E": 0.6,
+            "H": 0,
+            "R": 0.8
+          },
+          "transition": "Hybrid X25519MLKEM768 key exchange; composite or dual certificates for RSA signatures",
+          "usage": "pke"
+        },
+        {
+          "algorithm": "RSA (3072-bit)",
+          "asset": "platform-infra",
+          "asset_kind": "config",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "QUANTUM_VULNERABLE",
+          "effort": "high",
+          "evidence_kind": "usage",
+          "exposure": "internal",
+          "findings": [
+            "9b4edbcf57e6b041"
+          ],
+          "high_impact": false,
+          "key_size": 3072,
+          "locations": [
+            "infra/terraform/kms.tf:3"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 0.5,
+            "shelf_life_years": 3.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 43.4533,
+          "rank": 33,
+          "recommendation_source": "[CNSA2]; [FIPS203]; [FIPS204]; [HYBRID]. Usage unknown, so both are named.",
+          "replacement": "ML-KEM-1024 (key establishment) / ML-DSA-87 (signatures)",
+          "review_reasons": [],
+          "rule_id": "rsa",
+          "score": {
+            "D": 0.154443,
+            "E": 0.6,
+            "H": 0,
+            "R": 0.8
+          },
+          "transition": "Hybrid X25519MLKEM768 key exchange; composite or dual certificates for RSA signatures",
+          "usage": "pke"
+        },
+        {
+          "algorithm": "X25519 / X448 (ECDH on Montgomery curves) [25519]",
+          "asset": "platform-infra",
+          "asset_kind": "config",
+          "classified_risk": "QUANTUM_VULNERABLE",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "QUANTUM_VULNERABLE",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "internal",
+          "findings": [
+            "7788d7f5ec7d3c70",
+            "e713b00bc6cbe11f"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "infra/java/java.security:2",
+            "infra/ssh/sshd_config:3"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 0.5,
+            "shelf_life_years": 3.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 2,
+          "parameter_set": "25519",
+          "priority": 43.4533,
+          "rank": 34,
+          "recommendation_source": "[CNSA2] key establishment: ML-KEM-1024; [FIPS203]; [HYBRID]; [SSHPQ].",
+          "replacement": "ML-KEM-1024",
+          "review_reasons": [],
+          "rule_id": "xdh",
+          "score": {
+            "D": 0.154443,
+            "E": 0.6,
+            "H": 0,
+            "R": 0.8
+          },
+          "transition": "Hybrid X25519MLKEM768 (TLS) / mlkem768x25519-sha256 (SSH), then ML-KEM-1024",
+          "usage": "key-agree"
+        },
+        {
+          "algorithm": "Mbed TLS",
+          "asset": "device-firmware",
+          "asset_kind": "dependency",
+          "classified_risk": "UNKNOWN",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "UNKNOWN",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "offline",
+          "findings": [
+            "ff10b3e288b7bda8"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "c-device/vcpkg.json:5"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 5.0,
+            "shelf_life_years": 15.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 36.6583,
+          "rank": 35,
+          "recommendation_source": "JANUS catch-all: unmatched or unrecognised cryptography.",
+          "replacement": "Manual review: no recommendation for this finding",
+          "review_reasons": [
+            "no classification rule matched"
+          ],
+          "rule_id": null,
+          "score": {
+            "D": 0.154443,
+            "E": 0.3,
+            "H": 1,
+            "R": 0.5
+          },
+          "transition": "Identify the algorithm and usage, then re-run the plan",
+          "usage": "unknown"
+        },
+        {
+          "algorithm": "OpenSSL",
+          "asset": "device-firmware",
+          "asset_kind": "dependency",
+          "classified_risk": "UNKNOWN",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "UNKNOWN",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "offline",
+          "findings": [
+            "d99bc5961bfe78b1"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "c-device/vcpkg.json:7"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 5.0,
+            "shelf_life_years": 15.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 36.6583,
+          "rank": 36,
+          "recommendation_source": "JANUS catch-all: unmatched or unrecognised cryptography.",
+          "replacement": "Manual review: no recommendation for this finding",
+          "review_reasons": [
+            "no classification rule matched"
+          ],
+          "rule_id": null,
+          "score": {
+            "D": 0.154443,
+            "E": 0.3,
+            "H": 1,
+            "R": 0.5
+          },
+          "transition": "Identify the algorithm and usage, then re-run the plan",
+          "usage": "unknown"
+        },
+        {
+          "algorithm": "AES (128-bit)",
+          "asset": "api-gateway",
+          "asset_kind": "source_code",
+          "classified_risk": "QUANTUM_WEAKENED",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact",
+            "shelf_life_years"
+          ],
+          "effective_risk": "QUANTUM_WEAKENED",
+          "effort": "low",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "a388b65db5ac225a",
+            "b3ed951ce7c2536e"
+          ],
+          "high_impact": false,
+          "key_size": 128,
+          "locations": [
+            "go-gateway/internal/tlsconf/tls.go:14",
+            "node-api/src/crypto.js:14"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 10.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 2,
+          "parameter_set": null,
+          "priority": 34.9267,
+          "rank": 37,
+          "recommendation_source": "[CNSA2] symmetric: AES-256.",
+          "replacement": "AES-256 (GCM)",
+          "review_reasons": [],
+          "rule_id": "aes",
+          "score": {
+            "D": 0.154443,
+            "E": 1.0,
+            "H": 1,
+            "R": 0.4
+          },
+          "transition": "Re-key with 256-bit keys; keep the mode, prefer GCM",
+          "usage": "block-cipher"
+        },
+        {
+          "algorithm": "HMAC-SHA-1",
+          "asset": "api-gateway",
+          "asset_kind": "source_code",
+          "classified_risk": "QUANTUM_WEAKENED",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact",
+            "shelf_life_years"
+          ],
+          "effective_risk": "QUANTUM_WEAKENED",
+          "effort": "low",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "808b411e55ae0671",
+            "8c4d24b05661ab0d"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "go-gateway/internal/tlsconf/tls.go:14",
+            "go-gateway/internal/tlsconf/tls.go:15"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 10.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 2,
+          "parameter_set": null,
+          "priority": 34.9267,
+          "rank": 38,
+          "recommendation_source": "[CNSA2] hashing: SHA-384/SHA-512.",
+          "replacement": "HMAC-SHA-384",
+          "review_reasons": [],
+          "rule_id": "sha1",
+          "score": {
+            "D": 0.154443,
+            "E": 1.0,
+            "H": 1,
+            "R": 0.4
+          },
+          "transition": "Switch the HMAC hash; MAC keys can stay",
+          "usage": "mac"
+        },
+        {
+          "algorithm": "HMAC-SHA-256",
+          "asset": "api-gateway",
+          "asset_kind": "source_code",
+          "classified_risk": "QUANTUM_WEAKENED",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact",
+            "shelf_life_years"
+          ],
+          "effective_risk": "QUANTUM_WEAKENED",
+          "effort": "low",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "a660fc6774178a90"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "go-gateway/internal/signer/signer.go:32"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 10.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 34.9267,
+          "rank": 39,
+          "recommendation_source": "[CNSA2] hashing: SHA-384/SHA-512.",
+          "replacement": "HMAC-SHA-384",
+          "review_reasons": [],
+          "rule_id": "sha256",
+          "score": {
+            "D": 0.154443,
+            "E": 1.0,
+            "H": 1,
+            "R": 0.4
+          },
+          "transition": "Switch the HMAC hash; MAC keys can stay",
+          "usage": "mac"
+        },
+        {
+          "algorithm": "AES (128-bit)",
+          "asset": "device-firmware",
+          "asset_kind": "source_code",
+          "classified_risk": "QUANTUM_WEAKENED",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "QUANTUM_WEAKENED",
+          "effort": "low",
+          "evidence_kind": "usage",
+          "exposure": "offline",
+          "findings": [
+            "7fb86c754bd0d32c"
+          ],
+          "high_impact": false,
+          "key_size": 128,
+          "locations": [
+            "c-device/src/crypto_port.c:55"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 5.0,
+            "shelf_life_years": 15.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 29.3267,
+          "rank": 40,
+          "recommendation_source": "[CNSA2] symmetric: AES-256.",
+          "replacement": "AES-256 (GCM)",
+          "review_reasons": [],
+          "rule_id": "aes",
+          "score": {
+            "D": 0.154443,
+            "E": 0.3,
+            "H": 1,
+            "R": 0.4
+          },
+          "transition": "Re-key with 256-bit keys; keep the mode, prefer GCM",
+          "usage": "ae"
+        },
+        {
+          "algorithm": "HMAC-SHA-1",
+          "asset": "device-firmware",
+          "asset_kind": "source_code",
+          "classified_risk": "QUANTUM_WEAKENED",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "QUANTUM_WEAKENED",
+          "effort": "low",
+          "evidence_kind": "usage",
+          "exposure": "offline",
+          "findings": [
+            "76612e6ba256d094"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "c-device/src/crypto_port.c:45"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 5.0,
+            "shelf_life_years": 15.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 29.3267,
+          "rank": 41,
+          "recommendation_source": "[CNSA2] hashing: SHA-384/SHA-512.",
+          "replacement": "HMAC-SHA-384",
+          "review_reasons": [],
+          "rule_id": "sha1",
+          "score": {
+            "D": 0.154443,
+            "E": 0.3,
+            "H": 1,
+            "R": 0.4
+          },
+          "transition": "Switch the HMAC hash; MAC keys can stay",
+          "usage": "mac"
+        },
+        {
+          "algorithm": "SHA-256",
+          "asset": "device-firmware",
+          "asset_kind": "source_code",
+          "classified_risk": "QUANTUM_WEAKENED",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "QUANTUM_WEAKENED",
+          "effort": "low",
+          "evidence_kind": "usage",
+          "exposure": "offline",
+          "findings": [
+            "f7e40866570a0604"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "c-device/src/crypto_port.c:50"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 5.0,
+            "shelf_life_years": 15.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 29.3267,
+          "rank": 42,
+          "recommendation_source": "[CNSA2] hashing: SHA-384/SHA-512 (SHA-3 and BLAKE2 are not CNSA 2.0 algorithms).",
+          "replacement": "SHA-384 (or SHA-512)",
+          "review_reasons": [],
+          "rule_id": "sha256",
+          "score": {
+            "D": 0.154443,
+            "E": 0.3,
+            "H": 1,
+            "R": 0.4
+          },
+          "transition": "Change the digest; recompute stored hashes and signatures over them",
+          "usage": "hash"
+        },
+        {
+          "algorithm": "TLS 1.2",
+          "asset": "platform-infra",
+          "asset_kind": "config",
+          "classified_risk": "UNKNOWN",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "UNKNOWN",
+          "effort": "medium",
+          "evidence_kind": "usage",
+          "exposure": "internal",
+          "findings": [
+            "39997a5739a6b094"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "infra/nginx/api.conf:6"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 0.5,
+            "shelf_life_years": 3.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 27.1583,
+          "rank": 43,
+          "recommendation_source": "[CNSA2]; [HYBRID]; RFC 8996 deprecates TLS 1.0/1.1.",
+          "replacement": "TLS 1.3 with ML-KEM-1024 key exchange",
+          "review_reasons": [
+            "parameters undeterminable (UNKNOWN)"
+          ],
+          "rule_id": "tls1.2",
+          "score": {
+            "D": 0.154443,
+            "E": 0.6,
+            "H": 0,
+            "R": 0.5
+          },
+          "transition": "TLS 1.3 with hybrid X25519MLKEM768 / SecP384r1MLKEM1024 groups",
+          "usage": "other"
+        },
+        {
+          "algorithm": "TLS 1.3",
+          "asset": "platform-infra",
+          "asset_kind": "config",
+          "classified_risk": "UNKNOWN",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "UNKNOWN",
+          "effort": "low",
+          "evidence_kind": "usage",
+          "exposure": "internal",
+          "findings": [
+            "67b8dcde62de7a85"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "infra/nginx/api.conf:6"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 0.5,
+            "shelf_life_years": 3.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": true,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 27.1583,
+          "rank": 44,
+          "recommendation_source": "[CNSA2]; [HYBRID].",
+          "replacement": "TLS 1.3 with ML-KEM-1024 key exchange and ML-DSA-87 certificates",
+          "review_reasons": [
+            "parameters undeterminable (UNKNOWN)"
+          ],
+          "rule_id": "tls1.3",
+          "score": {
+            "D": 0.154443,
+            "E": 0.6,
+            "H": 0,
+            "R": 0.5
+          },
+          "transition": "Enable hybrid X25519MLKEM768 / SecP384r1MLKEM1024 groups",
+          "usage": "other"
+        },
+        {
+          "algorithm": "AES (128-bit)",
+          "asset": "platform-infra",
+          "asset_kind": "config",
+          "classified_risk": "QUANTUM_WEAKENED",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "QUANTUM_WEAKENED",
+          "effort": "low",
+          "evidence_kind": "usage",
+          "exposure": "internal",
+          "findings": [
+            "94810a85b9c48dc9",
+            "b9fb0775a65c5396"
+          ],
+          "high_impact": false,
+          "key_size": 128,
+          "locations": [
+            "infra/nginx/api.conf:7",
+            "infra/ssh/sshd_config:4"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 0.5,
+            "shelf_life_years": 3.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 2,
+          "parameter_set": null,
+          "priority": 21.7267,
+          "rank": 45,
+          "recommendation_source": "[CNSA2] symmetric: AES-256.",
+          "replacement": "AES-256 (GCM)",
+          "review_reasons": [],
+          "rule_id": "aes",
+          "score": {
+            "D": 0.154443,
+            "E": 0.6,
+            "H": 0,
+            "R": 0.4
+          },
+          "transition": "Re-key with 256-bit keys; keep the mode, prefer GCM",
+          "usage": "block-cipher"
+        },
+        {
+          "algorithm": "HMAC-SHA-1",
+          "asset": "platform-infra",
+          "asset_kind": "config",
+          "classified_risk": "QUANTUM_WEAKENED",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "QUANTUM_WEAKENED",
+          "effort": "low",
+          "evidence_kind": "usage",
+          "exposure": "internal",
+          "findings": [
+            "8fa612c823b12b45",
+            "d6b21fc02da565db",
+            "fc8d1c2026de330f"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "infra/nginx/api.conf:7",
+            "infra/ssh/sshd_config:5"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 0.5,
+            "shelf_life_years": 3.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 3,
+          "parameter_set": null,
+          "priority": 21.7267,
+          "rank": 46,
+          "recommendation_source": "[CNSA2] hashing: SHA-384/SHA-512.",
+          "replacement": "HMAC-SHA-384",
+          "review_reasons": [],
+          "rule_id": "sha1",
+          "score": {
+            "D": 0.154443,
+            "E": 0.6,
+            "H": 0,
+            "R": 0.4
+          },
+          "transition": "Switch the HMAC hash; MAC keys can stay",
+          "usage": "mac"
+        },
+        {
+          "algorithm": "SHA-256",
+          "asset": "platform-infra",
+          "asset_kind": "certificate_store",
+          "classified_risk": "QUANTUM_WEAKENED",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "QUANTUM_WEAKENED",
+          "effort": "low",
+          "evidence_kind": "usage",
+          "exposure": "internal",
+          "findings": [
+            "e7b28be1e86cd3ff"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "infra/tls/api-rsa2048.pem:1"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 0.5,
+            "shelf_life_years": 3.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 21.7267,
+          "rank": 47,
+          "recommendation_source": "[CNSA2] hashing: SHA-384/SHA-512 (SHA-3 and BLAKE2 are not CNSA 2.0 algorithms).",
+          "replacement": "SHA-384 (or SHA-512)",
+          "review_reasons": [],
+          "rule_id": "sha256",
+          "score": {
+            "D": 0.154443,
+            "E": 0.6,
+            "H": 0,
+            "R": 0.4
+          },
+          "transition": "Change the digest; recompute stored hashes and signatures over them",
+          "usage": "hash"
+        },
+        {
+          "algorithm": "X25519MLKEM768",
+          "asset": "api-gateway",
+          "asset_kind": "source_code",
+          "classified_risk": "HYBRID",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact",
+            "shelf_life_years"
+          ],
+          "effective_risk": "HYBRID",
+          "effort": "low",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "a00e6ac1c9521f94"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "go-gateway/internal/tlsconf/tls.go:17"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 10.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 8.7317,
+          "rank": 48,
+          "recommendation_source": "[CNSA2] end state is ML-KEM-1024; [HYBRID].",
+          "replacement": "ML-KEM-1024",
+          "review_reasons": [],
+          "rule_id": "x25519mlkem768",
+          "score": {
+            "D": 0.154443,
+            "E": 1.0,
+            "H": 1,
+            "R": 0.1
+          },
+          "transition": "Already a hybrid transition state; move to SecP384r1MLKEM1024 or pure ML-KEM-1024",
+          "usage": "key-agree"
+        },
+        {
+          "algorithm": "X25519MLKEM768",
+          "asset": "platform-infra",
+          "asset_kind": "config",
+          "classified_risk": "HYBRID",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "HYBRID",
+          "effort": "low",
+          "evidence_kind": "usage",
+          "exposure": "internal",
+          "findings": [
+            "65b78080fe32ede5",
+            "cb38610fe5a2e54c"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "infra/nginx/api.conf:8",
+            "infra/ssh/sshd_config:3"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 0.5,
+            "shelf_life_years": 3.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 2,
+          "parameter_set": null,
+          "priority": 5.4317,
+          "rank": 49,
+          "recommendation_source": "[CNSA2] end state is ML-KEM-1024; [HYBRID].",
+          "replacement": "ML-KEM-1024",
+          "review_reasons": [],
+          "rule_id": "x25519mlkem768",
+          "score": {
+            "D": 0.154443,
+            "E": 0.6,
+            "H": 0,
+            "R": 0.1
+          },
+          "transition": "Already a hybrid transition state; move to SecP384r1MLKEM1024 or pure ML-KEM-1024",
+          "usage": "key-agree"
+        },
+        {
+          "algorithm": "ChaCha20-Poly1305",
+          "asset": "api-gateway",
+          "asset_kind": "source_code",
+          "classified_risk": "PQC_SAFE",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact",
+            "shelf_life_years"
+          ],
+          "effective_risk": "PQC_SAFE",
+          "effort": "low",
+          "evidence_kind": "usage",
+          "exposure": "network_facing",
+          "findings": [
+            "5a172afd25c9b13d"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "go-gateway/internal/signer/signer.go:42"
+          ],
+          "mosca": {
+            "holds": true,
+            "migration_years": 1.0,
+            "shelf_life_years": 10.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 0.0,
+          "rank": 50,
+          "recommendation_source": "[CNSA2] lists AES-256 only.",
+          "replacement": "AES-256-GCM",
+          "review_reasons": [],
+          "rule_id": "chacha20-poly1305",
+          "score": {
+            "D": 0.154443,
+            "E": 1.0,
+            "H": 1,
+            "R": 0.0
+          },
+          "transition": "ChaCha20-Poly1305 is quantum-adequate but not a CNSA 2.0 algorithm",
+          "usage": "ae"
+        },
+        {
+          "algorithm": "ChaCha20-Poly1305",
+          "asset": "platform-infra",
+          "asset_kind": "config",
+          "classified_risk": "PQC_SAFE",
+          "deadline": "2031-12-31",
+          "defaults_used": [
+            "high_impact"
+          ],
+          "effective_risk": "PQC_SAFE",
+          "effort": "low",
+          "evidence_kind": "usage",
+          "exposure": "internal",
+          "findings": [
+            "12c8258b9bd6f36d"
+          ],
+          "high_impact": false,
+          "key_size": null,
+          "locations": [
+            "infra/ssh/sshd_config:4"
+          ],
+          "mosca": {
+            "holds": false,
+            "migration_years": 0.5,
+            "shelf_life_years": 3.0,
+            "years_to_crqc": 10.0
+          },
+          "needs_review": false,
+          "occurrences": 1,
+          "parameter_set": null,
+          "priority": 0.0,
+          "rank": 51,
+          "recommendation_source": "[CNSA2] lists AES-256 only.",
+          "replacement": "AES-256-GCM",
+          "review_reasons": [],
+          "rule_id": "chacha20-poly1305",
+          "score": {
+            "D": 0.154443,
+            "E": 0.6,
+            "H": 0,
+            "R": 0.0
+          },
+          "transition": "ChaCha20-Poly1305 is quantum-adequate but not a CNSA 2.0 algorithm",
+          "usage": "block-cipher"
+        }
+      ],
+      "label": "All other systems (DoW)"
+    }
+  ],
+  "janus_version": "0.1.0",
+  "linked_libraries": [],
+  "migration_map_version": "2026.12.0",
+  "parameters": {
+    "deadline_horizon_months": 72.0,
+    "deadlines": {
+      "default": "2031-12-31",
+      "high_impact": "2030-12-31"
+    },
+    "weights": {
+      "deadline": 0.15,
+      "exposure": 0.2,
+      "hndl": 0.25,
+      "risk": 0.4
+    },
+    "years_to_crqc": 10.0
+  },
+  "risk_model_version": "2026.12.0",
+  "rules_version": "2026.12.4",
+  "schema_version": 1,
+  "summary": {
+    "findings_in_plan": 93,
+    "items": 73,
+    "linked_libraries": 0,
+    "needs_review": 30,
+    "no_action_cnsa2_compliant": 17
+  },
+  "target": "corpus"
+}

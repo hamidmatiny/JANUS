@@ -72,7 +72,10 @@ def render_markdown(result: ScanResult) -> str:
         "# JANUS cryptographic inventory",
         "",
         f"- **Target:** `{_cell(result.target)}`",
-        f"- **Scanned:** {result.started_at.isoformat(timespec='seconds')}",
+        "- **Scanned:** "
+        + (
+            result.started_at.isoformat(timespec="seconds") if result.started_at else "not recorded"
+        ),
         f"- **JANUS:** {result.janus_version} · **rules:** {result.rules_version}",
         f"- **Findings:** {len(findings)} · **linked crypto libraries:** {len(linked)} "
         f"· **scan errors:** {len(result.errors)}",

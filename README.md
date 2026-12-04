@@ -8,11 +8,11 @@ configuration files and (allowlisted) TLS endpoints. It classifies every finding
 risk, emits a **CycloneDX 1.6 CBOM**, and produces a prioritised **post-quantum migration plan**
 aligned to the US Department of War PQC deadlines and **NSA CNSA 2.0**.
 
-> **Status:** Phase 4 of 8. `janus scan` works for source code (Python, Java, Go, C/C++,
+> **Status:** Phase 5 of 8. `janus scan` works for source code (Python, Java, Go, C/C++,
 > JavaScript/TypeScript), dependency manifests, certificates/keys, configuration files, ELF
 > binaries and firmware images (unpacked only in a locked-down container, opt-in).
-> `janus report` emits a schema-validated CycloneDX 1.6 CBOM or a Markdown report.
-> `plan` and `diff` arrive in later phases.
+> `janus report` emits a schema-validated CycloneDX 1.6 CBOM or a Markdown report, and
+> `janus plan` a prioritised migration plan grouped by DoW deadline. `diff` arrives in Phase 6.
 
 ## Why
 
@@ -72,6 +72,39 @@ uv run janus report scan.json -o cbom.cdx.json           # CycloneDX 1.6 CBOM (s
 uv run janus report scan.json -f markdown -o report.md   # Markdown report
 uv run janus report ./path/to/repo -f markdown           # scan and render in one step
 uv run janus scan ./firmware.bin --extract-firmware      # unpack with unblob in a sandbox (Docker)
+```
+
+### Migration plan
+
+```bash
+uv run janus plan ./path/to/repo --as-of 2026-12-04 --assets janus-assets.yaml   # Markdown
+uv run janus plan scan.json -f json -o plan.json --graph graph.json               # JSON + graph
+```
+
+Every non-compliant finding gets a priority from 0 to 100, from four terms:
+- **R:** risk class;
+- **E:** exposure;
+- **H:** Mosca's inequality, `X + Y > Z`;
+- **D:** deadline pressure.
+
+Items are grouped by DoW deadline: 2030-12-31 for high-impact assets, 2031-12-31 otherwise.
+Each item names its CNSA 2.0 replacement, a transition option and an effort tier. Every
+formula and default is in [docs/risk-model.md](docs/risk-model.md) (ADR-0010, ADR-0011).
+
+- **As-of date:** `--as-of` defaults to today and is recorded in the plan; nothing else reads
+  the clock.
+- **Unknown key sizes or parameter sets** are scored as the worst case for that algorithm and
+  marked ⚠ needs review.
+- **Asset metadata** comes from an optional `janus-assets.yaml`:
+
+```yaml
+schema_version: 1
+assets:
+  - name: payments-api
+    paths: ["services/payments/*", "infra/nginx/api.conf"]
+    exposure: network_facing      # network_facing | internal | offline
+    shelf_life_years: 25          # X: how long the data must stay secret
+    high_impact: true             # deadline 2030-12-31 instead of 2031-12-31
 ```
 
 Binary findings say what kind of evidence they are (ADR-0008):
@@ -196,7 +229,7 @@ Key-size accuracy on matched labels: 33/42 (78.6%). False positives in no-crypto
 2. Source, dependency, cert and config detectors ✅
 3. Benchmark corpus v1, CycloneDX 1.6 CBOM and Markdown report ✅
 4. Binary and firmware detectors ✅
-5. Risk engine, graph and migration plan
+5. Risk engine, graph and migration plan ✅
 6. TLS scanner (allowlist-gated), SARIF, HTML report and history
 7. PQC migration verification lab
 8. Packaging, GitHub Action, docs, v1.0.0

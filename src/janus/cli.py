@@ -4,7 +4,9 @@ Thin shell over the engine (ADR-0001): no detection or classification logic live
 Commands not built yet exit with code 3 and name the phase that adds them.
 """
 
+import json
 from collections import Counter
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Annotated, NoReturn
 
@@ -20,6 +22,10 @@ from janus.core.rules import load_ruleset
 from janus.detectors.firmware.safe_extract import ExtractionLimits
 from janus.engine import scan as run_scan
 from janus.report import REPORT_FORMATS, ReportFormat, render
+from janus.risk.assets import load_assets
+from janus.risk.config import RiskConfigError, default_risk_model, load_risk_model
+from janus.risk.plan import build_plan
+from janus.risk.render import plan_json, plan_markdown
 
 IMPLEMENTATION_KINDS = frozenset({"constant", "string", "static-symbol"})
 EXIT_FAILURE = 1
@@ -117,9 +123,19 @@ def _print_table(result: ScanResult, console: Console) -> None:
         console.print(f"[yellow]warning[/]: {err.detector} {err.path}: {err.message}")
 
 
+def _now() -> datetime:
+    """The only wall-clock read in JANUS (ADR-0010): scan timestamps and the plan's as-of."""
+    return datetime.now(UTC)
+
+
 def _run_scan(target: Path, *, extract_firmware: bool = False) -> ScanResult:
     try:
-        return run_scan(target, extract_firmware=ExtractionLimits() if extract_firmware else None)
+        result = run_scan(
+            target,
+            extract_firmware=ExtractionLimits() if extract_firmware else None,
+            started_at=_now(),
+        )
+        return result.model_copy(update={"finished_at": _now()})
     except FileNotFoundError as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(code=EXIT_USAGE) from exc
@@ -198,26 +214,67 @@ def report(
     if fmt not in REPORT_FORMATS:
         allowed = ", ".join((*REPORT_FORMATS, *LATER_REPORT_FORMATS))
         raise typer.BadParameter(f"must be one of: {allowed}", param_hint="--format")
+    result = _load_scan(source)
+    _emit(_render(result, fmt), output)
+
+
+def _load_scan(source: Path, *, extract_firmware: bool = False) -> ScanResult:
     if source.is_file() and source.suffix == ".json":
         try:
-            result = ScanResult.model_validate_json(source.read_text(encoding="utf-8"))
+            return ScanResult.model_validate_json(source.read_text(encoding="utf-8"))
         except ValidationError as exc:
             typer.echo(f"error: {source} is not a JANUS ScanResult: {exc}", err=True)
             raise typer.Exit(code=EXIT_USAGE) from exc
-    else:
-        result = _run_scan(source)
-    _emit(_render(result, fmt), output)
+    return _run_scan(source, extract_firmware=extract_firmware)
 
 
 @app.command()
 def plan(
-    scan_file: Annotated[Path, typer.Argument(help="ScanResult JSON produced by `janus scan`.")],
+    source: Annotated[
+        Path,
+        typer.Argument(help="ScanResult JSON from `janus scan -o`, or a directory/file to scan."),
+    ],
     assets: Annotated[
         Path | None, typer.Option("--assets", help="Asset metadata (janus-assets.yaml).")
     ] = None,
+    as_of: Annotated[
+        str | None,
+        typer.Option(
+            "--as-of", help="Plan date YYYY-MM-DD for deadline pressure (default: today)."
+        ),
+    ] = None,
+    fmt: Annotated[str, typer.Option("--format", "-f", help="markdown | json")] = "markdown",
+    output: Annotated[
+        Path | None, typer.Option("--output", "-o", help="Write the plan here (default stdout).")
+    ] = None,
+    risk_config: Annotated[
+        Path | None,
+        typer.Option(
+            "--risk-config", help="Override risk-model YAML (validated like the default)."
+        ),
+    ] = None,
+    graph: Annotated[
+        Path | None, typer.Option("--graph", help="Also write the asset graph (node-link JSON).")
+    ] = None,
 ) -> None:
     """Produce a prioritised PQC migration plan grouped by DoW deadline (2030 / 2031)."""
-    _not_implemented("plan", 5)
+    if fmt not in ("markdown", "json"):
+        raise typer.BadParameter("must be one of: markdown, json", param_hint="--format")
+    try:
+        when = date.fromisoformat(as_of) if as_of is not None else _now().date()
+    except ValueError as exc:
+        raise typer.BadParameter("expected YYYY-MM-DD", param_hint="--as-of") from exc
+    try:
+        model = load_risk_model(risk_config) if risk_config is not None else default_risk_model()
+        asset_file = load_assets(assets)
+    except RiskConfigError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(code=EXIT_USAGE) from exc
+    result = _load_scan(source)
+    migration_plan, graph_data = build_plan(result, as_of=when, assets=asset_file, model=model)
+    _emit(plan_json(migration_plan) if fmt == "json" else plan_markdown(migration_plan), output)
+    if graph is not None:
+        graph.write_text(json.dumps(graph_data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 @app.command()

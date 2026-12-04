@@ -1,5 +1,6 @@
 """Tests for the core Pydantic models."""
 
+from datetime import UTC, datetime
 from typing import Any
 
 import pytest
@@ -130,11 +131,14 @@ def test_scan_result_round_trip_json() -> None:
         assets=[_asset()],
         findings=[_finding(), _finding("AES-256-GCM", None)],
         errors=[ScanError(detector="test", message="unreadable", path="x.bin")],
+        started_at=datetime(2026, 12, 4, 12, 0, tzinfo=UTC),
     )
     restored = ScanResult.model_validate_json(result.model_dump_json())
     assert restored.findings[0].id == result.findings[0].id
     assert restored.findings[1].cnsa2_compliant is True
-    assert restored.started_at.tzinfo is not None
+    assert restored.started_at == datetime(2026, 12, 4, 12, 0, tzinfo=UTC)
+    # timestamps are owned by the caller (ADR-0010): nothing is read from the clock by default
+    assert ScanResult(janus_version="0", rules_version="x", target=".").started_at is None
 
 
 @pytest.mark.parametrize(
