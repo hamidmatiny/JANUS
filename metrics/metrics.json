@@ -1,18 +1,22 @@
 {
-  "generated_at": "2026-12-04T13:04:16+00:00",
-  "git_commit": "5aa5824",
+  "generated_at": "2026-12-04T14:53:15+00:00",
+  "git_commit": "9385040",
   "janus_version": "0.1.0",
   "python": "3.12.12",
   "tests": {
-    "total": 171,
-    "passed": 171,
+    "total": 359,
+    "passed": 359,
     "failed": 0,
     "skipped": 0,
     "pytest_exit_code": 0
   },
-  "coverage_percent_branch_and_line": 100.0,
+  "coverage_percent_branch_and_line": 95.29,
   "rules": {
-    "version": "2026.12.0",
+    "version": "2026.12.2",
     "algorithm_entries": 69
+  },
+  "detector_data": {
+    "source_api_rules": 174,
+    "crypto_libraries": 56
   }
 }
