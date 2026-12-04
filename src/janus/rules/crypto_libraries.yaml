@@ -1,0 +1,85 @@
+# JANUS known cryptographic libraries, by package ecosystem (ADR-0005: recognition data only).
+#
+# A dependency on one of these packages produces findings:
+#   - `algorithms` non-empty : one finding per algorithm the library *is* (e.g. python-rsa -> RSA).
+#     Each is classified normally via algorithms.yaml.
+#   - `algorithms` empty     : one finding named after the library. It matches no algorithm rule,
+#     so it is classified UNKNOWN ("general-purpose crypto library; review its call sites",
+#     which the source detector finds).
+# Package names are compared case-insensitively. PyPI names are PEP 503-normalised.
+schema_version: 1
+version: "2026.12.0"
+
+libraries:
+  # ------------------------------------------------------------------ Python (PyPI)
+  - {id: pyca-cryptography, name: pyca/cryptography, ecosystem: pypi, packages: [cryptography]}
+  - {id: pycryptodome, name: PyCryptodome, ecosystem: pypi, packages: [pycryptodome, pycryptodomex]}
+  - {id: pycrypto, name: PyCrypto (unmaintained since 2013), ecosystem: pypi, packages: [pycrypto]}
+  - {id: pyopenssl, name: pyOpenSSL, ecosystem: pypi, packages: [pyopenssl]}
+  - {id: m2crypto, name: M2Crypto, ecosystem: pypi, packages: [m2crypto]}
+  - {id: python-rsa, name: python-rsa, ecosystem: pypi, packages: [rsa], algorithms: [RSA]}
+  - {id: python-ecdsa, name: python-ecdsa, ecosystem: pypi, packages: [ecdsa], algorithms: [ECDSA]}
+  - {id: pynacl, name: PyNaCl, ecosystem: pypi, packages: [pynacl], algorithms: [Ed25519, X25519]}
+  - {id: liboqs-python, name: liboqs-python, ecosystem: pypi, packages: [liboqs-python], algorithms: [ML-KEM, ML-DSA]}
+  - {id: paramiko, name: Paramiko (SSH), ecosystem: pypi, packages: [paramiko]}
+  - {id: pyjwt, name: PyJWT, ecosystem: pypi, packages: [pyjwt]}
+  - {id: python-jose, name: python-jose, ecosystem: pypi, packages: [python-jose]}
+
+  # ------------------------------------------------------------------ JavaScript (npm)
+  - {id: node-forge, name: node-forge, ecosystem: npm, packages: [node-forge]}
+  - {id: crypto-js, name: crypto-js, ecosystem: npm, packages: [crypto-js]}
+  - {id: jsrsasign, name: jsrsasign, ecosystem: npm, packages: [jsrsasign]}
+  - {id: node-rsa, name: node-rsa, ecosystem: npm, packages: [node-rsa], algorithms: [RSA]}
+  - {id: elliptic, name: elliptic, ecosystem: npm, packages: [elliptic], algorithms: [ECDSA, EdDSA]}
+  - {id: tweetnacl, name: TweetNaCl.js, ecosystem: npm, packages: [tweetnacl], algorithms: [Ed25519, X25519]}
+  - {id: noble-curves, name: "@noble/curves", ecosystem: npm, packages: ["@noble/curves"], algorithms: [ECDSA, Ed25519, X25519]}
+  - {id: noble-post-quantum, name: "@noble/post-quantum", ecosystem: npm, packages: ["@noble/post-quantum"], algorithms: [ML-KEM, ML-DSA, SLH-DSA]}
+  - {id: noble-hashes, name: "@noble/hashes", ecosystem: npm, packages: ["@noble/hashes"]}
+  - {id: jsonwebtoken, name: jsonwebtoken, ecosystem: npm, packages: [jsonwebtoken]}
+  - {id: jose-js, name: jose, ecosystem: npm, packages: [jose]}
+  - {id: openpgp-js, name: OpenPGP.js, ecosystem: npm, packages: [openpgp]}
+
+  # ------------------------------------------------------------------ Go modules
+  - {id: go-x-crypto, name: golang.org/x/crypto, ecosystem: go, packages: [golang.org/x/crypto]}
+  - {id: circl, name: Cloudflare CIRCL, ecosystem: go, packages: [github.com/cloudflare/circl], algorithms: [ML-KEM, ML-DSA, X25519, Ed25519]}
+  - {id: liboqs-go, name: liboqs-go, ecosystem: go, packages: [github.com/open-quantum-safe/liboqs-go], algorithms: [ML-KEM, ML-DSA]}
+  - {id: golang-jwt, name: golang-jwt, ecosystem: go, packages: [github.com/golang-jwt/jwt/v5, github.com/golang-jwt/jwt/v4]}
+
+  # ------------------------------------------------------------------ Java (Maven / Gradle)
+  - id: bouncycastle
+    name: Bouncy Castle
+    ecosystem: maven
+    packages: [org.bouncycastle:bcprov-jdk18on, org.bouncycastle:bcprov-jdk15on,
+               org.bouncycastle:bcprov-jdk15to18, org.bouncycastle:bcpkix-jdk18on,
+               org.bouncycastle:bcpkix-jdk15on, org.bouncycastle:bc-fips]
+  - {id: tink-java, name: Google Tink, ecosystem: maven, packages: [com.google.crypto.tink:tink]}
+  - {id: nimbus-jose, name: Nimbus JOSE+JWT, ecosystem: maven, packages: [com.nimbusds:nimbus-jose-jwt]}
+  - {id: jjwt, name: JJWT, ecosystem: maven, packages: [io.jsonwebtoken:jjwt-api, io.jsonwebtoken:jjwt-impl]}
+  - {id: conscrypt, name: Conscrypt, ecosystem: maven, packages: [org.conscrypt:conscrypt-openjdk, org.conscrypt:conscrypt-openjdk-uber]}
+
+  # ------------------------------------------------------------------ Rust (crates.io)
+  - {id: ring, name: ring, ecosystem: cargo, packages: [ring]}
+  - {id: rustls, name: rustls, ecosystem: cargo, packages: [rustls]}
+  - {id: rust-openssl, name: rust-openssl, ecosystem: cargo, packages: [openssl]}
+  - {id: aws-lc-rs, name: aws-lc-rs, ecosystem: cargo, packages: [aws-lc-rs]}
+  - {id: rustcrypto-rsa, name: RustCrypto rsa, ecosystem: cargo, packages: [rsa], algorithms: [RSA]}
+  - {id: ed25519-dalek, name: ed25519-dalek, ecosystem: cargo, packages: [ed25519-dalek], algorithms: [Ed25519]}
+  - {id: x25519-dalek, name: x25519-dalek, ecosystem: cargo, packages: [x25519-dalek], algorithms: [X25519]}
+  - {id: rustcrypto-p256, name: RustCrypto p256, ecosystem: cargo, packages: [p256], algorithms: [P-256]}
+  - {id: rustcrypto-p384, name: RustCrypto p384, ecosystem: cargo, packages: [p384], algorithms: [P-384]}
+  - {id: rustcrypto-aes-gcm, name: RustCrypto aes-gcm, ecosystem: cargo, packages: [aes-gcm], algorithms: [AES]}
+  - {id: rustcrypto-sha1, name: RustCrypto sha1, ecosystem: cargo, packages: [sha1], algorithms: [SHA-1]}
+  - {id: rustcrypto-md5, name: RustCrypto md-5, ecosystem: cargo, packages: [md-5, md5], algorithms: [MD5]}
+  - {id: rustcrypto-ml-kem, name: RustCrypto ml-kem, ecosystem: cargo, packages: [ml-kem], algorithms: [ML-KEM]}
+  - {id: rustcrypto-ml-dsa, name: RustCrypto ml-dsa, ecosystem: cargo, packages: [ml-dsa], algorithms: [ML-DSA]}
+  - {id: pqcrypto, name: pqcrypto, ecosystem: cargo, packages: [pqcrypto]}
+
+  # ------------------------------------------------------------------ C / C++ (Conan, vcpkg, CMake)
+  - {id: openssl, name: OpenSSL, ecosystem: native, packages: [openssl]}
+  - {id: mbedtls, name: Mbed TLS, ecosystem: native, packages: [mbedtls]}
+  - {id: wolfssl, name: wolfSSL, ecosystem: native, packages: [wolfssl]}
+  - {id: libsodium, name: libsodium, ecosystem: native, packages: [libsodium, sodium]}
+  - {id: botan, name: Botan, ecosystem: native, packages: [botan]}
+  - {id: liboqs, name: liboqs, ecosystem: native, packages: [liboqs], algorithms: [ML-KEM, ML-DSA, SLH-DSA]}
+  - {id: cryptopp, name: Crypto++, ecosystem: native, packages: [cryptopp, crypto++]}
+  - {id: libgcrypt, name: Libgcrypt, ecosystem: native, packages: [libgcrypt]}

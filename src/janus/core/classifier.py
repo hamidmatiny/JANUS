@@ -34,7 +34,9 @@ class Classifier:
         Lookup order: ``oid`` → ``name`` alias → ``name`` patterns. Explicitly passed
         ``key_size`` / ``parameter_set`` take precedence over values parsed from the name or OID.
         ``usage`` (the primitive the algorithm is used as, e.g. ``mac`` for HMAC-SHA1) can
-        trigger usage-specific overrides and is reported as the primitive.
+        trigger usage-specific overrides, is reported as the primitive, and selects a
+        usage-specific name from ``usage_names`` so one displayed name never carries two
+        risk classes (``SHA-1`` vs ``HMAC-SHA-1``).
         """
         if usage is Primitive.UNKNOWN:
             usage = None
@@ -70,7 +72,7 @@ class Classifier:
 
         return Classification(
             rule_id=rule.id,
-            canonical_name=rule.name,
+            canonical_name=self.rules.display_name(rule, usage),
             quantum_risk=risk,
             cnsa2_compliant=cnsa,
             primitive=usage or rule.primitive,

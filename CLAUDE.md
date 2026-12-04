@@ -41,11 +41,22 @@ make install     # uv sync
 make ci          # lint + format check + mypy --strict + pytest (coverage gate)
 make metrics     # regenerate metrics/metrics.json from real runs
 uv run janus --help
+uv run janus scan ./tests/fixtures/source
+```
+
+## Data files (recognition vs. classification)
+- `src/janus/rules/algorithms.yaml`: the ONLY place risk classes / CNSA flags live (ADR-0002).
+- `src/janus/rules/source_apis.yaml`: API call → observation mapping (ADR-0004).
+- `src/janus/rules/crypto_libraries.yaml`: package → crypto library mapping (ADR-0005).
+- Fixtures use `expect: rule_id[:key_size]` comment markers; tests compare exact multisets.
+- Never commit private keys. Cert/key fixtures are generated in `tests/conftest.py`; only
+  public certificates live in `tests/fixtures/certs/`.
+```
 ```
 
 ## Phase status
 - [x] Phase 1: skeleton, core models, rules (algorithms.yaml), classifier, CLI stubs, CI (verified 2026-12-04)
-- [ ] Phase 2: source / dependency / cert / config detectors
+- [x] Phase 2: source / dependency / cert / config detectors (verified 2026-12-04)
 - [ ] Phase 3: benchmark corpus v1, CycloneDX 1.6 CBOM, Markdown report
 - [ ] Phase 4: binary + firmware detectors (Docker)
 - [ ] Phase 5: risk engine, graph, migration plan

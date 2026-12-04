@@ -1,0 +1,651 @@
+# JANUS source-code API recognition rules (ADR-0004).
+#
+# Maps a crypto API call to an *observation*: algorithm name, key size, parameter set, mode.
+# It NEVER assigns risk - classification happens in algorithms.yaml (ADR-0002).
+#
+# Callees are resolved to fully-qualified names using the file's imports before matching:
+#   python      dotted module path              cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key
+#   java        FQN; constructors "new FQN"     javax.crypto.Cipher.getInstance / new javax.crypto.spec.SecretKeySpec
+#   go          importpath.Func                 crypto/rsa.GenerateKey
+#   javascript  module.member (node: stripped)  crypto.createHash / crypto.subtle.generateKey
+#   c (and cpp) bare function name; gated on #include of the group's `library` headers
+#
+# Argument specs (`name`, `key_size`, `parameter_set`, `mode`):
+#   arg: N | kwarg: K | property: P (of an object literal at `arg`) | callee: true
+#   transform: [...] applied in order:
+#     last | segment:-N | strip:<regex> | digits | java_transformation | signature
+#     | cipher_string | split:<sep>
+# key_size may be a list of specs (first that resolves wins); key_size_unit: bits|bytes.
+# key_size_followup: {method, arg} reads e.g. kpg.initialize(2048) on the returned object.
+schema_version: 1
+version: "2026.12.0"
+
+c_libraries:
+  openssl: ["openssl/"]
+  mbedtls: ["mbedtls/", "psa/"]
+  wolfssl: ["wolfssl/", "cyassl/"]
+  liboqs: ["oqs/"]
+
+languages:
+  # ==================================================================== PYTHON
+  python:
+    - source: "Python standard library: hashlib, hmac, ssl (docs.python.org)"
+      rules:
+        - call_regex: '^hashlib\.(?P<name>md5|sha1|sha224|sha256|sha384|sha512|sha3_224|sha3_256|sha3_384|sha3_512|shake_128|shake_256|blake2b|blake2s)$'
+          primitive: hash
+        - calls: [hashlib.new]
+          name: {arg: 0, kwarg: name}
+          primitive: hash
+        - calls: [hashlib.pbkdf2_hmac]
+          name: {arg: 0, kwarg: hash_name}
+          primitive: kdf
+        - calls: [hmac.new]
+          name: {arg: 2, kwarg: digestmod}
+          primitive: mac
+        - calls: [hmac.digest]
+          name: {arg: 2, kwarg: digest}
+          primitive: mac
+        - calls: [ssl.SSLContext]
+          name: {arg: 0, kwarg: protocol, transform: [last, "strip:^PROTOCOL_"]}
+          asset_type: protocol
+          ignore: [TLS, TLS_CLIENT, TLS_SERVER, SSLv23]
+
+    - source: "pyca/cryptography hazmat API (cryptography.io)"
+      rules:
+        - calls: [cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key]
+          algorithm: RSA
+          key_size: {arg: 1, kwarg: key_size}
+          primitive: pke
+        - calls: [cryptography.hazmat.primitives.asymmetric.dsa.generate_private_key]
+          algorithm: DSA
+          key_size: {arg: 0, kwarg: key_size}
+          primitive: signature
+        - calls: [cryptography.hazmat.primitives.asymmetric.dh.generate_parameters]
+          algorithm: DH
+          key_size: {arg: 1, kwarg: key_size}
+          primitive: key-agree
+        - calls: [cryptography.hazmat.primitives.asymmetric.ec.generate_private_key]
+          name: {arg: 0, kwarg: curve}
+        - calls: [cryptography.hazmat.primitives.asymmetric.ec.ECDSA]
+          algorithm: ECDSA
+          primitive: signature
+        - calls: [cryptography.hazmat.primitives.asymmetric.ec.ECDH]
+          algorithm: ECDH
+          primitive: key-agree
+        - calls:
+            - cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PrivateKey.generate
+            - cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PrivateKey.from_private_bytes
+          algorithm: Ed25519
+          primitive: signature
+        - calls:
+            - cryptography.hazmat.primitives.asymmetric.ed448.Ed448PrivateKey.generate
+            - cryptography.hazmat.primitives.asymmetric.ed448.Ed448PrivateKey.from_private_bytes
+          algorithm: Ed448
+          primitive: signature
+        - calls:
+            - cryptography.hazmat.primitives.asymmetric.x25519.X25519PrivateKey.generate
+            - cryptography.hazmat.primitives.asymmetric.x25519.X25519PrivateKey.from_private_bytes
+          algorithm: X25519
+          primitive: key-agree
+        - calls:
+            - cryptography.hazmat.primitives.asymmetric.x448.X448PrivateKey.generate
+            - cryptography.hazmat.primitives.asymmetric.x448.X448PrivateKey.from_private_bytes
+          algorithm: X448
+          primitive: key-agree
+        - call_regex: '^cryptography\.hazmat\.primitives\.hashes\.(?P<name>MD5|SHA1|SHA224|SHA256|SHA384|SHA512|SHA512_224|SHA512_256|SHA3_224|SHA3_256|SHA3_384|SHA3_512|SHAKE128|SHAKE256|BLAKE2b|BLAKE2s|SM3)$'
+          primitive: hash
+        - calls: [cryptography.hazmat.primitives.ciphers.algorithms.AES]
+          algorithm: AES
+          key_size: {arg: 0, kwarg: key}
+          key_size_unit: bytes
+          primitive: block-cipher
+        - calls: [cryptography.hazmat.primitives.ciphers.algorithms.Camellia]
+          algorithm: Camellia
+          key_size: {arg: 0, kwarg: key}
+          key_size_unit: bytes
+          primitive: block-cipher
+        - calls: [cryptography.hazmat.primitives.ciphers.algorithms.ChaCha20]
+          algorithm: ChaCha20
+          primitive: stream-cipher
+        - calls: [cryptography.hazmat.primitives.ciphers.algorithms.SM4]
+          algorithm: SM4
+          primitive: block-cipher
+        - calls:
+            - cryptography.hazmat.primitives.ciphers.algorithms.TripleDES
+            - cryptography.hazmat.decrepit.ciphers.algorithms.TripleDES
+          algorithm: 3DES
+          primitive: block-cipher
+        - call_regex: '^cryptography\.hazmat\.(?:primitives|decrepit)\.ciphers\.algorithms\.(?P<name>ARC4|Blowfish|CAST5|IDEA)$'
+        - calls:
+            - cryptography.hazmat.primitives.ciphers.aead.AESGCM
+            - cryptography.hazmat.primitives.ciphers.aead.AESCCM
+            - cryptography.hazmat.primitives.ciphers.aead.AESOCB3
+            - cryptography.hazmat.primitives.ciphers.aead.AESGCMSIV
+          algorithm: AES
+          key_size: {arg: 0, kwarg: key}
+          key_size_unit: bytes
+          primitive: ae
+        - calls:
+            - cryptography.hazmat.primitives.ciphers.aead.AESGCM.generate_key
+            - cryptography.hazmat.primitives.ciphers.aead.AESCCM.generate_key
+            - cryptography.hazmat.primitives.ciphers.aead.AESOCB3.generate_key
+            - cryptography.hazmat.primitives.ciphers.aead.AESGCMSIV.generate_key
+          algorithm: AES
+          key_size: {arg: 0, kwarg: bit_length}
+          primitive: ae
+        - calls:
+            - cryptography.hazmat.primitives.ciphers.aead.ChaCha20Poly1305
+            - cryptography.hazmat.primitives.ciphers.aead.ChaCha20Poly1305.generate_key
+          algorithm: ChaCha20-Poly1305
+          primitive: ae
+
+    - source: "PyCryptodome / PyCryptodomex (pycryptodome.readthedocs.io)"
+      rules:
+        - calls: [Crypto.Cipher.AES.new, Cryptodome.Cipher.AES.new]
+          algorithm: AES
+          key_size: {arg: 0, kwarg: key}
+          key_size_unit: bytes
+          mode: {arg: 1, kwarg: mode, transform: [last, "strip:^MODE_"]}
+          primitive: block-cipher
+        - call_regex: '^Crypto(?:dome)?\.Cipher\.(?P<name>DES|DES3|ARC2|ARC4|Blowfish|CAST|ChaCha20_Poly1305|ChaCha20)\.new$'
+        - calls: [Crypto.PublicKey.RSA.generate, Cryptodome.PublicKey.RSA.generate]
+          algorithm: RSA
+          key_size: {arg: 0, kwarg: bits}
+          primitive: pke
+        - calls: [Crypto.PublicKey.DSA.generate, Cryptodome.PublicKey.DSA.generate]
+          algorithm: DSA
+          key_size: {arg: 0, kwarg: bits}
+          primitive: signature
+        - calls: [Crypto.PublicKey.ECC.generate, Cryptodome.PublicKey.ECC.generate]
+          name: {kwarg: curve}
+        - call_regex: '^Crypto(?:dome)?\.Hash\.(?P<name>MD2|MD4|MD5|SHA1|SHA224|SHA256|SHA384|SHA512|SHA3_224|SHA3_256|SHA3_384|SHA3_512|RIPEMD160|BLAKE2b|BLAKE2s)\.new$'
+          primitive: hash
+        - calls:
+            - Crypto.Signature.pkcs1_15.new
+            - Crypto.Signature.pss.new
+            - Cryptodome.Signature.pkcs1_15.new
+            - Cryptodome.Signature.pss.new
+          algorithm: RSA
+          primitive: signature
+
+    - source: "liboqs-python (open-quantum-safe/liboqs-python)"
+      rules:
+        - calls: [oqs.KeyEncapsulation]
+          name: {arg: 0, kwarg: alg_name}
+          primitive: kem
+        - calls: [oqs.Signature, oqs.StatefulSignature]
+          name: {arg: 0, kwarg: alg_name}
+          primitive: signature
+
+  # ==================================================================== JAVA
+  java:
+    - source: "Java Cryptography Architecture (JCA) standard names, Java SE 21-25"
+      rules:
+        - calls: [javax.crypto.Cipher.getInstance]
+          name: {arg: 0, transform: [java_transformation]}
+        - calls: [java.security.MessageDigest.getInstance]
+          name: {arg: 0}
+          primitive: hash
+        - calls: [javax.crypto.Mac.getInstance]
+          name: {arg: 0, transform: ["strip:^hmac"]}
+          primitive: mac
+        - calls: [java.security.KeyPairGenerator.getInstance]
+          name: {arg: 0}
+          key_size_followup: {method: initialize, arg: 0}
+        - calls: [javax.crypto.KeyGenerator.getInstance]
+          name: {arg: 0}
+          key_size_followup: {method: init, arg: 0}
+        - calls: [java.security.Signature.getInstance]
+          name: {arg: 0, transform: [signature]}
+          primitive: signature
+        - calls: [javax.crypto.KeyAgreement.getInstance]
+          name: {arg: 0}
+          primitive: key-agree
+        - calls: [javax.crypto.KEM.getInstance]
+          name: {arg: 0}
+          primitive: kem
+        - calls: [java.security.KeyFactory.getInstance, javax.crypto.SecretKeyFactory.getInstance]
+          name: {arg: 0}
+        - calls: [new java.security.spec.ECGenParameterSpec]
+          name: {arg: 0}
+        - calls: [new java.security.spec.RSAKeyGenParameterSpec]
+          algorithm: RSA
+          key_size: {arg: 0}
+          primitive: pke
+        - calls: [new javax.crypto.spec.SecretKeySpec]
+          name: {arg: 1, transform: ["strip:^hmac"]}
+          key_size: {arg: 0}
+          key_size_unit: bytes
+        - calls: [javax.net.ssl.SSLContext.getInstance]
+          name: {arg: 0}
+          asset_type: protocol
+          ignore: [TLS, SSL, Default, DTLS]
+
+  # ==================================================================== GO
+  go:
+    - source: "Go standard library crypto/* (pkg.go.dev/crypto), Go 1.24+"
+      rules:
+        - calls: [crypto/rsa.GenerateKey]
+          algorithm: RSA
+          key_size: {arg: 1}
+          primitive: pke
+        - calls: [crypto/rsa.GenerateMultiPrimeKey]
+          algorithm: RSA
+          key_size: {arg: 2}
+          primitive: pke
+        - calls: [crypto/rsa.SignPKCS1v15, crypto/rsa.SignPSS]
+          algorithm: RSA
+          primitive: signature
+        - calls: [crypto/rsa.EncryptOAEP, crypto/rsa.EncryptPKCS1v15]
+          algorithm: RSA
+          primitive: pke
+        - calls: [crypto/ecdsa.GenerateKey]
+          algorithm: ECDSA
+          key_size: {arg: 0, transform: [digits]}
+          primitive: signature
+        - calls: [crypto/ecdsa.Sign, crypto/ecdsa.SignASN1]
+          algorithm: ECDSA
+          primitive: signature
+        - calls: [crypto/ed25519.GenerateKey, crypto/ed25519.Sign, crypto/ed25519.NewKeyFromSeed]
+          algorithm: Ed25519
+          primitive: signature
+        - calls: [crypto/ecdh.X25519]
+          algorithm: X25519
+          primitive: key-agree
+        - call_regex: '^crypto/ecdh\.P(?:256|384|521)$'
+          algorithm: ECDH
+          key_size: {callee: true, transform: [digits]}
+          primitive: key-agree
+        - call_regex: '^crypto/mlkem\.(?:GenerateKey|NewDecapsulationKey|NewEncapsulationKey)(?:768|1024)$'
+          algorithm: ML-KEM
+          parameter_set: {callee: true, transform: [digits]}
+          primitive: kem
+        - calls: [crypto/aes.NewCipher]
+          algorithm: AES
+          key_size: {arg: 0}
+          key_size_unit: bytes
+          primitive: block-cipher
+        - calls: [crypto/des.NewCipher]
+          algorithm: DES
+          primitive: block-cipher
+        - calls: [crypto/des.NewTripleDESCipher]
+          algorithm: 3DES
+          primitive: block-cipher
+        - calls: [crypto/rc4.NewCipher]
+          algorithm: RC4
+          primitive: stream-cipher
+        - calls: [crypto/md5.New, crypto/md5.Sum]
+          algorithm: MD5
+          primitive: hash
+        - calls: [crypto/sha1.New, crypto/sha1.Sum]
+          algorithm: SHA-1
+          primitive: hash
+        - calls: [crypto/sha256.New, crypto/sha256.Sum256]
+          algorithm: SHA-256
+          primitive: hash
+        - calls: [crypto/sha256.New224, crypto/sha256.Sum224]
+          algorithm: SHA-224
+          primitive: hash
+        - calls: [crypto/sha512.New, crypto/sha512.Sum512]
+          algorithm: SHA-512
+          primitive: hash
+        - calls: [crypto/sha512.New384, crypto/sha512.Sum384]
+          algorithm: SHA-384
+          primitive: hash
+        - call_regex: '^(?:crypto|golang\.org/x/crypto)/sha3\.(?:New|Sum)256$'
+          algorithm: SHA3-256
+          primitive: hash
+        - call_regex: '^(?:crypto|golang\.org/x/crypto)/sha3\.(?:New|Sum)384$'
+          algorithm: SHA3-384
+          primitive: hash
+        - call_regex: '^(?:crypto|golang\.org/x/crypto)/sha3\.(?:New|Sum)512$'
+          algorithm: SHA3-512
+          primitive: hash
+        - calls: [crypto/hmac.New]
+          name: {arg: 0, transform: ["segment:-2"]}
+          primitive: mac
+
+    - source: "golang.org/x/crypto and cloudflare/circl (pkg.go.dev)"
+      rules:
+        - calls: [golang.org/x/crypto/chacha20poly1305.New, golang.org/x/crypto/chacha20poly1305.NewX]
+          algorithm: ChaCha20-Poly1305
+          primitive: ae
+        - calls: [golang.org/x/crypto/curve25519.X25519]
+          algorithm: X25519
+          primitive: key-agree
+        - calls: [golang.org/x/crypto/ed25519.GenerateKey, golang.org/x/crypto/ed25519.Sign]
+          algorithm: Ed25519
+          primitive: signature
+        - calls: [golang.org/x/crypto/md4.New]
+          algorithm: MD4
+          primitive: hash
+        - calls: [golang.org/x/crypto/ripemd160.New]
+          algorithm: RIPEMD-160
+          primitive: hash
+        - calls: [golang.org/x/crypto/blowfish.NewCipher]
+          algorithm: Blowfish
+          primitive: block-cipher
+        - calls: [golang.org/x/crypto/cast5.NewCipher]
+          algorithm: CAST5
+          primitive: block-cipher
+        - call_regex: '^github\.com/cloudflare/circl/sign/mldsa/mldsa(?:44|65|87)\.(?:GenerateKey|NewKeyFromSeed)$'
+          algorithm: ML-DSA
+          parameter_set: {callee: true, transform: [digits]}
+          primitive: signature
+        - call_regex: '^github\.com/cloudflare/circl/kem/mlkem/mlkem(?:512|768|1024)\.(?:GenerateKeyPair|NewKeyFromSeed)$'
+          algorithm: ML-KEM
+          parameter_set: {callee: true, transform: [digits]}
+          primitive: kem
+
+  # ==================================================================== JAVASCRIPT / TYPESCRIPT
+  javascript:
+    - source: "Node.js crypto module (nodejs.org/api/crypto.html)"
+      rules:
+        - calls: [crypto.createHash]
+          name: {arg: 0}
+          primitive: hash
+        - calls: [crypto.createHmac]
+          name: {arg: 0}
+          primitive: mac
+        - calls: [crypto.createCipheriv, crypto.createDecipheriv, crypto.createCipher, crypto.createDecipher]
+          name: {arg: 0}
+        - calls: [crypto.generateKeyPairSync, crypto.generateKeyPair]
+          name: {arg: 0}
+          key_size:
+            - {arg: 1, property: modulusLength}
+            - {arg: 1, property: namedCurve, transform: [digits]}
+        - calls: [crypto.generateKeySync, crypto.generateKey]
+          name: {arg: 0}
+          key_size: {arg: 1, property: length}
+        - calls: [crypto.createSign, crypto.createVerify]
+          name: {arg: 0, transform: [signature]}
+          primitive: signature
+        - calls: [crypto.createECDH]
+          name: {arg: 0}
+          primitive: key-agree
+        - calls: [crypto.createDiffieHellman]
+          algorithm: DH
+          key_size: {arg: 0}
+          primitive: key-agree
+        - calls: [crypto.pbkdf2, crypto.pbkdf2Sync]
+          name: {arg: 4}
+          primitive: kdf
+        - calls: [crypto.hkdf, crypto.hkdfSync]
+          name: {arg: 0}
+          primitive: kdf
+
+    - source: "W3C Web Cryptography API (SubtleCrypto)"
+      rules:
+        - calls: [crypto.subtle.generateKey]
+          name: {arg: 0, property: name}
+          key_size:
+            - {arg: 0, property: modulusLength}
+            - {arg: 0, property: length}
+            - {arg: 0, property: namedCurve, transform: [digits]}
+        - calls: [crypto.subtle.importKey]
+          name: {arg: 2, property: name}
+          key_size:
+            - {arg: 2, property: length}
+            - {arg: 2, property: namedCurve, transform: [digits]}
+        - calls: [crypto.subtle.digest]
+          name: {arg: 0, property: name}
+          primitive: hash
+
+    - source: "Popular npm crypto packages: node-forge, crypto-js, tweetnacl, node-rsa, @noble/*"
+      rules:
+        - calls: [node-forge.pki.rsa.generateKeyPair]
+          algorithm: RSA
+          key_size: [{arg: 0}, {arg: 0, property: bits}]
+          primitive: pke
+        - call_regex: '^node-forge\.md\.(?P<name>md5|sha1|sha256|sha384|sha512)\.create$'
+          primitive: hash
+        - calls: [node-forge.cipher.createCipher, node-forge.cipher.createDecipher]
+          name: {arg: 0}
+          key_size: {arg: 1}
+          key_size_unit: bytes
+        - call_regex: '^crypto-js\.(?P<name>MD5|SHA1|SHA224|SHA256|SHA384|SHA512|RIPEMD160)$'
+          primitive: hash
+        - call_regex: '^crypto-js\.Hmac(?P<name>MD5|SHA1|SHA224|SHA256|SHA384|SHA512)$'
+          primitive: mac
+        - call_regex: '^crypto-js\.(?P<name>AES|DES|TripleDES|RC4)\.(?:encrypt|decrypt)$'
+        - calls: [tweetnacl.sign.keyPair, tweetnacl.sign]
+          algorithm: Ed25519
+          primitive: signature
+        - calls: [tweetnacl.box.keyPair, tweetnacl.box]
+          algorithm: X25519
+          primitive: key-agree
+        - calls: [new node-rsa]
+          algorithm: RSA
+          key_size: {arg: 0, property: b}
+          primitive: pke
+        - call_regex: '^@noble/post-quantum/ml-kem(?:\.js)?\.ml_kem(?:512|768|1024)\.(?:keygen|encapsulate)$'
+          algorithm: ML-KEM
+          parameter_set: {callee: true, transform: [digits]}
+          primitive: kem
+        - call_regex: '^@noble/post-quantum/ml-dsa(?:\.js)?\.ml_dsa(?:44|65|87)\.(?:keygen|sign)$'
+          algorithm: ML-DSA
+          parameter_set: {callee: true, transform: [digits]}
+          primitive: signature
+        - call_regex: '^@noble/curves/ed25519(?:\.js)?\.ed25519\.(?:keygen|sign|getPublicKey)$'
+          algorithm: Ed25519
+          primitive: signature
+        - call_regex: '^@noble/curves/ed25519(?:\.js)?\.x25519\.(?:keygen|getSharedSecret|getPublicKey)$'
+          algorithm: X25519
+          primitive: key-agree
+        - call_regex: '^@noble/curves/(?:p256|nist)(?:\.js)?\.p256\.(?:keygen|sign|getPublicKey|getSharedSecret)$'
+          algorithm: ECDSA
+          key_size: {callee: true, transform: [digits]}
+          primitive: signature
+
+  # ==================================================================== C / C++
+  c:
+    - source: "OpenSSL 1.1.1 / 3.x API (docs.openssl.org)"
+      library: openssl
+      rules:
+        - call_regex: '^EVP_(?P<name>md[245]|sha1|sha224|sha256|sha384|sha512|sha512_224|sha512_256|sha3_224|sha3_256|sha3_384|sha3_512|shake128|shake256|ripemd160|sm3|blake2b512|blake2s256)$'
+          primitive: hash
+        - call_regex: '^EVP_(?P<name>(?:aes|camellia|aria)_(?:128|192|256)_\w+|des_\w+|rc4(?:_\w+)?|rc2_\w+|bf_\w+|cast5_\w+|idea_\w+|chacha20(?:_poly1305)?|sm4_\w+|seed_\w+)$'
+        - calls: [EVP_get_cipherbyname, EVP_get_digestbyname]
+          name: {arg: 0}
+        - calls: [EVP_CIPHER_fetch, EVP_MD_fetch, EVP_PKEY_CTX_new_from_name, EVP_SIGNATURE_fetch, EVP_KEM_fetch, EVP_KEYMGMT_fetch, EVP_KEYEXCH_fetch]
+          name: {arg: 1}
+        - calls: [EVP_PKEY_Q_keygen]
+          name: {arg: 2}
+          key_size: {arg: 3}
+        - calls: [EVP_RSA_gen]
+          algorithm: RSA
+          key_size: {arg: 0}
+          primitive: pke
+        - calls: [EVP_EC_gen]
+          name: {arg: 0}
+        - calls: [EVP_PKEY_CTX_new_id]
+          name: {arg: 0, transform: ["strip:^EVP_PKEY_"]}
+        - calls: [EVP_PKEY_CTX_set_rsa_keygen_bits]
+          algorithm: RSA
+          key_size: {arg: 1}
+          primitive: pke
+        - calls: [EVP_PKEY_CTX_set_dh_paramgen_prime_len]
+          algorithm: DH
+          key_size: {arg: 1}
+          primitive: key-agree
+        - calls: [EVP_PKEY_CTX_set_ec_paramgen_curve_nid, EC_KEY_new_by_curve_name, EC_GROUP_new_by_curve_name]
+          name: {arg: -1, transform: ["strip:^NID_(?:X9_62_)?"]}
+        - calls: [RSA_generate_key_ex]
+          algorithm: RSA
+          key_size: {arg: 1}
+          primitive: pke
+        - calls: [RSA_generate_key]
+          algorithm: RSA
+          key_size: {arg: 0}
+          primitive: pke
+        - calls: [RSA_sign, RSA_public_encrypt, RSA_private_decrypt]
+          algorithm: RSA
+        - calls: [DSA_generate_parameters_ex]
+          algorithm: DSA
+          key_size: {arg: 1}
+          primitive: signature
+        - calls: [DH_generate_parameters_ex]
+          algorithm: DH
+          key_size: {arg: 1}
+          primitive: key-agree
+        - calls: [ECDSA_sign, ECDSA_do_sign]
+          algorithm: ECDSA
+          primitive: signature
+        - calls: [ECDH_compute_key]
+          algorithm: ECDH
+          primitive: key-agree
+        - call_regex: '^(?P<name>MD4|MD5|SHA1|SHA224|SHA256|SHA384|SHA512|RIPEMD160)(?:_Init)?$'
+          primitive: hash
+        - calls: [DES_set_key, DES_set_key_checked, DES_set_key_unchecked, DES_ecb_encrypt, DES_ncbc_encrypt]
+          algorithm: DES
+          primitive: block-cipher
+        - calls: [DES_ecb3_encrypt, DES_ede3_cbc_encrypt]
+          algorithm: 3DES
+          primitive: block-cipher
+        - calls: [AES_set_encrypt_key, AES_set_decrypt_key]
+          algorithm: AES
+          key_size: {arg: 1}
+          primitive: block-cipher
+        - calls: [RC4_set_key]
+          algorithm: RC4
+          primitive: stream-cipher
+        - calls: [BF_set_key]
+          algorithm: Blowfish
+          primitive: block-cipher
+        - call_regex: '^(?P<name>SSLv2|SSLv3|TLSv1|TLSv1_1|TLSv1_2)_(?:client_|server_)?method$'
+          asset_type: protocol
+        - calls: [SSL_CTX_set1_groups_list, SSL_set1_groups_list, SSL_CTX_set1_curves_list, SSL_set1_curves_list]
+          name: {arg: 1, transform: ["split::"]}
+          primitive: key-agree
+        - calls: [SSL_CTX_set_cipher_list, SSL_set_cipher_list, SSL_CTX_set_ciphersuites, SSL_set_ciphersuites]
+          name: {arg: 1, transform: [cipher_string]}
+        - calls: [SSL_CTX_set_min_proto_version, SSL_set_min_proto_version]
+          name: {arg: 1, transform: ["strip:_VERSION$"]}
+          asset_type: protocol
+
+    - source: "Mbed TLS 2.x / 3.x API (mbed-tls.readthedocs.io)"
+      library: mbedtls
+      rules:
+        - calls: [mbedtls_rsa_gen_key]
+          algorithm: RSA
+          key_size: {arg: 3}
+          primitive: pke
+        - calls: [mbedtls_ecp_group_load, mbedtls_ecdsa_genkey]
+          name: {arg: 1, transform: ["strip:^MBEDTLS_ECP_DP_"]}
+        - calls: [mbedtls_ecp_gen_key]
+          name: {arg: 0, transform: ["strip:^MBEDTLS_ECP_DP_"]}
+        - calls: [mbedtls_ecdsa_sign, mbedtls_ecdsa_write_signature]
+          algorithm: ECDSA
+          primitive: signature
+        - calls: [mbedtls_ecdh_compute_shared, mbedtls_ecdh_calc_secret]
+          algorithm: ECDH
+          primitive: key-agree
+        - calls: [mbedtls_aes_setkey_enc, mbedtls_aes_setkey_dec]
+          algorithm: AES
+          key_size: {arg: 2}
+          primitive: block-cipher
+        - calls: [mbedtls_camellia_setkey_enc, mbedtls_camellia_setkey_dec]
+          algorithm: Camellia
+          key_size: {arg: 2}
+          primitive: block-cipher
+        - calls: [mbedtls_gcm_setkey, mbedtls_ccm_setkey]
+          name: {arg: 1, transform: ["strip:^MBEDTLS_CIPHER_ID_"]}
+          key_size: {arg: 3}
+          primitive: ae
+        - calls: [mbedtls_des_setkey_enc, mbedtls_des_setkey_dec]
+          algorithm: DES
+          primitive: block-cipher
+        - calls: [mbedtls_des3_set3key_enc, mbedtls_des3_set3key_dec, mbedtls_des3_set2key_enc, mbedtls_des3_set2key_dec]
+          algorithm: 3DES
+          primitive: block-cipher
+        - calls: [mbedtls_arc4_setup]
+          algorithm: RC4
+          primitive: stream-cipher
+        - calls: [mbedtls_blowfish_setkey]
+          algorithm: Blowfish
+          primitive: block-cipher
+        - calls: [mbedtls_chachapoly_setkey]
+          algorithm: ChaCha20-Poly1305
+          primitive: ae
+        - call_regex: '^mbedtls_(?P<name>md2|md4|md5|sha1|sha256|sha512|ripemd160)(?:_ret|_starts|_starts_ret)?$'
+          primitive: hash
+        - calls: [mbedtls_sha3]
+          name: {arg: 0, transform: ["strip:^MBEDTLS_"]}
+          primitive: hash
+        - calls: [mbedtls_md_info_from_type]
+          name: {arg: 0, transform: ["strip:^MBEDTLS_MD_"]}
+          primitive: hash
+        - calls: [mbedtls_md_info_from_string, mbedtls_cipher_info_from_string]
+          name: {arg: 0}
+        - calls: [mbedtls_cipher_info_from_type]
+          name: {arg: 0, transform: ["strip:^MBEDTLS_CIPHER_"]}
+
+    - source: "wolfSSL / wolfCrypt API (wolfssl.com/documentation)"
+      library: wolfssl
+      rules:
+        - calls: [wc_MakeRsaKey]
+          algorithm: RSA
+          key_size: {arg: 1}
+          primitive: pke
+        - calls: [wc_ecc_make_key]
+          algorithm: EC
+          key_size: {arg: 1}
+          key_size_unit: bytes
+        - calls: [wc_ecc_make_key_ex]
+          name: {arg: 3, transform: ["strip:^ECC_"]}
+          key_size: {arg: 1}
+          key_size_unit: bytes
+        - calls: [wc_ecc_sign_hash]
+          algorithm: ECDSA
+          primitive: signature
+        - calls: [wc_ecc_shared_secret]
+          algorithm: ECDH
+          primitive: key-agree
+        - calls: [wc_ed25519_make_key, wc_ed25519_sign_msg]
+          algorithm: Ed25519
+          primitive: signature
+        - calls: [wc_ed448_make_key, wc_ed448_sign_msg]
+          algorithm: Ed448
+          primitive: signature
+        - calls: [wc_curve25519_make_key, wc_curve25519_shared_secret]
+          algorithm: X25519
+          primitive: key-agree
+        - calls: [wc_AesSetKey, wc_AesGcmSetKey]
+          algorithm: AES
+          key_size: {arg: 2}
+          key_size_unit: bytes
+          primitive: block-cipher
+        - calls: [wc_Des_SetKey]
+          algorithm: DES
+          primitive: block-cipher
+        - calls: [wc_Des3_SetKey]
+          algorithm: 3DES
+          primitive: block-cipher
+        - calls: [wc_Arc4SetKey]
+          algorithm: RC4
+          primitive: stream-cipher
+        - calls: [wc_ChaCha20Poly1305_Encrypt, wc_ChaCha20Poly1305_Decrypt]
+          algorithm: ChaCha20-Poly1305
+          primitive: ae
+        - call_regex: '^wc_(?:InitSha|ShaHash)$'
+          algorithm: SHA-1
+          primitive: hash
+        - call_regex: '^wc_Init(?P<name>Md5|Md4|Sha224|Sha256|Sha384|Sha512|Sha3_224|Sha3_256|Sha3_384|Sha3_512|RipeMd)$'
+          primitive: hash
+        - call_regex: '^wc_(?P<name>Md5|Sha224|Sha256|Sha384|Sha512|Sha3_256|Sha3_384|Sha3_512)Hash$'
+          primitive: hash
+        - call_regex: '^wolf(?P<name>SSLv3|TLSv1|TLSv1_1|TLSv1_2)_(?:client_|server_)?method$'
+          asset_type: protocol
+        - calls: [wc_MlKemKey_Init]
+          name: {arg: 1, transform: ["strip:^WC_"]}
+          primitive: kem
+
+    - source: "liboqs C API (openquantumsafe.org/liboqs)"
+      library: liboqs
+      rules:
+        - calls: [OQS_KEM_new]
+          name: {arg: 0, transform: ["strip:^OQS_KEM_alg_"]}
+          primitive: kem
+        - calls: [OQS_SIG_new]
+          name: {arg: 0, transform: ["strip:^OQS_SIG_alg_"]}
+          primitive: signature

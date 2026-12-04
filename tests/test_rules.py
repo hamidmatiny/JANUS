@@ -1,5 +1,6 @@
 """Tests for the rules file and its loader/validator (ADR-0002)."""
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -193,3 +194,29 @@ def test_schema_violation_wrapped(tmp_path: Path) -> None:
     p.write_text(yaml.safe_dump(_ruleset(_rule(), _rule())), encoding="utf-8")
     with pytest.raises(RulesError, match="duplicate rule id"):
         load_ruleset(p)
+
+
+@pytest.mark.parametrize(
+    ("usage_names", "message"),
+    [
+        ({"hash": {"mac": "HMAC"}}, "exactly one {name}"),
+        ({"hash": {"mac": "{name}-{name}"}}, "exactly one {name}"),
+        ({"hash": {"mac": "{name}-{mode}"}}, "exactly one {name}"),
+        ({"hash": {"hash": "{name}"}}, "usage equals base primitive"),
+    ],
+)
+def test_invalid_usage_names_rejected(usage_names: dict[str, Any], message: str) -> None:
+    data = _ruleset(_rule())
+    data["usage_names"] = usage_names
+    with pytest.raises(ValueError, match=re.escape(message)):
+        RuleSet.model_validate(data)
+
+
+def test_usage_display_name() -> None:
+    data = _ruleset(_rule())
+    data["usage_names"] = {"hash": {"mac": "HMAC-{name}"}}
+    rs = RuleSet.model_validate(data)
+    rule = rs.get("foo")
+    assert rs.display_name(rule, Primitive.MAC) == "HMAC-Foo"
+    assert rs.display_name(rule, Primitive.KDF) == "Foo"
+    assert rs.display_name(rule, None) == "Foo"

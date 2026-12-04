@@ -1,0 +1,9 @@
+version = 4
+
+[[package]]
+name = "ml-kem"
+version = "0.2.1"
+
+[[package]]
+name = "serde"
+version = "1.0.217"

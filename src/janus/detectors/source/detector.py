@@ -1,0 +1,748 @@
+"""tree-sitter based source-code detector (ADR-0004).
+
+Only call / constructor nodes are candidates. Comments are never read. String literals are
+read only as arguments of a recognised API. Callees are resolved through the file's imports
+before matching ``rules/source_apis.yaml``.
+"""
+
+import re
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass
+from functools import cache
+from pathlib import Path
+from typing import Literal
+
+import tree_sitter_c
+import tree_sitter_cpp
+import tree_sitter_go
+import tree_sitter_java
+import tree_sitter_javascript
+import tree_sitter_python
+import tree_sitter_typescript
+from tree_sitter import Language, Node, Parser
+
+from janus.core.models import AssetKind, CryptoAsset, Location, Primitive
+from janus.detectors.base import MAX_TEXT_BYTES, Detector, Observation, evidence
+from janus.detectors.names import parse_cipher_string, split_signature_algorithm
+from janus.detectors.source.rules import (
+    ApiRule,
+    ArgSpec,
+    BoundRule,
+    LanguageKey,
+    SourceApiRules,
+    load_source_rules,
+)
+
+Dialect = Literal["python", "java", "go", "c", "cpp", "javascript", "typescript", "tsx"]
+
+
+@dataclass(frozen=True, slots=True)
+class _DialectInfo:
+    rules: LanguageKey
+    language: Callable[[], object]
+
+
+_DIALECTS: dict[Dialect, _DialectInfo] = {
+    "python": _DialectInfo("python", tree_sitter_python.language),
+    "java": _DialectInfo("java", tree_sitter_java.language),
+    "go": _DialectInfo("go", tree_sitter_go.language),
+    "c": _DialectInfo("c", tree_sitter_c.language),
+    "cpp": _DialectInfo("c", tree_sitter_cpp.language),
+    "javascript": _DialectInfo("javascript", tree_sitter_javascript.language),
+    "typescript": _DialectInfo("javascript", tree_sitter_typescript.language_typescript),
+    "tsx": _DialectInfo("javascript", tree_sitter_typescript.language_tsx),
+}
+
+EXTENSIONS: dict[str, Dialect] = {
+    ".py": "python",
+    ".java": "java",
+    ".go": "go",
+    ".c": "c",
+    ".h": "c",
+    ".cc": "cpp",
+    ".cpp": "cpp",
+    ".cxx": "cpp",
+    ".hpp": "cpp",
+    ".hh": "cpp",
+    ".hxx": "cpp",
+    ".js": "javascript",
+    ".mjs": "javascript",
+    ".cjs": "javascript",
+    ".jsx": "javascript",
+    ".ts": "typescript",
+    ".mts": "typescript",
+    ".cts": "typescript",
+    ".tsx": "tsx",
+}
+
+_CALLS: dict[LanguageKey, frozenset[str]] = {
+    "python": frozenset({"call"}),
+    "java": frozenset({"method_invocation", "object_creation_expression"}),
+    "go": frozenset({"call_expression"}),
+    "c": frozenset({"call_expression"}),
+    "javascript": frozenset({"call_expression", "new_expression"}),
+}
+_ALL_CALLS = frozenset().union(*_CALLS.values())
+_STRING = frozenset(
+    {
+        "string",
+        "string_literal",
+        "interpreted_string_literal",
+        "raw_string_literal",
+        "template_string",
+        "concatenated_string",
+    }
+)
+_STRING_CONTENT = frozenset(
+    {
+        "string_content",
+        "string_fragment",
+        "interpreted_string_literal_content",
+        "raw_string_literal_content",
+        "escape_sequence",
+    }
+)
+_INTERPOLATION = frozenset({"interpolation", "template_substitution"})
+_INT = frozenset(
+    {
+        "integer",
+        "decimal_integer_literal",
+        "hex_integer_literal",
+        "int_literal",
+        "number_literal",
+        "number",
+    }
+)
+_NULL = frozenset({"none", "null", "undefined", "nil", "null_literal"})
+_COMMENTS = frozenset({"comment", "line_comment", "block_comment"})
+_WRAPPERS = frozenset({"parenthesized_expression", "expression_list"})
+_BYTE_GEN_ARG0 = frozenset(
+    {
+        "urandom",
+        "token_bytes",
+        "get_random_bytes",
+        "randomBytes",
+        "getBytesSync",
+        "randbytes",
+        "Uint8Array",
+        "alloc",
+    }
+)
+_JS_GLOBAL_PREFIXES = ("window.", "globalThis.", "self.")
+_REQUIRE_CALL = re.compile(r"^require\((['\"`])(?P<mod>.+?)\1\)\.(?P<rest>.+)$")
+_MAX_KEY_BITS = 65536
+
+
+@cache
+def _parser(dialect: Dialect) -> Parser:
+    return Parser(Language(_DIALECTS[dialect].language()))
+
+
+def _text(node: Node | None) -> str:
+    if node is None or node.text is None:
+        return ""
+    return node.text.decode("utf-8", errors="replace")
+
+
+def _parse_int(text: str) -> int | None:
+    t = text.strip().replace("_", "").rstrip("lLuU")
+    for base in (0, 10):
+        try:
+            return int(t, base)
+        except ValueError:
+            continue
+    return None
+
+
+def _children(node: Node | None) -> list[Node]:
+    if node is None:
+        return []
+    return [c for c in node.named_children if c.type not in _COMMENTS]
+
+
+@dataclass(frozen=True, slots=True)
+class Val:
+    """A statically resolved argument value."""
+
+    kind: Literal["str", "int", "bytes", "symbol", "ident", "none", "other"]
+    text: str = ""
+    num: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class _Name:
+    name: str
+    primitive: Primitive | None = None
+    mode: str | None = None
+
+
+class _FileAnalysis:
+    """Single-pass index of one parsed file: imports, constants and call sites."""
+
+    def __init__(self, dialect: Dialect, source: bytes, rules: SourceApiRules) -> None:
+        self.dialect = dialect
+        self.lang: LanguageKey = _DIALECTS[dialect].rules
+        self.rules = rules
+        self.lines = source.decode("utf-8", errors="replace").splitlines()
+        self.imports: dict[str, str] = {}
+        self.wildcards: list[str] = []
+        self.includes: list[str] = []
+        self.consts: dict[str, Node] = {}
+        self.fixed: dict[str, Val] = {}
+        self.calls: list[Node] = []
+        self.by_callee: dict[str, list[Node]] = {}
+        root = _parser(dialect).parse(source).root_node
+        self._index(root)
+
+    # ------------------------------------------------------------------ indexing
+
+    def _index(self, root: Node) -> None:
+        call_types = _CALLS[self.lang]
+        stack = [root]
+        while stack:
+            node = stack.pop()
+            t = node.type
+            if t in _COMMENTS:
+                continue
+            if t in call_types:
+                self.calls.append(node)
+                self.by_callee.setdefault(self.callee_text(node), []).append(node)
+            self._index_imports(node)
+            self._index_consts(node)
+            stack.extend(reversed(node.children))
+        self.calls.sort(key=lambda n: n.start_byte)
+
+    def _index_imports(self, node: Node) -> None:
+        t = node.type
+        if self.lang == "python":
+            if t == "import_statement":
+                for n in node.children_by_field_name("name"):
+                    if n.type == "aliased_import":
+                        self.imports[_text(n.child_by_field_name("alias"))] = _text(
+                            n.child_by_field_name("name")
+                        )
+                    else:
+                        head = _text(n).split(".")[0]
+                        self.imports[head] = head
+            elif t == "import_from_statement":
+                mod_node = node.child_by_field_name("module_name")
+                if mod_node is None or mod_node.type == "relative_import":
+                    return
+                mod = _text(mod_node)
+                if any(c.type == "wildcard_import" for c in node.children):
+                    self.wildcards.append(mod)
+                for n in node.children_by_field_name("name"):
+                    if n.type == "aliased_import":
+                        name = _text(n.child_by_field_name("name"))
+                        self.imports[_text(n.child_by_field_name("alias"))] = f"{mod}.{name}"
+                    else:
+                        self.imports[_text(n)] = f"{mod}.{_text(n)}"
+        elif self.lang == "java" and t == "import_declaration":
+            if any(c.type == "static" for c in node.children):
+                return
+            target = next(
+                (c for c in node.named_children if c.type in ("scoped_identifier", "identifier")),
+                None,
+            )
+            if target is None:
+                return
+            full = _text(target)
+            if any(c.type == "asterisk" for c in node.children):
+                self.wildcards.append(full)
+            else:
+                self.imports[full.rsplit(".", 1)[-1]] = full
+        elif self.lang == "go" and t == "import_spec":
+            path = self._string(node.child_by_field_name("path")) or ""
+            alias_node = node.child_by_field_name("name")
+            if alias_node is not None:
+                alias = _text(alias_node)
+            else:
+                segs = path.split("/")
+                alias = segs[-2] if len(segs) > 1 and re.fullmatch(r"v\d+", segs[-1]) else segs[-1]
+            if alias == ".":
+                self.wildcards.append(path)
+            elif alias != "_":
+                self.imports[alias] = path
+        elif self.lang == "javascript":
+            if t == "import_statement":
+                mod = self._module(self._string(node.child_by_field_name("source")))
+                clause = next((c for c in node.named_children if c.type == "import_clause"), None)
+                for c in _children(clause):
+                    if c.type == "identifier":
+                        self.imports[_text(c)] = mod
+                    elif c.type == "namespace_import":
+                        for ident in c.named_children:
+                            self.imports[_text(ident)] = mod
+                    elif c.type == "named_imports":
+                        for spec in c.named_children:
+                            name = _text(spec.child_by_field_name("name"))
+                            alias = _text(spec.child_by_field_name("alias")) or name
+                            self.imports[alias] = f"{mod}.{name}"
+            elif t == "variable_declarator":
+                value = node.child_by_field_name("value")
+                if value is None or value.type != "call_expression":
+                    return
+                if _text(value.child_by_field_name("function")) != "require":
+                    return
+                args = _children(value.child_by_field_name("arguments"))
+                if not args:
+                    return
+                mod = self._module(self._string(args[0]))
+                target = node.child_by_field_name("name")
+                if target is None:
+                    return
+                if target.type == "identifier":
+                    self.imports[_text(target)] = mod
+                elif target.type == "object_pattern":
+                    for p in target.named_children:
+                        if p.type == "shorthand_property_identifier_pattern":
+                            self.imports[_text(p)] = f"{mod}.{_text(p)}"
+                        elif p.type == "pair_pattern":
+                            key = _text(p.child_by_field_name("key"))
+                            self.imports[_text(p.child_by_field_name("value"))] = f"{mod}.{key}"
+        elif self.lang == "c" and t == "preproc_include":
+            self.includes.append(_text(node.child_by_field_name("path")).strip('<>"'))
+
+    def _index_consts(self, node: Node) -> None:
+        t = node.type
+        pairs: list[tuple[Node | None, Node | None]] = []
+        if t in ("assignment", "assignment_expression"):
+            pairs.append((node.child_by_field_name("left"), node.child_by_field_name("right")))
+        elif t == "variable_declarator":
+            pairs.append((node.child_by_field_name("name"), node.child_by_field_name("value")))
+        elif t in ("short_var_declaration", "assignment_statement"):
+            lefts = _children(node.child_by_field_name("left"))
+            rights = _children(node.child_by_field_name("right"))
+            pairs.extend(zip(lefts, rights, strict=False))
+        elif t in ("const_spec", "var_spec"):
+            names = node.children_by_field_name("name")
+            values = _children(node.child_by_field_name("value"))
+            pairs.extend(zip(names, values, strict=False))
+        elif t == "preproc_def":
+            pairs.append((node.child_by_field_name("name"), node.child_by_field_name("value")))
+        elif t == "init_declarator":
+            decl = node.child_by_field_name("declarator")
+            while decl is not None and decl.type == "pointer_declarator":
+                decl = decl.child_by_field_name("declarator")
+            pairs.append((decl, node.child_by_field_name("value")))
+        elif t == "array_declarator" and self.lang == "c":
+            self._index_c_array(node)
+        for left, right in pairs:
+            if left is not None and right is not None and left.type == "identifier":
+                self.consts[_text(left)] = right
+
+    def _index_c_array(self, node: Node) -> None:
+        """``unsigned char key[16];`` → key is 16 bytes of key material."""
+        name = node.child_by_field_name("declarator")
+        size = node.child_by_field_name("size")
+        decl = node.parent
+        while decl is not None and decl.type not in ("declaration", "field_declaration"):
+            decl = decl.parent
+        type_text = _text(decl.child_by_field_name("type")) if decl is not None else ""
+        if name is None or size is None or not re.search(r"char|uint8|byte", type_text):
+            return
+        n = self._int_of(size)
+        if n is not None:
+            self.fixed[_text(name)] = Val("bytes", num=n)
+
+    # ------------------------------------------------------------------ helpers
+
+    @staticmethod
+    def _module(name: str | None) -> str:
+        return (name or "").removeprefix("node:")
+
+    def _string(self, node: Node | None) -> str | None:
+        if node is None or node.type not in _STRING:
+            return None
+        if node.type == "concatenated_string":
+            parts = [self._string(c) for c in node.named_children]
+            return None if any(p is None for p in parts) else "".join(p or "" for p in parts)
+        if any(c.type in _INTERPOLATION for c in node.children):
+            return None
+        content = [c for c in node.children if c.type in _STRING_CONTENT]
+        if content:
+            return "".join(_text(c) for c in content)
+        raw = _text(node)
+        return re.sub(r"^[a-zA-Z]*(['\"`]+)(.*?)\1$", r"\2", raw, flags=re.DOTALL)
+
+    def _int_of(self, node: Node) -> int | None:
+        v = self.value(node)
+        return v.num if v.kind == "int" else None
+
+    def callee_text(self, call: Node) -> str:
+        t = call.type
+        if t == "method_invocation":
+            obj = call.child_by_field_name("object")
+            name = _text(call.child_by_field_name("name"))
+            raw = f"{_text(obj)}.{name}" if obj is not None else name
+        elif t == "object_creation_expression":
+            raw = "new " + re.sub(r"<.*>", "", _text(call.child_by_field_name("type")))
+        elif t == "new_expression":
+            raw = "new " + _text(call.child_by_field_name("constructor"))
+        else:
+            raw = _text(call.child_by_field_name("function"))
+        raw = re.sub(r"\s+", "", raw).replace("?.", ".")
+        if raw.startswith("new"):
+            raw = "new " + raw[3:].lstrip()
+        raw = raw.removeprefix("::")
+        for prefix in _JS_GLOBAL_PREFIXES:
+            raw = raw.removeprefix(prefix)
+        return raw
+
+    def resolve(self, callee: str) -> list[str]:
+        """Fully-qualified candidates for a callee, using imports. Empty = unresolved."""
+        if self.lang == "c":
+            return [callee]
+        prefix = ""
+        if callee.startswith("new "):
+            prefix, callee = "new ", callee[4:]
+        m = _REQUIRE_CALL.match(callee)
+        if m and self.lang == "javascript":
+            return [f"{prefix}{self._module(m.group('mod'))}.{m.group('rest')}"]
+        head, _, rest = callee.partition(".")
+        if head in self.imports:
+            base = self.imports[head]
+            if self.lang == "go":
+                return [f"{prefix}{base}.{rest}"] if rest else []
+            return [f"{prefix}{base}.{rest}" if rest else f"{prefix}{base}"]
+        out: list[str] = []
+        if self.lang == "java" and rest and head[:1].islower():
+            out.append(prefix + callee)  # fully-qualified use: javax.crypto.Cipher.getInstance
+        if self.lang == "javascript" and callee.startswith("crypto.subtle."):
+            out.append(callee)  # WebCrypto global
+        out.extend(f"{prefix}{w}.{callee}" for w in self.wildcards)
+        return out
+
+    def args(self, call: Node) -> tuple[list[Node], dict[str, Node]]:
+        pos: list[Node] = []
+        kw: dict[str, Node] = {}
+        for a in _children(call.child_by_field_name("arguments")):
+            if a.type == "keyword_argument":
+                name, value = a.child_by_field_name("name"), a.child_by_field_name("value")
+                if name is not None and value is not None:
+                    kw[_text(name)] = value
+            elif a.type in ("list_splat", "dictionary_splat", "spread_element"):
+                continue
+            else:
+                pos.append(a)
+        return pos, kw
+
+    def value(self, node: Node, depth: int = 0) -> Val:
+        t = node.type
+        if depth > 6:
+            return Val("other")
+        if t in _WRAPPERS:
+            kids = _children(node)
+            return self.value(kids[0], depth + 1) if len(kids) == 1 else Val("other")
+        if t in _NULL:
+            return Val("none")
+        if t in _STRING:
+            s = self._string(node)
+            return Val("str", s) if s is not None else Val("other", _text(node))
+        if t in _INT:
+            n = _parse_int(_text(node))
+            return Val("int", num=n) if n is not None else Val("other", _text(node))
+        if t == "preproc_arg":
+            raw = _text(node).strip()
+            n = _parse_int(raw)
+            if n is not None:
+                return Val("int", num=n)
+            if raw.startswith('"') and raw.endswith('"'):
+                return Val("str", raw[1:-1])
+            return Val("symbol", raw)
+        if t == "identifier":
+            name = _text(node)
+            if name in self.fixed:
+                return self.fixed[name]
+            target = self.consts.get(name)
+            if target is not None and target is not node:
+                resolved = self.value(target, depth + 1)
+                # A variable holding a call result is a runtime value unless the call is an
+                # imported API object (e.g. curve = ec.SECP256R1()).
+                local_call = target.type in _ALL_CALLS and resolved.kind == "symbol"
+                if local_call and not self.resolve(resolved.text):
+                    return Val("ident", name)
+                return resolved
+            return Val("symbol" if self.lang == "c" else "ident", name)
+        if t in _ALL_CALLS or t == "array_creation_expression":
+            n = self._byte_len(node, depth)
+            if n is not None:
+                return Val("bytes", num=n)
+            if t in _ALL_CALLS:
+                return Val("symbol", self.callee_text(node))
+        if t in (
+            "attribute",
+            "member_expression",
+            "selector_expression",
+            "field_access",
+            "scoped_identifier",
+            "qualified_identifier",
+            "field_expression",
+        ):
+            return Val("symbol", re.sub(r"\s+", "", _text(node)))
+        return Val("other", _text(node))
+
+    def _byte_len(self, node: Node, depth: int) -> int | None:
+        if node.type == "array_creation_expression":
+            if "byte" not in _text(node.child_by_field_name("type")):
+                return None
+            dims = next((c for c in node.named_children if c.type == "dimensions_expr"), None)
+            kids = _children(dims)
+            return self._num(kids[0], depth) if kids else None
+        callee = self.callee_text(node)
+        last = re.split(r"\.|::", callee.removeprefix("new "))[-1]
+        pos, kw = self.args(node)
+        if last in _BYTE_GEN_ARG0 and pos:
+            return self._num(pos[0], depth)
+        if last == "make" and len(pos) >= 2 and "byte" in _text(pos[0]):
+            return self._num(pos[1], depth)
+        if last == "generate_key":
+            bits_node = kw.get("bit_length") or (pos[0] if pos else None)
+            bits = self._num(bits_node, depth) if bits_node is not None else None
+            return bits // 8 if bits else None
+        return None
+
+    def _num(self, node: Node, depth: int) -> int | None:
+        v = self.value(node, depth + 1)
+        return v.num if v.kind == "int" else None
+
+    # ------------------------------------------------------------------ observation
+
+    def observations(self, rel: str) -> Iterator[Observation]:
+        for call in self.calls:
+            callee = self.callee_text(call)
+            hit: tuple[str, BoundRule, re.Match[str] | None] | None = None
+            for fqn in self.resolve(callee):
+                matched = self.rules.match(self.lang, fqn)
+                if matched is not None:
+                    hit = (fqn, matched[0], matched[1])
+                    break
+            if hit is None:
+                continue
+            fqn, bound, m = hit
+            if bound.library is not None and not self._has_library(bound.library):
+                continue
+            yield from self._observe(call, fqn, bound, m, rel)
+
+    def _has_library(self, library: str) -> bool:
+        prefixes = self.rules.c_libraries.get(library, [])
+        return any(inc.startswith(p) for inc in self.includes for p in prefixes)
+
+    def _observe(
+        self, call: Node, fqn: str, bound: BoundRule, m: re.Match[str] | None, rel: str
+    ) -> Iterator[Observation]:
+        rule = bound.rule
+        pos, kw = self.args(call)
+        dynamic = False
+        names: list[_Name]
+        if rule.algorithm is not None:
+            names = [_Name(rule.algorithm)]
+        elif m is not None and m.groupdict().get("name"):
+            names = [_Name(m.group("name"))]
+        elif rule.name is not None:
+            v = self._spec_value(rule.name, call, fqn, pos, kw)
+            if v is None or v.kind not in ("str", "symbol", "int"):
+                dynamic = True
+                names = [_Name(f"{fqn}(<dynamic>)")]
+            else:
+                text = v.text if v.kind != "int" else str(v.num)
+                names = _apply_transforms(text, rule.name.transform, symbol=v.kind == "symbol")
+        else:  # pragma: no cover - ApiRule validator guarantees a name source
+            return
+
+        ignore = {i.lower() for i in rule.ignore}
+        names = [n for n in names if n.name and n.name.lower() not in ignore]
+        if not names:
+            return
+
+        key_size = self._key_size(rule, call, fqn, pos, kw)
+        param = self._text_spec(rule.parameter_set, call, fqn, pos, kw)
+        mode = self._text_spec(rule.mode, call, fqn, pos, kw)
+        row, col = call.start_point
+        line = self.lines[row] if row < len(self.lines) else ""
+        for i, n in enumerate(names):
+            yield Observation(
+                crypto=CryptoAsset(
+                    name=n.name,
+                    asset_type=rule.asset_type,
+                    primitive=n.primitive or rule.primitive,
+                    key_size=key_size if i == 0 else None,
+                    parameter_set=param if i == 0 else None,
+                    mode=(n.mode or mode or None) and (n.mode or mode or "").lower(),
+                    library=bound.library,
+                    properties={"api": fqn, "language": self.dialect},
+                ),
+                location=Location(path=rel, line=row + 1, column=col + 1),
+                evidence=evidence(line),
+                confidence=0.5 if dynamic else 1.0,
+            )
+
+    def _spec_value(
+        self, spec: ArgSpec, call: Node, fqn: str, pos: list[Node], kw: dict[str, Node]
+    ) -> Val | None:
+        if spec.callee:
+            return Val("str", fqn)
+        node: Node | None = None
+        if spec.kwarg is not None and spec.kwarg in kw:
+            node = kw[spec.kwarg]
+        elif spec.arg is not None and -len(pos) <= spec.arg < len(pos):
+            node = pos[spec.arg]
+        if node is None:
+            return None
+        if spec.property is not None:
+            return self._property(node, spec.property)
+        return self.value(node)
+
+    def _property(self, node: Node, prop: str) -> Val | None:
+        if node.type == "identifier" and _text(node) in self.consts:
+            node = self.consts[_text(node)]
+        if node.type in _STRING:
+            return self.value(node)  # WebCrypto allows 'AES-GCM' instead of {name: 'AES-GCM'}
+        for pair in _children(node):
+            if pair.type != "pair":
+                continue
+            key = pair.child_by_field_name("key")
+            key_text = self._string(key) if key is not None and key.type in _STRING else _text(key)
+            val = pair.child_by_field_name("value")
+            if key_text == prop and val is not None:
+                return self.value(val)
+        return None
+
+    def _text_spec(
+        self, spec: ArgSpec | None, call: Node, fqn: str, pos: list[Node], kw: dict[str, Node]
+    ) -> str | None:
+        if spec is None:
+            return None
+        v = self._spec_value(spec, call, fqn, pos, kw)
+        if v is None or v.kind not in ("str", "symbol", "int"):
+            return None
+        text = v.text if v.kind != "int" else str(v.num)
+        out = _apply_transforms(text, spec.transform, symbol=v.kind == "symbol")
+        return out[0].name if out and out[0].name else None
+
+    def _key_size(
+        self, rule: ApiRule, call: Node, fqn: str, pos: list[Node], kw: dict[str, Node]
+    ) -> int | None:
+        for spec in rule.key_size:
+            v = self._spec_value(spec, call, fqn, pos, kw)
+            ks = _to_bits(v, spec.transform, rule.key_size_unit)
+            if ks is not None:
+                return ks
+        if rule.key_size_followup is not None:
+            return self._followup(call, rule.key_size_followup.method, rule.key_size_followup.arg)
+        return None
+
+    def _followup(self, call: Node, method: str, arg: int) -> int | None:
+        var = _assigned_name(call)
+        if var is None:
+            return None
+        for follow in self.by_callee.get(f"{var}.{method}", []):
+            pos, _ = self.args(follow)
+            if not -len(pos) <= arg < len(pos):
+                continue
+            target = pos[arg]
+            ks = _to_bits(self.value(target), [], "bits")
+            if ks is not None:
+                return ks
+            if target.type in _ALL_CALLS:  # e.g. new RSAKeyGenParameterSpec(3072, ...)
+                inner, _ = self.args(target)
+                for a in inner:
+                    ks = _to_bits(self.value(a), ["digits"], "bits")
+                    if ks is not None:
+                        return ks
+        return None
+
+
+def _assigned_name(call: Node) -> str | None:
+    parent = call.parent
+    if parent is None:
+        return None
+    if parent.type == "variable_declarator":
+        return _text(parent.child_by_field_name("name"))
+    if parent.type in ("assignment", "assignment_expression"):
+        return _text(parent.child_by_field_name("left"))
+    if parent.type == "expression_list" and parent.parent is not None:
+        decl = parent.parent
+        if decl.type in ("short_var_declaration", "assignment_statement"):
+            rights = _children(decl.child_by_field_name("right"))
+            lefts = _children(decl.child_by_field_name("left"))
+            for i, r in enumerate(rights):
+                if r.id == call.id and i < len(lefts):
+                    return _text(lefts[i])
+    return None
+
+
+def _to_bits(v: Val | None, transforms: list[str], unit: str) -> int | None:
+    if v is None:
+        return None
+    bits: int | None = None
+    if v.kind == "bytes" and v.num is not None:
+        bits = v.num * 8
+    elif v.kind == "int" and v.num is not None:
+        bits = v.num * (8 if unit == "bytes" else 1)
+    elif v.kind in ("str", "symbol") and "digits" in transforms:
+        m = re.search(r"\d{3,5}", v.text)
+        bits = int(m.group()) if m else None
+    if bits is None or not 0 < bits <= _MAX_KEY_BITS:
+        return None
+    return bits
+
+
+def _apply_transforms(text: str, transforms: list[str], *, symbol: bool) -> list[_Name]:
+    items = [_Name(text)]
+    if symbol and not any(t == "last" or t.startswith("segment:") for t in transforms):
+        items = [_Name(re.split(r"\.|::", text)[-1])]
+    for t in transforms:
+        out: list[_Name] = []
+        for it in items:
+            name = it.name
+            if t == "last":
+                out.append(_Name(re.split(r"\.|::", name)[-1], it.primitive, it.mode))
+            elif t.startswith("segment:"):
+                parts = re.split(r"\.|::", name)
+                idx = int(t.split(":", 1)[1])
+                out.append(_Name(parts[idx] if -len(parts) <= idx < len(parts) else name))
+            elif t.startswith("strip:"):
+                out.append(
+                    _Name(re.sub(t[6:], "", name, flags=re.IGNORECASE), it.primitive, it.mode)
+                )
+            elif t == "digits":
+                dm = re.search(r"\d{2,5}", name)
+                out.append(_Name(dm.group() if dm else ""))
+            elif t == "java_transformation":
+                parts = name.split("/")
+                mode = parts[1] if len(parts) > 1 and parts[1].upper() != "NONE" else None
+                out.append(_Name(parts[0], it.primitive, mode))
+            elif t == "signature":
+                sig = split_signature_algorithm(name)
+                if sig:
+                    out.extend(_Name(p.name, p.primitive) for p in sig)
+                else:
+                    out.append(it)
+            elif t == "cipher_string":
+                out.extend(_Name(p.name, p.primitive) for p in parse_cipher_string(name))
+            elif t.startswith("split:"):
+                sep = t[6:]
+                out.extend(_Name(s.strip(), it.primitive) for s in name.split(sep) if s.strip())
+        items = out
+    return items
+
+
+class SourceDetector(Detector):
+    """Finds crypto API calls in Python, Java, Go, C/C++ and JavaScript/TypeScript."""
+
+    name = "source"
+    asset_kind = AssetKind.SOURCE_CODE
+
+    def __init__(self, rules: SourceApiRules | None = None) -> None:
+        self.rules = rules if rules is not None else load_source_rules()
+
+    def accepts(self, path: Path) -> bool:
+        if path.name.endswith((".min.js", ".d.ts")):
+            return False
+        return path.suffix.lower() in EXTENSIONS and path.stat().st_size <= MAX_TEXT_BYTES
+
+    def detect(self, path: Path, rel: str) -> Iterator[Observation]:
+        dialect = EXTENSIONS[path.suffix.lower()]
+        analysis = _FileAnalysis(dialect, path.read_bytes(), self.rules)
+        yield from analysis.observations(rel)

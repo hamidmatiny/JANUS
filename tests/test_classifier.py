@@ -206,6 +206,25 @@ def test_usage_reported_as_primitive(clf: Classifier) -> None:
 
 
 @pytest.mark.parametrize(
+    ("name", "usage", "display", "risk"),
+    [
+        ("sha1", None, "SHA-1", B),
+        ("sha1", Primitive.HASH, "SHA-1", B),
+        ("sha1", Primitive.MAC, "HMAC-SHA-1", W),
+        ("sha1", Primitive.KDF, "SHA-1 (KDF)", W),
+        ("sha256", Primitive.MAC, "HMAC-SHA-256", W),
+        ("md5", Primitive.MAC, "HMAC-MD5", B),
+        ("aes", Primitive.MAC, "AES", U),  # only hash rules are renamed by usage
+    ],
+)
+def test_usage_specific_display_name(
+    clf: Classifier, name: str, usage: Primitive | None, display: str, risk: QuantumRisk
+) -> None:
+    c = clf.classify(name, usage=usage)
+    assert (c.canonical_name, c.quantum_risk) == (display, risk)
+
+
+@pytest.mark.parametrize(
     ("oid", "rule_id", "param", "risk", "cnsa"),
     [
         ("2.16.840.1.101.3.4.3.19", "ml-dsa", "87", S, True),

@@ -8,8 +8,9 @@ configuration files and (allowlisted) TLS endpoints. It classifies every finding
 risk, emits a **CycloneDX 1.6 CBOM**, and produces a prioritised **post-quantum migration plan**
 aligned to the US Department of War PQC deadlines and **NSA CNSA 2.0**.
 
-> **Status:** Phase 1 of 8 (skeleton, data model, classification rules, classifier, CLI
-> surface). The `scan`, `report`, `plan` and `diff` commands are stubs until later phases.
+> **Status:** Phase 2 of 8. `janus scan` works for source code (Python, Java, Go, C/C++,
+> JavaScript/TypeScript), dependency manifests, certificates/keys and configuration files.
+> `report`, `plan` and `diff` arrive in later phases.
 
 ## Why
 
@@ -59,6 +60,23 @@ flowchart LR
     G --> O[Outputs<br/>CycloneDX 1.6 · SARIF · HTML · Markdown · plan]
 ```
 
+## Usage
+
+```bash
+uv run janus scan ./path/to/repo              # table of findings
+uv run janus scan ./path/to/repo -o scan.json # also write the ScanResult JSON
+uv run janus scan ./path/to/repo -f json      # JSON to stdout
+```
+
+What `scan` looks at today:
+
+| Detector | Inputs |
+|---|---|
+| `source` | tree-sitter parsing of `.py .java .go .c .h .cpp .js .ts .tsx …`; import-aware API matching ([ADR-0004](docs/adr/0004-tree-sitter-source-detection.md)) |
+| `deps` | requirements*.txt, pyproject.toml, poetry/uv/Pipfile locks, package(-lock).json, go.mod, pom.xml, build.gradle, Cargo.toml/lock, conanfile.txt, vcpkg.json, CMakeLists.txt |
+| `certs` | PEM/DER X.509, CSRs, PKCS#8/PKCS#1/SEC1 keys, PKCS#12, DH params, OpenSSH keys, authorized_keys. Never decrypts, never stores key material |
+| `config` | sshd/ssh_config, nginx, Apache mod_ssl, openssl.cnf, java.security, Terraform KMS/key resources |
+
 ## Development
 
 Requires [uv](https://docs.astral.sh/uv/) and Python 3.12.
@@ -80,7 +98,7 @@ hand. Detector accuracy (from the ground-truth benchmark corpus) arrives in Phas
 ## Phases
 
 1. Skeleton and core model ✅ (verified 2026-12-04)
-2. Source, dependency, cert and config detectors
+2. Source, dependency, cert and config detectors ✅
 3. Benchmark corpus v1 and CycloneDX 1.6 CBOM output
 4. Binary and firmware detectors
 5. Risk engine, graph and migration plan

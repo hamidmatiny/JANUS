@@ -33,6 +33,14 @@ Option 2. `src/janus/rules/algorithms.yaml` contains:
   The first override whose conditions all hold wins. Conditions are `key_size_lt`,
   `key_size_gte`, `key_size_in`, `parameter_set_in` and `usage_in`.
 
+- `usage_names` (added in rules 2026.12.2): a display-name template per base primitive and
+  usage, e.g. `hash: {mac: "HMAC-{name}", kdf: "{name} (KDF)"}`. When an algorithm is used as
+  a different primitive (SHA-1 inside HMAC), the classifier reports that name instead of the
+  rule name. Reason: usage overrides can change the risk class, and one displayed name must
+  never map to two risk classes (`SHA-1` BROKEN_CLASSICAL vs `HMAC-SHA-1` QUANTUM_WEAKENED).
+  A fixture-wide test enforces that invariant; only a different key size may explain two
+  classes under one name. Templates must contain exactly one `{name}` placeholder.
+
 Lookup order: OID (if given) → exact normalised alias/id → patterns in file order (full match).
 Names are normalised to lowercase, and runs of whitespace, `_` or `/` become `-`. Unmatched
 input gets `UNKNOWN` with `rule_id = null` and is never guessed.

@@ -9,14 +9,21 @@
 # Lookup order: OID -> exact (normalised) alias/id -> patterns in file order (full match).
 # Normalisation: lowercase; runs of whitespace, "_" or "/" -> "-".
 # Overrides: first entry whose `when` conditions ALL hold wins.
+# usage_names: display name for a rule of primitive <base> used as <usage>. Keeps one displayed
+#   name -> one risk class (SHA-1 as a hash is BROKEN_CLASSICAL; HMAC-SHA-1 is QUANTUM_WEAKENED).
 #
 # Primary references used throughout:
 #   [CNSA2]  NSA, "Announcing the Commercial National Security Algorithm Suite 2.0" (CSA, 2022, rev.)
 #   [131A]   NIST SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths
 #   [IR8547] NIST IR 8547 (ipd), Transition to Post-Quantum Cryptography Standards
 schema_version: 1
-version: "2026.12.0"
+version: "2026.12.2"
 updated: 2026-12-04
+
+usage_names:
+  hash:
+    mac: "HMAC-{name}"   # RFC 2104 / FIPS 198-1 naming, e.g. HMAC-SHA-256
+    kdf: "{name} (KDF)"  # the hash inside PBKDF2 / HKDF, e.g. pbkdf2_hmac("sha1", ...)
 
 algorithms:
   # ======================================================================
@@ -80,7 +87,7 @@ algorithms:
     primitive: block-cipher
     quantum_risk: BROKEN_CLASSICAL
     cnsa2_compliant: false
-    aliases: [3des, tdes, tdea, triple-des, des3, desede, des-ede, des-ede-cbc, des-ede3,
+    aliases: [3des, tdes, tdea, triple-des, tripledes, des3, desede, des-ede, des-ede-cbc, des-ede3,
               des-ede3-cbc, des-ede3-cfb, des-ede3-ofb, 3des-ede-cbc, 3des-cbc, des-ede3-ecb]
     replacement: "AES-256"
     source: "[131A] TDEA disallowed for encryption after 2023-12-31; Sweet32 (CVE-2016-2183)."
@@ -90,7 +97,7 @@ algorithms:
     primitive: block-cipher
     quantum_risk: BROKEN_CLASSICAL
     cnsa2_compliant: false
-    aliases: [rc2]
+    aliases: [rc2, arc2]
     patterns: ['^rc2(?:-(?P<key_size>40|64|128))?(?:-(?P<mode>cbc|ecb|cfb|ofb))?$']
     replacement: "AES-256"
     source: "RFC 2268; 64-bit block and related-key weaknesses."
@@ -201,7 +208,7 @@ algorithms:
     primitive: key-agree
     quantum_risk: QUANTUM_VULNERABLE
     cnsa2_compliant: false
-    aliases: [dh, dhe, edh, ffdh, diffie-hellman, dhpublicnumber, diffie-hellman-group-exchange-sha256,
+    aliases: [dh, dhe, edh, ffdh, diffie-hellman, diffiehellman, dhpublicnumber, diffie-hellman-group-exchange-sha256,
               diffie-hellman-group-exchange-sha1]
     patterns:
       - '^(?:ffdhe|modp|dh-?|dhe-?)(?P<key_size>\d{3,5})$'

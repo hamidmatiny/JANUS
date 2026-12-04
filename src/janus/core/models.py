@@ -114,6 +114,9 @@ class CryptoAsset(_Model):
     oid: str | None = None
     library: str | None = None
     library_version: str | None = None
+    properties: dict[str, str] = Field(
+        default_factory=dict, description="Detector-specific metadata (never key material)."
+    )
 
 
 class Classification(_Model):
@@ -130,6 +133,15 @@ class Classification(_Model):
     replacement: str | None = None
     note: str | None = None
     rules_version: str
+
+    @property
+    def display_name(self) -> str:
+        """Human-facing algorithm label: canonical name plus parameter set, if any."""
+        if not self.parameter_set:
+            return self.canonical_name
+        if all(ch.isalnum() or ch == "-" for ch in self.canonical_name):
+            return f"{self.canonical_name}-{self.parameter_set}"
+        return f"{self.canonical_name} [{self.parameter_set}]"
 
     @model_validator(mode="after")
     def _cnsa_implies_safe(self) -> Self:
@@ -158,6 +170,7 @@ def finding_id(detector: str, location: Location, crypto: CryptoAsset) -> str:
         detector,
         location.path or "",
         str(location.line or ""),
+        str(location.column or ""),
         str(location.byte_offset if location.byte_offset is not None else ""),
         location.endpoint or "",
         crypto.name.lower(),

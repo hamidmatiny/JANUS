@@ -141,11 +141,32 @@ class RuleSet(_Strict):
     schema_version: Literal[1]
     version: str = Field(pattern=r"^\d{4}\.\d{2}\.\d+$")
     updated: date
+    usage_names: dict[Primitive, dict[Primitive, str]] = Field(default_factory=dict)
     algorithms: list[AlgorithmRule] = Field(min_length=1)
 
     _by_alias: dict[str, AlgorithmRule] = PrivateAttr(default_factory=dict)
     _by_oid: dict[str, tuple[AlgorithmRule, str | None]] = PrivateAttr(default_factory=dict)
     _by_id: dict[str, AlgorithmRule] = PrivateAttr(default_factory=dict)
+
+    @field_validator("usage_names")
+    @classmethod
+    def _usage_templates(
+        cls, v: dict[Primitive, dict[Primitive, str]]
+    ) -> dict[Primitive, dict[Primitive, str]]:
+        for base, by_usage in v.items():
+            for usage, template in by_usage.items():
+                if usage is base:
+                    raise ValueError(f"usage_names.{base}.{usage}: usage equals base primitive")
+                if template.count("{name}") != 1 or template.replace("{name}", "").count("{"):
+                    raise ValueError(
+                        f"usage_names.{base}.{usage}: template must contain exactly one {{name}}"
+                    )
+        return v
+
+    def display_name(self, rule: AlgorithmRule, usage: Primitive | None) -> str:
+        """Name for a rule used as ``usage`` (e.g. SHA-1 used as a MAC -> ``HMAC-SHA-1``)."""
+        template = self.usage_names.get(rule.primitive, {}).get(usage) if usage else None
+        return rule.name if template is None else template.replace("{name}", rule.name)
 
     @model_validator(mode="after")
     def _index(self) -> Self:

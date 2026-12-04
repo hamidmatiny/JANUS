@@ -1,6 +1,6 @@
 """Regenerate metrics/metrics.json from real runs. The README may only cite numbers from here.
 
-Phase 1 collects: test counts, line coverage, rules entry count/version.
+Collects: test counts, coverage, rules version/entry counts, detector data sizes.
 Later phases add benchmark (benchmarks/results.json) and lab (lab/results.json) summaries.
 """
 
@@ -13,6 +13,8 @@ from pathlib import Path
 
 from janus import __version__
 from janus.core.rules import load_ruleset
+from janus.detectors.deps.detector import load_catalog
+from janus.detectors.source.rules import load_source_rules
 
 ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build"
@@ -77,6 +79,10 @@ def main() -> int:
         "tests": tests,
         "coverage_percent_branch_and_line": coverage,
         "rules": {"version": rules.version, "algorithm_entries": len(rules.algorithms)},
+        "detector_data": {
+            "source_api_rules": load_source_rules().rule_count(),
+            "crypto_libraries": len(load_catalog().libraries),
+        },
     }
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")

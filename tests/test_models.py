@@ -70,6 +70,29 @@ def test_classification_rejects_cnsa_without_pqc_safe() -> None:
         )
 
 
+@pytest.mark.parametrize(
+    ("name", "param", "label"),
+    [
+        ("AES", None, "AES"),
+        ("ML-KEM", "768", "ML-KEM-768"),
+        ("X25519 / X448 (ECDH on Montgomery curves)", "25519",
+         "X25519 / X448 (ECDH on Montgomery curves) [25519]"),
+    ],
+)  # fmt: skip
+def test_classification_display_name(name: str, param: str | None, label: str) -> None:
+    c = Classification(
+        rule_id="x",
+        canonical_name=name,
+        quantum_risk=QuantumRisk.UNKNOWN,
+        cnsa2_compliant=False,
+        primitive=Primitive.OTHER,
+        parameter_set=param,
+        rules_version="2026.12.0",
+    )
+    assert c.display_name == label
+    assert "display_name" not in c.model_dump()  # presentation only, not serialised
+
+
 def test_finding_exposes_risk_and_cnsa() -> None:
     f = _finding()
     assert f.quantum_risk is QuantumRisk.QUANTUM_VULNERABLE
