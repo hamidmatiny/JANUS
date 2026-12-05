@@ -8,6 +8,7 @@ certificates generated at start-up.
 import os
 import shutil
 import subprocess
+import time
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -37,6 +38,17 @@ def servers() -> Iterator[None]:
     if os.environ.get("JANUS_KEEP_TLS_SERVERS") != "1":
         down = ["docker", "compose", "-f", str(COMPOSE), "down", "-v"]
         subprocess.run(down, check=False, capture_output=True, timeout=300)
+
+
+def _wait_until_resolves(host: str, timeout_s: float = 30.0) -> None:
+    """Docker's embedded DNS can lag a --force-recreate; wait (test-only) until ``host``
+    resolves on the probe network, so the allowlist sees the new container's address."""
+    resolver = Prober(network=NETWORK)
+    deadline = time.monotonic() + timeout_s
+    while not resolver.resolve(host):
+        if time.monotonic() > deadline:
+            pytest.fail(f"{host!r} did not resolve on {NETWORK} within {timeout_s:.0f} s")
+        time.sleep(1)
 
 
 def _key_exchange(endpoint: str, findings: list) -> QuantumRisk:  # type: ignore[type-arg]
@@ -96,6 +108,7 @@ def test_following_the_plan_moves_the_endpoint_from_vulnerable_to_hybrid(tmp_pat
                 "--force-recreate", "tls-migrate"]  # fmt: skip
     classical = {k: v for k, v in os.environ.items() if k != "MIGRATE_GROUPS"}
     subprocess.run(recreate, check=True, capture_output=True, timeout=600, env=classical)
+    _wait_until_resolves("tls-migrate")
     before = scan_tls([endpoint], allowlist=allow, prober=Prober(network=NETWORK))
     assert _key_exchange(endpoint, before.findings) is QuantumRisk.QUANTUM_VULNERABLE
 
@@ -107,6 +120,7 @@ def test_following_the_plan_moves_the_endpoint_from_vulnerable_to_hybrid(tmp_pat
 
     env = {**os.environ, "MIGRATE_GROUPS": group.group(0)}
     subprocess.run(recreate, check=True, capture_output=True, timeout=600, env=env)
+    _wait_until_resolves("tls-migrate")
     after = scan_tls([endpoint], allowlist=allow, prober=Prober(network=NETWORK))
     assert _key_exchange(endpoint, after.findings) is QuantumRisk.HYBRID
 
