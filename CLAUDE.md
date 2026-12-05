@@ -107,6 +107,9 @@ uv run janus scan ./tests/fixtures/source
 - Do not tune detectors to the corpus inside the phase that adds it. Misses go to
   `benchmarks/results.json` for later phases.
 - Tests never assert benchmark scores. README numbers come from `make benchmark`.
+- Holdout v2 (ADR-0017) is real open-source code: only `sources.yaml` + `labels.yaml` are
+  committed; files are fetched at pinned commits and SHA-verified (`make holdout-v2`).
+  It is the README headline. Never change a detector based on v2 results; aggregates only.
 
 ## Phase status
 - [x] Phase 1: skeleton, core models, rules (algorithms.yaml), classifier, CLI stubs, CI (verified 2026-12-04)
@@ -115,5 +118,5 @@ uv run janus scan ./tests/fixtures/source
 - [x] Phase 4: binary + firmware detectors (Docker) (verified 2026-12-04)
 - [x] Phase 5: risk engine, graph, migration plan (verified 2026-12-04)
 - [x] Phase 6: TLS scanner, SARIF, HTML report, history/diff (verified 2026-12-04)
-- [x] Phase 7: PQC migration verification lab (pending user verification)
+- [x] Phase 7: PQC migration verification lab (verified 2026-12-05)
 - [ ] Phase 8: packaging, GitHub Action, docs, v1.0.0

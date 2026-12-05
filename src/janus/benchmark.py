@@ -22,6 +22,8 @@ from janus.engine import scan
 
 DEPS = "deps"
 LABELS_FILE = "labels.yaml"
+SOURCES_FILE = "sources.yaml"  # holdout v2 manifest (ADR-0017): never scanned
+NOT_INPUT = frozenset({LABELS_FILE, SOURCES_FILE})
 INNER_SEP = "!/"  # firmware findings: "<image>!/<path inside the image>" (ADR-0009)
 Kind = Literal["usage", "implementation", "linked-library"]
 # ADR-0008 evidence kinds -> benchmark kinds. Only imported APIs (and all non-binary findings)
@@ -141,6 +143,12 @@ class Counts:
             "f1": _round(f1),
         }
 
+    def recall_dict(self) -> Json:
+        """For label subsets (tags, static/dynamic): a false positive matches no label, so it
+        belongs to no subset and precision/F1 are undefined there, not 100 %."""
+        r = self.tp / (self.tp + self.fn) if self.tp + self.fn else None
+        return {"tp": self.tp, "fn": self.fn, "recall": _round(r), "precision": None, "f1": None}
+
 
 def predictions(result: ScanResult) -> list[Prediction]:
     out: list[Prediction] = []
@@ -240,6 +248,8 @@ class Score:
     per_risk: dict[str, Counts] = field(default_factory=lambda: defaultdict(Counts))
     per_tag: dict[str, Counts] = field(default_factory=lambda: defaultdict(Counts))
     per_kind: dict[str, Counts] = field(default_factory=lambda: defaultdict(Counts))
+    # ADR-0017: labels tagged `dynamic` (algorithm chosen at run time) vs statically resolvable
+    per_resolution: dict[str, Counts] = field(default_factory=lambda: defaultdict(Counts))
     key_size_total: int = 0
     key_size_correct: int = 0
     clean_file_fps: int = 0
@@ -283,7 +293,7 @@ def score_item(
     clf = classifier or default_classifier()
     labels = load_labels(item_dir / LABELS_FILE)
     result = scan(item_dir, classifier=clf, extract_firmware=extract_firmware)
-    preds = [p for p in predictions(result) if p.file != LABELS_FILE]
+    preds = [p for p in predictions(result) if p.file not in NOT_INPUT]
     item = labels.item
     score.errors += [{"item": item, **e.model_dump()} for e in result.errors]
 
@@ -315,6 +325,11 @@ def score_item(
             kind_counts.fn += 1
         else:
             kind_counts.tp += 1
+        res_counts = score.per_resolution["dynamic" if "dynamic" in lb.tags else "static"]
+        if pred is None:
+            res_counts.fn += 1
+        else:
+            res_counts.tp += 1
         for tag in lb.tags:
             tag_counts = score.per_tag[tag]
             if pred is None:
@@ -405,7 +420,9 @@ def run_benchmark(
         labels, result = score_item(labels_path.parent, item_score, clf, extract_firmware)
         policies.add(labels.policy_version)
         n_labels += len(labels.labels)
-        n_files += sum(1 for p in labels_path.parent.rglob("*") if p.is_file()) - 1
+        n_files += sum(
+            1 for p in labels_path.parent.rglob("*") if p.is_file() and p.name not in NOT_INPUT
+        )
         items[labels.item] = {
             "labels": len(labels.labels),
             "findings": len(result.findings),
@@ -429,7 +446,8 @@ def run_benchmark(
         "per_detector": {k: v.as_dict() for k, v in sorted(score.per_detector.items())},
         "per_risk_class": {r: score.per_risk[r].as_dict() for r in risk_order},
         "per_kind": {k: v.as_dict() for k, v in sorted(score.per_kind.items())},
-        "per_tag": {k: v.as_dict() for k, v in sorted(score.per_tag.items())},
+        "per_tag": {k: v.recall_dict() for k, v in sorted(score.per_tag.items())},
+        "per_resolution": {k: score.per_resolution[k].recall_dict() for k in ("static", "dynamic")},
         "key_size_accuracy": {
             "correct": score.key_size_correct,
             "total": score.key_size_total,
@@ -453,6 +471,7 @@ def _merge(into: Score, other: Score) -> None:
         (other.per_risk, into.per_risk),
         (other.per_tag, into.per_tag),
         (other.per_kind, into.per_kind),
+        (other.per_resolution, into.per_resolution),
     ):
         for k, c in src.items():
             d = dst[k]

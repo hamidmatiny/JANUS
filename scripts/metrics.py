@@ -24,6 +24,7 @@ BUILD = ROOT / "build"
 OUT = ROOT / "metrics" / "metrics.json"
 BENCHMARK = ROOT / "benchmarks" / "results.json"
 HOLDOUT = ROOT / "benchmarks" / "holdout-results.json"
+HOLDOUT_V2 = ROOT / "benchmarks" / "holdout-v2-results.json"
 LAB = ROOT / "lab" / "results.json"
 
 
@@ -81,6 +82,7 @@ def _summary(path: Path) -> dict[str, object]:
         "corpus": res["corpus"],
         "overall": res["overall"],
         "per_detector": res["per_detector"],
+        "per_resolution": res.get("per_resolution"),
         "key_size_accuracy": res["key_size_accuracy"],
         "clean_file_false_positives": res["clean_file_false_positives"],
         "misses": res.get("misses_total", len(res.get("misses", []))),
@@ -90,7 +92,14 @@ def _summary(path: Path) -> dict[str, object]:
 def _run_benchmark() -> dict[str, object]:
     subprocess.run([sys.executable, "scripts/benchmark.py"], cwd=ROOT, check=True)
     subprocess.run([sys.executable, "scripts/benchmark.py", "--holdout"], cwd=ROOT, check=True)
-    return {"holdout": _summary(HOLDOUT), "dev": _summary(BENCHMARK)}
+    subprocess.run(
+        [sys.executable, "scripts/benchmark.py", "--set", "holdout-v2"], cwd=ROOT, check=True
+    )
+    return {
+        "holdout_v2": _summary(HOLDOUT_V2),
+        "holdout": _summary(HOLDOUT),
+        "dev": _summary(BENCHMARK),
+    }
 
 
 def _lab_summary() -> dict[str, object] | None:

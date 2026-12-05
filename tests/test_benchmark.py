@@ -319,3 +319,26 @@ def test_holdout_v2_line_numbers_when_fetched() -> None:
             assert all(1 <= ln <= len(lines) for ln in lb.lines), lb.id
             assert lb.anchor, lb.id
             assert any(lb.anchor in lines[ln - 1] for ln in lb.lines), lb.id
+
+
+def test_static_dynamic_split_and_recall_only_subsets(tmp_path: Path) -> None:
+    d = _item(
+        tmp_path,
+        "s",
+        {"app.py": PY},
+        [
+            _label(line=11, rule_id="md5", risk="BROKEN_CLASSICAL"),  # static, detected
+            _label(line=5, rule_id="rsa", risk="QUANTUM_VULNERABLE", tags=["dynamic"]),  # found
+            _label(line=11, name="pbkdf2", risk="UNKNOWN", tags=["dynamic", "no-rule"]),  # missed
+        ],
+    )
+    (d / "sources.yaml").write_text("repo: o/r\ncommit: rsa md5 sha1\n", encoding="utf-8")
+    res = run_benchmark(tmp_path)
+    assert res["corpus"]["files"] == 1  # labels.yaml and sources.yaml are not inputs
+    assert res["per_resolution"] == {
+        "static": {"tp": 1, "fn": 0, "recall": 1.0, "precision": None, "f1": None},
+        "dynamic": {"tp": 1, "fn": 1, "recall": 0.5, "precision": None, "f1": None},
+    }
+    # a false positive matches no label, so subsets never report a (fake 100 %) precision
+    assert all(v["precision"] is None and v["f1"] is None for v in res["per_tag"].values())
+    assert res["per_tag"]["dynamic"]["recall"] == 0.5

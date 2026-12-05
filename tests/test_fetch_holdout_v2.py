@@ -65,3 +65,13 @@ def test_unpinned_commit_and_unsafe_paths_are_refused(
     _item(tmp_path, sha="0" * 64, **kwargs)
     with pytest.raises(SystemExit, match=message):
         _load(tmp_path).fetch()
+
+
+def test_files_outside_the_manifest_are_removed(tmp_path: Path) -> None:
+    d = _item(tmp_path, sha=hashlib.sha256(b"package x\n").hexdigest())
+    (d / "x.go").write_bytes(b"package x\n")
+    (d / ".ruff_cache").mkdir()
+    (d / ".ruff_cache" / "CACHEDIR.TAG").write_text("cache", encoding="utf-8")
+    (d / "labels.yaml").write_text("kept", encoding="utf-8")
+    assert _load(tmp_path).fetch() == 0
+    assert sorted(p.name for p in d.rglob("*")) == ["labels.yaml", "sources.yaml", "x.go"]

@@ -30,6 +30,20 @@ def _download(repo: str, commit: str, path: str) -> bytes:
     return data
 
 
+KEEP = frozenset({"labels.yaml", "sources.yaml"})
+
+
+def _remove_extraneous(item: Path, manifest: set[str]) -> None:
+    """The scored tree must be exactly the pinned files (tool caches etc. are deleted)."""
+    for p in sorted(item.rglob("*"), reverse=True):
+        rel = p.relative_to(item).as_posix()
+        if p.is_file() and rel not in manifest and rel not in KEEP:
+            print(f"removing extraneous {item.name}/{rel}")
+            p.unlink()
+        elif p.is_dir() and not any(p.iterdir()):
+            p.rmdir()
+
+
 def fetch(pin: bool = False) -> int:
     bad = 0
     for manifest in sorted(V2.glob("*/sources.yaml")):
@@ -56,6 +70,7 @@ def fetch(pin: bool = False) -> int:
                 continue
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
+        _remove_extraneous(manifest.parent, {e["path"] for e in doc["files"]})
         if changed:
             header = raw.split("\n", 1)[0] + "\n"
             manifest.write_text(header + yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
