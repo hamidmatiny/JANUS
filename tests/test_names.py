@@ -1,5 +1,7 @@
 """Tests for composite-name decomposition (signature algs, cipher suites, cipher strings, SSH)."""
 
+from pathlib import Path
+
 import pytest
 
 from janus.core.models import Primitive
@@ -81,8 +83,31 @@ def test_parse_cipher_string_reports_only_enabled() -> None:
     parts = parse_cipher_string(
         "'HIGH:!aNULL:-MD5:+RC4:@STRENGTH:ECDH+AESGCM:EXPORT:eNULL:MD5:AES128-SHA'"
     )
-    assert _names(parts) == ["export", "enull", "md5", "rsa", "aes-128-cbc", "sha1"]
-    assert parts[2].primitive is Primitive.MAC
+    # HIGH is a strength selector (skipped); ECDH+AESGCM is an algorithm-family intersection,
+    # expanded with the OpenSSL 3.5.9 table (ADR-0022): one part per distinct algorithm
+    assert _names(parts) == [
+        "ecdhe", "ecdsa", "aes-128", "aes-256", "rsa",  # ECDH+AESGCM
+        "export", "enull", "md5", "rsa", "aes-128-cbc", "sha1",
+    ]  # fmt: skip
+    assert parts[7].primitive is Primitive.MAC
+
+
+def test_cipher_keywords_expand_per_token_and_honour_exclusions() -> None:
+    """ADR-0017/0022: EECDH+CHACHA20 -> 2 suites, EECDH+AES -> 16 suites (OpenSSL 3.5.9)."""
+    parts = parse_cipher_string("EECDH+CHACHA20:EECDH+AES")
+    assert _names(parts) == [
+        "ecdhe", "ecdsa", "chacha20-poly1305", "rsa",
+        "ecdhe", "ecdsa", "aes-128", "sha1", "sha256", "aes-256", "sha384", "rsa",
+    ]  # fmt: skip
+    assert _names(parse_cipher_string("ADH+AESGCM")) == ["dhe", "anull", "aes-128", "aes-256"]
+    assert _names(parse_cipher_string("!aNULL:ADH+AESGCM")) == []  # permanent deletion
+    assert _names(parse_cipher_string("EECDH+AESGCM:-ECDSA")) == [
+        "ecdhe",
+        "rsa",
+        "aes-128",
+        "aes-256",
+    ]
+    assert _names(parse_cipher_string("HIGH:MEDIUM:DEFAULT:ALL")) == []  # selectors, not algorithms
 
 
 @pytest.mark.parametrize(
@@ -109,3 +134,18 @@ def test_parse_cipher_string_reports_only_enabled() -> None:
 def test_ssh_algorithm(raw: str, prim: Primitive, expected: str, expected_prim: Primitive) -> None:
     part = ssh_algorithm(raw, prim)
     assert (part.name, part.primitive) == (expected, expected_prim)
+
+
+def test_cipher_alias_table_is_generated_from_the_pinned_openssl() -> None:
+    import yaml
+
+    from janus.lab.images import IMAGES
+
+    doc = yaml.safe_load(
+        (Path(__file__).parent.parent / "src/janus/rules/openssl_cipher_aliases.yaml").read_text()
+    )
+    assert doc["openssl"].startswith("OpenSSL 3.5.9")
+    assert doc["image"] in IMAGES.values()
+    for kw in ("HIGH", "MEDIUM", "LOW", "DEFAULT", "ALL", "TLSv1.2"):
+        assert kw not in doc["aliases"]  # selectors are never expanded
+    assert all(s["protocol"] != "TLSv1.3" for s in doc["suites"].values())

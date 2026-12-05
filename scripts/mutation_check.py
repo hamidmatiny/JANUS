@@ -362,6 +362,20 @@ M = [
             "[source/go/hash_constants.go]"
         ],
     ),
+    (
+        "M43 names: '-x' cipher exclusion ignored",
+        "src/janus/detectors/names.py",
+        "            out = [s - gone if isinstance(s, frozenset) else s for s in out]",
+        "            out = list(out)",
+        ["tests/test_names.py::test_cipher_keywords_expand_per_token_and_honour_exclusions"],
+    ),
+    (
+        "M44 names: strength selectors expanded like family keywords",
+        "src/janus/detectors/names.py",
+        "    if not all(p in aliases for p in parts):\n        return None",
+        "    if not all(p in aliases for p in parts):\n        return frozenset(suites)",
+        ["tests/test_names.py::test_cipher_keywords_expand_per_token_and_honour_exclusions"],
+    ),
 ]
 
 

@@ -14,6 +14,11 @@ Handles:
 
 import re
 from dataclasses import dataclass
+from functools import cache
+from importlib import resources
+from typing import Any
+
+import yaml
 
 from janus.core.models import Primitive
 
@@ -165,28 +170,108 @@ _WEAK_KEYWORDS = {
 }
 
 
+@cache
+def _cipher_aliases() -> tuple[dict[str, frozenset[str]], dict[str, dict[str, str]]]:
+    """OpenSSL 3.5.9 family keyword -> TLS 1.2 suites (generated, ADR-0022)."""
+    path = resources.files("janus.rules").joinpath("openssl_cipher_aliases.yaml")
+    doc: dict[str, Any] = yaml.safe_load(path.read_text(encoding="utf-8"))
+    aliases = {k: frozenset(v) for k, v in doc["aliases"].items()}
+    return aliases, doc["suites"]
+
+
+def _keyword_suites(token: str) -> frozenset[str] | None:
+    """Suites selected by a family keyword or ``A+B`` intersection; None if not one."""
+    aliases, suites = _cipher_aliases()
+    if token in suites:
+        return frozenset({token})
+    parts = token.split("+")
+    if not all(p in aliases for p in parts):
+        return None
+    out = aliases[parts[0]]
+    for p in parts[1:]:
+        out = out & aliases[p]
+    return out
+
+
+_ENC = re.compile(r"^(?P<alg>[A-Za-z0-9]+?)(?P<mode>GCM|CCM8|CCM)?\((?P<bits>\d+)\)$")
+_KX_PART = {"ECDH": "ecdhe", "ECDHEPSK": "ecdhe", "DH": "dhe", "DHEPSK": "dhe"}
+_AU_PART = {"RSA": "rsa", "ECDSA": "ecdsa", "DSS": "dsa"}
+
+
+def _suite_parts(attrs: dict[str, str]) -> list[Part]:
+    """Algorithms of one suite from its ``openssl ciphers -v`` columns."""
+    out: list[Part] = []
+    kx, au, enc, mac = attrs["kx"], attrs["au"], attrs["enc"], attrs["mac"]
+    if kx in _KX_PART:
+        out.append(Part(_KX_PART[kx], Primitive.KEY_AGREE))
+    elif kx in ("RSA", "RSAPSK"):
+        out.append(Part("rsa", Primitive.PKE))
+    if au == "None":
+        out.append(Part("anull", Primitive.OTHER))
+    elif au in _AU_PART and not (au == "RSA" and kx in ("RSA", "RSAPSK")):
+        out.append(Part(_AU_PART[au], Primitive.SIGNATURE))
+    aead = mac == "AEAD"
+    if enc == "None":
+        out.append(Part("enull", Primitive.OTHER))
+    elif enc.startswith("CHACHA20/POLY1305"):
+        out.append(Part("chacha20-poly1305", Primitive.AE))
+    else:
+        m = _ENC.match(enc)
+        if m:
+            name = f"{m.group('alg').lower()}-{m.group('bits')}"
+            out.append(Part(name, Primitive.AE if aead else Primitive.BLOCK_CIPHER))
+    if not aead and mac.upper() in ("SHA1", "SHA256", "SHA384", "MD5"):
+        out.append(Part(mac.lower(), Primitive.MAC))
+    return out
+
+
 def parse_cipher_string(value: str) -> list[Part]:
     """Parse an OpenSSL cipher string, returning only what it *enables*.
 
-    Exclusions (``!x``, ``-x``), ordering directives (``+x``, ``@STRENGTH``) and broad
-    selection keywords (``HIGH``, ``DEFAULT``, ``ECDHE``…) do not name a concrete algorithm and
-    are skipped. The exception is keywords that enable weak suites (``EXPORT``, ``eNULL``,
-    ``RC4``…), which are reported.
+    - Explicit suite names are split into their algorithms.
+    - Algorithm-family keywords and ``A+B`` intersections (``EECDH+AESGCM``) are expanded to
+      the TLS 1.2 suites OpenSSL 3.5.9 selects for them (vendored table, ADR-0022). Each such
+      token reports one part per distinct algorithm across its surviving suites, after
+      ``!x`` (permanent) and ``-x`` (until re-added) exclusions are applied.
+    - Strength and default selectors (``HIGH``, ``DEFAULT``, ``ALL``...) do not name an
+      algorithm and are skipped, as are ordering directives (``+x``, ``@STRENGTH``).
+    - Keywords that enable weak suites (``EXPORT``, ``eNULL``, ``RC4``...) are reported as such.
     """
-    parts: list[Part] = []
+    _, suites = _cipher_aliases()
+    out: list[list[Part] | frozenset[str]] = []  # per token: parts, or expanded suite set
+    deleted: set[str] = set()
     for raw in re.split(r"[:,\s]+", value.strip().strip("'\"")):
         token = raw.strip()
-        if not token or token[0] in "!-+@":
+        if not token or token[0] in "+@":
+            continue
+        if token[0] in "!-":
+            gone = _keyword_suites(token[1:]) or frozenset()
+            if token[0] == "!":
+                deleted |= gone
+            out = [s - gone if isinstance(s, frozenset) else s for s in out]
             continue
         upper = token.upper()
         if upper in _WEAK_KEYWORDS:
             name = _WEAK_KEYWORDS[upper]
             prim = Primitive.MAC if name == "md5" else Primitive.OTHER
-            parts.append(Part(name, prim))
-        elif "-" in token or upper.startswith("TLS_") or upper.startswith("SSL_"):
-            if "+" in token:
-                continue  # intersection expression such as ECDHE+AESGCM: a selector
-            parts.extend(split_cipher_suite(token))
+            out.append([Part(name, prim)])
+            continue
+        selected = _keyword_suites(token) if "-" not in token or "+" in token else None
+        if selected is not None:
+            out.append(frozenset(selected - deleted))
+        elif ("-" in token or upper.startswith(("TLS_", "SSL_"))) and "+" not in token:
+            out.append(split_cipher_suite(token))
+    parts: list[Part] = []
+    for item in out:
+        if isinstance(item, list):
+            parts.extend(item)
+            continue
+        seen: set[str] = set()
+        for suite in sorted(item):
+            for p in _suite_parts(suites[suite]):
+                if p.name not in seen:
+                    seen.add(p.name)
+                    parts.append(p)
     return parts
 
 
