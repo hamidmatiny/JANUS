@@ -1,0 +1,342 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-05",
+  "image": "alpine/openssl@sha256:2d53620f4d0fa19feef21e3695a44d063e6aa8f33f51c861d3eafa19aaa8215a",
+  "platform": "linux/arm64",
+  "hardware": {
+    "cpu_model": "Apple M3 Max",
+    "arch": "aarch64",
+    "os": "Darwin 25.6.0",
+    "container_arch": "aarch64",
+    "container_kernel": "7.0.14-linuxkit"
+  },
+  "measurements": [
+    {
+      "algorithm": "ML-KEM-1024",
+      "operation": "keygen",
+      "warmup": 100,
+      "iterations": 2000,
+      "median_us": 62.625,
+      "p25_us": 62.084,
+      "p75_us": 66.0,
+      "iqr_us": 3.916,
+      "min_us": 61.125,
+      "max_us": 216.792,
+      "ops_per_sec": 15968.06,
+      "sizes": {
+        "public_key_spki": 1590,
+        "public_key_raw": 1568,
+        "private_key_raw": 3168,
+        "ciphertext": 1568,
+        "shared_secret": 32
+      },
+      "openssl": "OpenSSL 3.5.9 29 Sep 2026"
+    },
+    {
+      "algorithm": "ML-KEM-1024",
+      "operation": "encaps",
+      "warmup": 100,
+      "iterations": 2000,
+      "median_us": 46.041,
+      "p25_us": 44.958,
+      "p75_us": 48.459,
+      "iqr_us": 3.501,
+      "min_us": 44.291,
+      "max_us": 157.25,
+      "ops_per_sec": 21719.54,
+      "sizes": {
+        "public_key_spki": 1590,
+        "public_key_raw": 1568,
+        "private_key_raw": 3168,
+        "ciphertext": 1568,
+        "shared_secret": 32
+      },
+      "openssl": "OpenSSL 3.5.9 29 Sep 2026"
+    },
+    {
+      "algorithm": "ML-KEM-1024",
+      "operation": "decaps",
+      "warmup": 100,
+      "iterations": 2000,
+      "median_us": 68.25,
+      "p25_us": 67.084,
+      "p75_us": 72.041,
+      "iqr_us": 4.957,
+      "min_us": 66.458,
+      "max_us": 124.084,
+      "ops_per_sec": 14652.01,
+      "sizes": {
+        "public_key_spki": 1590,
+        "public_key_raw": 1568,
+        "private_key_raw": 3168,
+        "ciphertext": 1568,
+        "shared_secret": 32
+      },
+      "openssl": "OpenSSL 3.5.9 29 Sep 2026"
+    },
+    {
+      "algorithm": "ML-DSA-87",
+      "operation": "keygen",
+      "warmup": 20,
+      "iterations": 300,
+      "median_us": 240.084,
+      "p25_us": 232.531,
+      "p75_us": 251.115,
+      "iqr_us": 18.584,
+      "min_us": 221.416,
+      "max_us": 315.625,
+      "ops_per_sec": 4165.22,
+      "sizes": {
+        "public_key_spki": 2614,
+        "public_key_raw": 2592,
+        "private_key_raw": 4896,
+        "signature": 4627,
+        "signature_raw": 4627,
+        "signature_encoding": "raw"
+      },
+      "openssl": "OpenSSL 3.5.9 29 Sep 2026"
+    },
+    {
+      "algorithm": "ML-DSA-87",
+      "operation": "sign",
+      "warmup": 20,
+      "iterations": 300,
+      "median_us": 886.229,
+      "p25_us": 678.573,
+      "p75_us": 1299.427,
+      "iqr_us": 620.854,
+      "min_us": 471.208,
+      "max_us": 5883.0,
+      "ops_per_sec": 1128.38,
+      "sizes": {
+        "public_key_spki": 2614,
+        "public_key_raw": 2592,
+        "private_key_raw": 4896,
+        "signature": 4627,
+        "signature_raw": 4627,
+        "signature_encoding": "raw"
+      },
+      "openssl": "OpenSSL 3.5.9 29 Sep 2026"
+    },
+    {
+      "algorithm": "ML-DSA-87",
+      "operation": "verify",
+      "warmup": 50,
+      "iterations": 1000,
+      "median_us": 265.583,
+      "p25_us": 262.958,
+      "p75_us": 276.042,
+      "iqr_us": 13.084,
+      "min_us": 254.417,
+      "max_us": 450.834,
+      "ops_per_sec": 3765.3,
+      "sizes": {
+        "public_key_spki": 2614,
+        "public_key_raw": 2592,
+        "private_key_raw": 4896,
+        "signature": 4627,
+        "signature_raw": 4627,
+        "signature_encoding": "raw"
+      },
+      "openssl": "OpenSSL 3.5.9 29 Sep 2026"
+    },
+    {
+      "algorithm": "SLH-DSA-SHA2-256s",
+      "operation": "keygen",
+      "warmup": 2,
+      "iterations": 10,
+      "median_us": 29706.729,
+      "p25_us": 29638.76,
+      "p75_us": 29778.052,
+      "iqr_us": 139.292,
+      "min_us": 29599.083,
+      "max_us": 32185.25,
+      "ops_per_sec": 33.66,
+      "sizes": {
+        "public_key_spki": 82,
+        "public_key_raw": 64,
+        "private_key_raw": 128,
+        "signature": 29792,
+        "signature_raw": 29792,
+        "signature_encoding": "raw"
+      },
+      "openssl": "OpenSSL 3.5.9 29 Sep 2026"
+    },
+    {
+      "algorithm": "SLH-DSA-SHA2-256s",
+      "operation": "sign",
+      "warmup": 1,
+      "iterations": 10,
+      "median_us": 419393.979,
+      "p25_us": 419241.458,
+      "p75_us": 420164.0,
+      "iqr_us": 922.541,
+      "min_us": 418403.333,
+      "max_us": 423075.625,
+      "ops_per_sec": 2.38,
+      "sizes": {
+        "public_key_spki": 82,
+        "public_key_raw": 64,
+        "private_key_raw": 128,
+        "signature": 29792,
+        "signature_raw": 29792,
+        "signature_encoding": "raw"
+      },
+      "openssl": "OpenSSL 3.5.9 29 Sep 2026"
+    },
+    {
+      "algorithm": "SLH-DSA-SHA2-256s",
+      "operation": "verify",
+      "warmup": 10,
+      "iterations": 200,
+      "median_us": 563.167,
+      "p25_us": 558.907,
+      "p75_us": 564.677,
+      "iqr_us": 5.771,
+      "min_us": 557.375,
+      "max_us": 614.916,
+      "ops_per_sec": 1775.67,
+      "sizes": {
+        "public_key_spki": 82,
+        "public_key_raw": 64,
+        "private_key_raw": 128,
+        "signature": 29792,
+        "signature_raw": 29792,
+        "signature_encoding": "raw"
+      },
+      "openssl": "OpenSSL 3.5.9 29 Sep 2026"
+    },
+    {
+      "algorithm": "ECDSA-P384",
+      "operation": "keygen",
+      "warmup": 50,
+      "iterations": 1000,
+      "median_us": 609.688,
+      "p25_us": 606.062,
+      "p75_us": 617.583,
+      "iqr_us": 11.521,
+      "min_us": 594.625,
+      "max_us": 748.834,
+      "ops_per_sec": 1640.18,
+      "sizes": {
+        "public_key_spki": 120,
+        "public_key_raw": 97,
+        "private_key_raw": 48,
+        "signature": 103,
+        "signature_raw": 96,
+        "signature_encoding": "der"
+      },
+      "openssl": "OpenSSL 3.5.9 29 Sep 2026"
+    },
+    {
+      "algorithm": "ECDSA-P384",
+      "operation": "sign",
+      "warmup": 50,
+      "iterations": 1000,
+      "median_us": 632.25,
+      "p25_us": 628.031,
+      "p75_us": 639.135,
+      "iqr_us": 11.105,
+      "min_us": 619.958,
+      "max_us": 1032.834,
+      "ops_per_sec": 1581.65,
+      "sizes": {
+        "public_key_spki": 120,
+        "public_key_raw": 97,
+        "private_key_raw": 48,
+        "signature": 104,
+        "signature_raw": 96,
+        "signature_encoding": "der"
+      },
+      "openssl": "OpenSSL 3.5.9 29 Sep 2026"
+    },
+    {
+      "algorithm": "ECDSA-P384",
+      "operation": "verify",
+      "warmup": 50,
+      "iterations": 1000,
+      "median_us": 543.062,
+      "p25_us": 538.125,
+      "p75_us": 550.125,
+      "iqr_us": 12.0,
+      "min_us": 531.792,
+      "max_us": 639.333,
+      "ops_per_sec": 1841.41,
+      "sizes": {
+        "public_key_spki": 120,
+        "public_key_raw": 97,
+        "private_key_raw": 48,
+        "signature": 103,
+        "signature_raw": 96,
+        "signature_encoding": "der"
+      },
+      "openssl": "OpenSSL 3.5.9 29 Sep 2026"
+    },
+    {
+      "algorithm": "RSA-3072",
+      "operation": "keygen",
+      "warmup": 2,
+      "iterations": 20,
+      "median_us": 115357.938,
+      "p25_us": 79733.739,
+      "p75_us": 173375.354,
+      "iqr_us": 93641.615,
+      "min_us": 52167.834,
+      "max_us": 295232.875,
+      "ops_per_sec": 8.67,
+      "sizes": {
+        "public_key_spki": 422,
+        "public_key_raw": -1,
+        "private_key_raw": -1,
+        "signature": 384,
+        "signature_raw": 384,
+        "signature_encoding": "raw"
+      },
+      "openssl": "OpenSSL 3.5.9 29 Sep 2026"
+    },
+    {
+      "algorithm": "RSA-3072",
+      "operation": "sign",
+      "warmup": 20,
+      "iterations": 300,
+      "median_us": 1648.708,
+      "p25_us": 1645.125,
+      "p75_us": 1655.156,
+      "iqr_us": 10.031,
+      "min_us": 1639.583,
+      "max_us": 2284.667,
+      "ops_per_sec": 606.54,
+      "sizes": {
+        "public_key_spki": 422,
+        "public_key_raw": -1,
+        "private_key_raw": -1,
+        "signature": 384,
+        "signature_raw": 384,
+        "signature_encoding": "raw"
+      },
+      "openssl": "OpenSSL 3.5.9 29 Sep 2026"
+    },
+    {
+      "algorithm": "RSA-3072",
+      "operation": "verify",
+      "warmup": 100,
+      "iterations": 2000,
+      "median_us": 33.375,
+      "p25_us": 33.334,
+      "p75_us": 33.417,
+      "iqr_us": 0.083,
+      "min_us": 33.208,
+      "max_us": 57.625,
+      "ops_per_sec": 29962.55,
+      "sizes": {
+        "public_key_spki": 422,
+        "public_key_raw": -1,
+        "private_key_raw": -1,
+        "signature": 384,
+        "signature_raw": 384,
+        "signature_encoding": "raw"
+      },
+      "openssl": "OpenSSL 3.5.9 29 Sep 2026"
+    }
+  ]
+}

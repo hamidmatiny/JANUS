@@ -93,3 +93,25 @@ jobs:
         env:
           JANUS_TLS_TESTS: "1"
         run: uv run pytest --no-cov -v tests/test_tls_docker.py
+
+  lab:
+    name: PQC lab (OpenSSL 3.5, native amd64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up uv + Python 3.12
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install dependencies (locked)
+        run: uv sync --locked
+
+      - name: Lab correctness (round trips, negative tests, NIST ACVP KATs, FIPS sizes)
+        env:
+          JANUS_LAB_TESTS: "1"
+        run: uv run pytest --no-cov -v tests/test_lab.py

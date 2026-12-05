@@ -4,12 +4,13 @@ must catch it, always restore. Exit 0 only if every mutation is caught.
     make mutation        # or: uv run python scripts/mutation_check.py
 """
 
+import os
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-# (name, file, exact text to replace, replacement, tests that must fail)
+# (name, file, exact text to replace, replacement, tests that must fail[, extra env])
 M = [
     (
         "M1 worst-case rule disabled",
@@ -203,12 +204,59 @@ M = [
             "tests/test_reports_phase6.py::test_html_always_shows_both_deadlines_and_all_four_sections"
         ],
     ),
+    (
+        "M24 lab: tamper is a no-op",
+        "src/janus/lab/pqc.py",
+        "    data[offset % len(data)] ^= 0x01\n    path.write_bytes(bytes(data))\n"
+        "    if path.read_bytes() == before:",
+        "    path.write_bytes(bytes(data))\n    if False:",
+        [
+            "tests/test_lab.py::test_kem_tampered_ciphertext_gives_a_different_secret",
+            "tests/test_lab.py::test_tampered_signature_fails_verification",
+        ],
+        {"JANUS_LAB_TESTS": "1"},
+    ),
+    (
+        "M25 lab: verification result ignored",
+        "src/janus/lab/pqc.py",
+        "    return s.ok(",
+        "    return True or s.ok(",
+        ["tests/test_lab.py::test_tampered_message_fails_verification"],
+        {"JANUS_LAB_TESTS": "1"},
+    ),
+    (
+        "M26 lab: KAT seed order wrong (FIPS 205)",
+        "src/janus/lab/pqc.py",
+        '("skSeed", "skPrf", "pkSeed")',
+        '("pkSeed", "skPrf", "skSeed")',
+        ["tests/test_lab.py::test_acvp_known_answer"],
+        {"JANUS_LAB_TESTS": "1"},
+    ),
+    (
+        "M27 lab-bench: emulation guard removed",
+        "src/janus/lab/bench.py",
+        '    if hw["arch"] != hw["container_arch"]:',
+        "    if False:",
+        ["tests/test_lab_bench.py::test_validate_refuses_untrustworthy_results"],
+    ),
+    (
+        "M28 lab-bench: unpinned OpenSSL accepted",
+        "src/janus/lab/bench.py",
+        '    if len(versions) != 1 or not next(iter(versions)).startswith(PINNED_OPENSSL + " "):',
+        "    if not versions:",
+        ["tests/test_lab_bench.py::test_validate_refuses_untrustworthy_results"],
+    ),
 ]
+
+
+def _drop_bytecode(path: Path) -> None:
+    for pyc in (path.parent / "__pycache__").glob(f"{path.stem}.*.pyc"):
+        pyc.unlink(missing_ok=True)
 
 
 def main() -> int:
     ok = True
-    for name, rel, old, new, tests in M:
+    for name, rel, old, new, tests, *extra in M:
         path = ROOT / rel
         orig = path.read_text(encoding="utf-8")
         if old not in orig:
@@ -217,9 +265,13 @@ def main() -> int:
             continue
         try:
             path.write_text(orig.replace(old, new, 1), encoding="utf-8")
+            # Never cache mutant bytecode: a same-length mutation restored within the same
+            # second passes the .pyc mtime+size check and would keep running afterwards.
+            env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", **(extra[0] if extra else {})}
             run = subprocess.run(
                 [sys.executable, "-m", "pytest", "--no-cov", "-q", "-x", *tests],
                 cwd=ROOT,
+                env=env,
                 capture_output=True,
                 text=True,
                 check=False,
@@ -230,6 +282,7 @@ def main() -> int:
             print(f"{'CAUGHT' if caught else 'MISSED'}  {name:38} -> {lines[-1] if lines else ''}")
         finally:
             path.write_text(orig, encoding="utf-8")
+            _drop_bytecode(path)
     print("ALL MUTATIONS CAUGHT" if ok else "SOME MUTATIONS MISSED")
     return 0 if ok else 1
 

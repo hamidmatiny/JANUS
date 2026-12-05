@@ -3,7 +3,8 @@
 Collects: test counts, coverage, rules version/entry counts, detector data sizes and the
 benchmark summaries (it runs scripts/benchmark.py for the dev set and the held-out set).
 `make metrics` is a phase-boundary command: it scores the holdout (ADR-0006 amendment 1).
-Phase 7 adds the lab (lab/results.json) summary.
+The lab summary is read from lab/results.json (machine-specific; regenerate with
+`make lab-bench` on the machine it describes; never re-run here).
 """
 
 import json
@@ -23,6 +24,7 @@ BUILD = ROOT / "build"
 OUT = ROOT / "metrics" / "metrics.json"
 BENCHMARK = ROOT / "benchmarks" / "results.json"
 HOLDOUT = ROOT / "benchmarks" / "holdout-results.json"
+LAB = ROOT / "lab" / "results.json"
 
 
 def _git_commit() -> str | None:
@@ -91,6 +93,19 @@ def _run_benchmark() -> dict[str, object]:
     return {"holdout": _summary(HOLDOUT), "dev": _summary(BENCHMARK)}
 
 
+def _lab_summary() -> dict[str, object] | None:
+    if not LAB.is_file():
+        return None
+    res = json.loads(LAB.read_text(encoding="utf-8"))
+    return {
+        "source": "lab/results.json",
+        "generated_at": res["generated_at"],
+        "hardware": res["hardware"],
+        "openssl": res["measurements"][0]["openssl"],
+        "operations": len(res["measurements"]),
+    }
+
+
 def main() -> int:
     benchmark = _run_benchmark()
     tests, coverage = _run_tests()
@@ -108,6 +123,7 @@ def main() -> int:
             "crypto_libraries": len(load_catalog().libraries),
         },
         "benchmark": benchmark,
+        "lab": _lab_summary(),
     }
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")

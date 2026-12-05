@@ -92,6 +92,13 @@ uv run janus scan ./tests/fixtures/source
 - Real-container tests: `JANUS_DOCKER_TESTS=1` (firmware), `JANUS_TLS_TESTS=1` (TLS);
   both run in CI jobs. `make mutation` must stay all-CAUGHT.
 
+## Lab rules (ADR-0015, ADR-0016)
+- Lab correctness/KATs/sizes run on the pinned OpenSSL 3.5.9 image for the NATIVE platform
+  (`JANUS_LAB_TESTS=1`); emulated runs are refused. No liboqs unless OpenSSL cannot do it.
+- Expected sizes come from the FIPS tables cited in ADR-0015; ACVP vectors keep provenance.
+- `make lab-bench` writes lab/results.json for ONE machine; README numbers come only from it
+  and are never compared across machines. Keys are generated at runtime, never committed.
+
 ## Benchmark rules (ADR-0006)
 - `benchmarks/corpus/` is new code, never copied from `tests/fixtures/`.
 - Labels are written from the code and the policy, and committed BEFORE JANUS runs on a new
@@ -108,5 +115,5 @@ uv run janus scan ./tests/fixtures/source
 - [x] Phase 4: binary + firmware detectors (Docker) (verified 2026-12-04)
 - [x] Phase 5: risk engine, graph, migration plan (verified 2026-12-04)
 - [x] Phase 6: TLS scanner, SARIF, HTML report, history/diff (verified 2026-12-04)
-- [ ] Phase 7: PQC migration verification lab
+- [x] Phase 7: PQC migration verification lab (pending user verification)
 - [ ] Phase 8: packaging, GitHub Action, docs, v1.0.0

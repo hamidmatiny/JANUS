@@ -36,3 +36,14 @@ services:
         -keyout /certs/key.pem -out /certs/cert.pem 2>/dev/null &&
         exec openssl s_server -accept 4433 -cert /certs/cert.pem -key /certs/key.pem
         -groups X25519MLKEM768 -www -quiet
+
+  tls-migrate:  # starts classical; the lab test re-creates it with the plan's recommended group
+    <<: *server
+    environment:
+      GROUPS: ${MIGRATE_GROUPS:-X25519:P-256}
+    command:
+      - >-
+        openssl req -x509 -newkey rsa:2048 -sha256 -nodes -days 2 -subj /CN=tls-migrate
+        -keyout /certs/key.pem -out /certs/cert.pem 2>/dev/null &&
+        exec openssl s_server -accept 4433 -cert /certs/cert.pem -key /certs/key.pem
+        -groups "$$GROUPS" -www -quiet
