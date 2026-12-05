@@ -1,16 +1,16 @@
 {
-  "generated_at": "2026-12-04T19:36:44+00:00",
-  "git_commit": "203b512",
+  "generated_at": "2026-12-05T12:43:25+00:00",
+  "git_commit": "423dddd",
   "janus_version": "0.1.0",
   "python": "3.12.12",
   "tests": {
-    "total": 629,
-    "passed": 621,
+    "total": 663,
+    "passed": 639,
     "failed": 0,
-    "skipped": 8,
+    "skipped": 24,
     "pytest_exit_code": 0
   },
-  "coverage_percent_branch_and_line": 95.89,
+  "coverage_percent_branch_and_line": 95.05,
   "rules": {
     "version": "2026.12.4",
     "algorithm_entries": 69
@@ -176,5 +176,18 @@
       "clean_file_false_positives": 0,
       "misses": 9
     }
+  },
+  "lab": {
+    "source": "lab/results.json",
+    "generated_at": "2026-12-05",
+    "hardware": {
+      "cpu_model": "Apple M3 Max",
+      "arch": "aarch64",
+      "os": "Darwin 25.6.0",
+      "container_arch": "aarch64",
+      "container_kernel": "7.0.14-linuxkit"
+    },
+    "openssl": "OpenSSL 3.5.9 29 Sep 2026",
+    "operations": 15
   }
 }
