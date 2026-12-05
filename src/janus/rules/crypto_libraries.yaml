@@ -8,7 +8,7 @@
 #     which the source detector finds).
 # Package names are compared case-insensitively. PyPI names are PEP 503-normalised.
 schema_version: 1
-version: "2026.12.1"
+version: "2026.12.5"
 
 libraries:
   # ------------------------------------------------------------------ Python (PyPI)
@@ -33,6 +33,8 @@ libraries:
   - {id: jsrsasign, name: jsrsasign, ecosystem: npm, packages: [jsrsasign]}
   - {id: node-rsa, name: node-rsa, ecosystem: npm, packages: [node-rsa], algorithms: [RSA]}
   - {id: elliptic, name: elliptic, ecosystem: npm, packages: [elliptic], algorithms: [ECDSA, EdDSA]}
+  - {id: jwk-to-pem, name: jwk-to-pem, ecosystem: npm, packages: [jwk-to-pem],
+     source: "github.com/Brightspace/node-jwk-to-pem src/ec.js: builds and validates EC key pairs with the elliptic library (curve arithmetic) before PEM encoding"}
   - {id: tweetnacl, name: TweetNaCl.js, ecosystem: npm, packages: [tweetnacl], algorithms: [Ed25519, X25519]}
   - {id: noble-curves, name: "@noble/curves", ecosystem: npm, packages: ["@noble/curves"], algorithms: [ECDSA, Ed25519, X25519]}
   - {id: noble-post-quantum, name: "@noble/post-quantum", ecosystem: npm, packages: ["@noble/post-quantum"], algorithms: [ML-KEM, ML-DSA, SLH-DSA]}

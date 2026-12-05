@@ -216,3 +216,16 @@ def test_password_hashing_libraries(tmp_path: Path, name: str, content: str, lib
     assert obs.crypto.properties["general_purpose"] == "true"
     # no policy entry for Argon2/bcrypt yet: reported for review, never guessed
     assert default_classifier().classify_asset(obs.crypto).quantum_risk is QuantumRisk.UNKNOWN
+
+
+def test_jwk_to_pem_is_a_crypto_library_with_a_source(tmp_path: Path) -> None:
+    """Phase 9 fix 14: jwk-to-pem does EC curve arithmetic (via elliptic) itself."""
+    from janus.detectors.deps.detector import DependencyDetector, load_catalog
+
+    pkg = tmp_path / "package.json"
+    pkg.write_text('{"dependencies": {"jwk-to-pem": "^2.0.5"}}\n', encoding="utf-8")
+    obs = list(DependencyDetector().detect(pkg, "package.json"))
+    assert [o.crypto.properties.get("package") for o in obs] == ["jwk-to-pem"]
+    [lib] = [lib for lib in load_catalog().libraries if lib.id == "jwk-to-pem"]
+    assert lib.source is not None
+    assert "elliptic" in lib.source

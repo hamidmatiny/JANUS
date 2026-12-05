@@ -36,6 +36,8 @@ class CryptoLibrary(BaseModel):
     ecosystem: Ecosystem
     packages: list[str] = Field(min_length=1)
     algorithms: list[str] = Field(default_factory=list)
+    # where the claim that the package performs cryptography comes from (Phase 9+ entries)
+    source: str | None = None
 
 
 class CryptoLibraryCatalog(BaseModel):
