@@ -12,6 +12,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict
 
 from janus import __version__
+from janus.core.evidence import candidate_set, is_candidate, possible_suffix
 from janus.core.models import AssetKind, Exposure, Finding, Primitive, QuantumRisk, ScanResult
 from janus.core.rules import RuleSet, load_ruleset, normalise
 from janus.risk.assets import AssetsFile, ResolvedAsset, resolve
@@ -122,7 +123,7 @@ def _label(f: Finding) -> str:
         label = f"{label} ({c.key_size}-bit)"
     if f.crypto_asset.properties.get("evidence_kind") in _IMPLEMENTATION:
         label = f"{label} (implementation present)"
-    return label
+    return label + possible_suffix(f)
 
 
 def build_plan(
@@ -188,6 +189,11 @@ def build_plan(
         )
         rec = migration.recommend(c.rule_id, c.primitive, ra.kind)
         reasons = sorted({r for _, _, e in members for r in e.reasons})
+        candidates = sorted({c for m, _, _ in members if is_candidate(m) for c in candidate_set(m)})
+        if candidates:  # ADR-0022: possible, not confirmed
+            reasons.append(
+                f"candidate algorithm (one of {len(candidates)}: {', '.join(candidates)})"
+            )
         item = PlanItem(
             rank=0,
             priority=round(s.priority, 4),
@@ -203,7 +209,7 @@ def build_plan(
             evidence_kind=key[5],
             classified_risk=c.quantum_risk,
             effective_risk=er.risk,
-            needs_review=any(e.needs_review for _, _, e in members),
+            needs_review=bool(candidates) or any(e.needs_review for _, _, e in members),
             review_reasons=reasons,
             defaults_used=sorted(set(ra.defaults_used)),
             replacement=rec.replacement,

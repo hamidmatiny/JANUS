@@ -397,6 +397,34 @@ M = [
         "        return False",
         ["tests/test_detector_source.py::test_attribute_of_a_local_object_is_unresolved"],
     ),
+    (
+        "M48 source: assignment in another function leaks into this one",
+        "src/janus/detectors/source/detector.py",
+        "            if len(self.assigns.get(name, [])) > 1:",
+        "            if False:",
+        ["tests/test_constant_propagation.py::test_assignment_in_another_function_does_not_leak"],
+    ),
+    (
+        "M49 source: partly known values reported as one exact algorithm",
+        "src/janus/detectors/source/detector.py",
+        '    return Val("multi", alts=tuple(known))',
+        "    return known[0]",
+        ["tests/test_constant_propagation.py::test_partly_known_assignments_give_candidates"],
+    ),
+    (
+        "M50 source: C array declarator not unwrapped",
+        "src/janus/detectors/source/detector.py",
+        'decl.type in ("pointer_declarator", "array_declarator")',
+        'decl.type in ("pointer_declarator",)',
+        ["tests/test_constant_propagation.py::test_c_array_initialised_from_a_literal"],
+    ),
+    (
+        "M51 sarif: candidate shown as a confirmed finding",
+        "src/janus/report/sarif.py",
+        '        possible = "Possible: " if is_candidate(f) else ""',
+        '        possible = ""',
+        ["tests/test_constant_propagation.py::test_candidates_are_shown_as_possible_everywhere"],
+    ),
 ]
 
 

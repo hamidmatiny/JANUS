@@ -80,14 +80,24 @@ file:
   alternation or switch in the same file. Implemented only if dev2 precision stays at or above
   0.80 after the others.
 
-**Exact constants (fix 8)** are ordinary findings with confidence 1.0, because they are as
-certain as a literal argument.
+**Fix 8 as built.** For a variable, JANUS reads every assignment in the use's function, or at
+file level when the function assigns none.
+- If all the assignments resolve to one value, it is an ordinary finding with confidence 1.0,
+  as certain as a literal argument.
+- If some resolve and others do not, or they differ, each resolved value becomes a candidate,
+  with `resolved_by: assignments`.
+- Defaults (`x or "lit"`, `a || "lit"`, `a ?? "lit"`, conditional expressions) are treated
+  the same way.
+- A name assigned only in other functions, more than once, is not borrowed. Before Phase 9,
+  the last assignment anywhere in the file won. A name assigned exactly once in the file is
+  still treated as a file-level constant.
 
 **Table and concatenation results (fixes 3 and 7)** are emitted as **candidate** findings:
 - one per algorithm in the set;
 - evidence kind `candidate` (`properties.evidence_kind`);
 - confidence 0.6;
-- the property `candidates` (the whole set) and `resolved_by` (`table` or `concatenation`).
+- the property `candidates` (the whole set) and `resolved_by` (`assignments`, `table` or
+  `concatenation`).
 
 **Candidates count as findings when scored** (ADR-0020): a wrong candidate is a false positive.
 

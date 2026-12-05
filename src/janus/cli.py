@@ -17,6 +17,7 @@ from rich.table import Table
 
 from janus import __version__
 from janus.cbom import CbomValidationError
+from janus.core.evidence import possible_suffix
 from janus.core.models import Finding, QuantumRisk, ScanResult
 from janus.core.rules import load_ruleset
 from janus.detectors.firmware.safe_extract import ExtractionLimits
@@ -102,6 +103,7 @@ def _print_table(result: ScanResult, console: Console) -> None:
         algo = f.classification.display_name
         if _evidence_kind(f) in IMPLEMENTATION_KINDS:
             algo += " (implementation present)"
+        algo += possible_suffix(f)
         table.add_row(
             loc,
             algo,

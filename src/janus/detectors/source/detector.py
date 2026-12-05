@@ -184,9 +184,12 @@ def _children(node: Node | None) -> list[Node]:
 class Val:
     """A statically resolved argument value."""
 
-    kind: Literal["str", "int", "bytes", "symbol", "ident", "none", "other"]
+    kind: Literal["str", "int", "bytes", "symbol", "ident", "none", "other", "multi"]
     text: str = ""
     num: int | None = None
+    # kind "multi": the variable may hold one of these (some assignments or a default branch
+    # resolve, others do not, or they differ). Becomes candidate findings (ADR-0022).
+    alts: tuple["Val", ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -208,6 +211,7 @@ class _FileAnalysis:
         self.wildcards: list[str] = []
         self.includes: list[str] = []
         self.consts: dict[str, Node] = {}
+        self.assigns: dict[str, list[tuple[int | None, Node]]] = {}
         self.fixed: dict[str, Val] = {}
         self.calls: list[Node] = []
         self.refs: list[Node] = []
@@ -350,7 +354,7 @@ class _FileAnalysis:
             pairs.append((node.child_by_field_name("name"), node.child_by_field_name("value")))
         elif t == "init_declarator":
             decl = node.child_by_field_name("declarator")
-            while decl is not None and decl.type == "pointer_declarator":
+            while decl is not None and decl.type in ("pointer_declarator", "array_declarator"):
                 decl = decl.child_by_field_name("declarator")
             pairs.append((decl, node.child_by_field_name("value")))
         elif t == "array_declarator" and self.lang == "c":
@@ -358,6 +362,7 @@ class _FileAnalysis:
         for left, right in pairs:
             if left is not None and right is not None and left.type == "identifier":
                 self.consts[_text(left)] = right
+                self.assigns.setdefault(_text(left), []).append((_scope_id(node), right))
 
     def _index_c_array(self, node: Node) -> None:
         """``unsigned char key[16];`` → key is 16 bytes of key material."""
@@ -482,6 +487,12 @@ class _FileAnalysis:
             name = _text(node)
             if name in self.fixed:
                 return self.fixed[name]
+            scoped = self._scoped_value(name, node, depth)
+            if scoped is not None:
+                return scoped
+            if len(self.assigns.get(name, [])) > 1:
+                # assigned only in other functions, more than once: not this variable
+                return Val("symbol" if self.lang == "c" else "ident", name)
             target = self.consts.get(name)
             if target is not None and target is not node:
                 resolved = self.value(target, depth + 1)
@@ -498,6 +509,9 @@ class _FileAnalysis:
                 return Val("bytes", num=n)
             if t in _ALL_CALLS:
                 return Val("symbol", self.callee_text(node))
+        alts = self._default_branches(node, depth)
+        if alts is not None:
+            return alts
         if t in (
             "attribute",
             "member_expression",
@@ -509,6 +523,50 @@ class _FileAnalysis:
         ):
             return Val("symbol", re.sub(r"\s+", "", _text(node)))
         return Val("other", _text(node))
+
+    def _scoped_value(self, name: str, node: Node, depth: int) -> Val | None:
+        """Assignments to ``name`` in the use's function scope (else file level). One
+        resolved value everywhere -> that value; some resolved -> ``multi`` (candidates).
+        None when the name has no assignment in either scope (caller falls back)."""
+        assigns = self.assigns.get(name, [])
+        scope = _scope_id(node)
+        here = [r for s, r in assigns if s == scope and r is not node]
+        if not here and scope is not None:
+            here = [r for s, r in assigns if s is None and r is not node]
+        if not here:
+            return None
+        vals = [self._assigned(r, name, depth) for r in here]
+        return _merge_values(vals)
+
+    def _assigned(self, target: Node, name: str, depth: int) -> Val:
+        """Value of one assignment. A call result is a run-time value unless the call is an
+        imported API object (e.g. ``curve = ec.SECP256R1()``)."""
+        resolved = self.value(target, depth + 1)
+        if (
+            target.type in _ALL_CALLS
+            and resolved.kind == "symbol"
+            and not self.resolve(resolved.text)
+        ):
+            return Val("ident", name)
+        return resolved
+
+    def _default_branches(self, node: Node, depth: int) -> Val | None:
+        t = node.type
+        branches: list[Node] = []
+        if t in ("boolean_operator", "binary_expression"):
+            op = node.child_by_field_name("operator")
+            if _text(op) in ("or", "||", "??"):
+                sides = (node.child_by_field_name("left"), node.child_by_field_name("right"))
+                branches = [n for n in sides if n is not None]
+        elif t in ("conditional_expression", "ternary_expression"):
+            kids = _children(node)
+            if t == "conditional_expression" and self.lang == "python" and len(kids) == 3:
+                branches = [kids[0], kids[2]]  # a if cond else b
+            elif len(kids) == 3:
+                branches = [kids[1], kids[2]]  # cond ? a : b
+        if not branches:
+            return None
+        return _merge_values([self.value(b, depth + 1) for b in branches])
 
     def _byte_len(self, node: Node, depth: int) -> int | None:
         if node.type == "array_creation_expression":
@@ -582,6 +640,7 @@ class _FileAnalysis:
         rule = bound.rule
         pos, kw = self.args(call)
         dynamic = False
+        candidate_of: str | None = None  # resolved_by, for candidate findings (ADR-0022)
         names: list[_Name]
         if rule.algorithm is not None:
             names = [_Name(rule.algorithm)]
@@ -590,7 +649,18 @@ class _FileAnalysis:
         elif rule.name is not None:
             self._consume(rule.name, pos, kw)
             v = self._spec_value(rule.name, call, fqn, pos, kw)
-            if v is None or v.kind not in ("str", "symbol", "int") or self._local_symbol(v):
+            alts = (
+                [a for a in v.alts if a.kind in _NAMED and not self._local_symbol(a)]
+                if v and v.kind == "multi"
+                else []
+            )
+            if alts:
+                candidate_of = "assignments"
+                names = []
+                for a in alts:
+                    text = a.text if a.kind != "int" else str(a.num)
+                    names += _apply_transforms(text, rule.name.transform, symbol=a.kind == "symbol")
+            elif v is None or v.kind not in ("str", "symbol", "int") or self._local_symbol(v):
                 yield self._unresolved(call, fqn, rel)
                 return
             else:
@@ -616,21 +686,28 @@ class _FileAnalysis:
         mode = self._text_spec(rule.mode, call, fqn, pos, kw)
         row, col = call.start_point
         line = self.lines[row] if row < len(self.lines) else ""
+        props = {"api": fqn, "language": self.dialect}
+        if candidate_of is not None:
+            props |= {
+                "evidence_kind": "candidate",
+                "resolved_by": candidate_of,
+                "candidates": ",".join(dict.fromkeys(n.name for n in names)),
+            }
         for i, n in enumerate(names):
             yield Observation(
                 crypto=CryptoAsset(
                     name=n.name,
                     asset_type=rule.asset_type,
                     primitive=_with_context(n.primitive or rule.primitive, context),
-                    key_size=key_size if i == 0 else None,
-                    parameter_set=param if i == 0 else None,
+                    key_size=key_size if i == 0 and candidate_of is None else None,
+                    parameter_set=param if i == 0 and candidate_of is None else None,
                     mode=(n.mode or mode or None) and (n.mode or mode or "").lower(),
                     library=bound.library,
-                    properties={"api": fqn, "language": self.dialect},
+                    properties=dict(props),
                 ),
                 location=Location(path=rel, line=row + 1, column=col + 1),
                 evidence=evidence(line),
-                confidence=0.5 if dynamic else 1.0,
+                confidence=0.6 if candidate_of else (0.5 if dynamic else 1.0),
             )
 
     def _local_symbol(self, v: Val) -> bool:
@@ -766,6 +843,25 @@ class _FileAnalysis:
                     if ks is not None:
                         return ks
         return None
+
+
+_RESOLVED = ("str", "symbol", "int", "bytes")  # bytes: key material length
+_NAMED = ("str", "symbol", "int")
+
+
+def _merge_values(vals: list[Val]) -> Val:
+    """Combine the possible values of one expression (ADR-0022 fix 8)."""
+    flat: list[Val] = []
+    for v in vals:
+        flat.extend(v.alts if v.kind == "multi" else (v,))
+    known = list(dict.fromkeys(v for v in flat if v.kind in _RESOLVED))
+    if not known:
+        return Val("other")
+    if len(known) == 1 and len(known) == len(flat):
+        return known[0]
+    if len(known) == 1 and all(v.kind == known[0].kind and v == known[0] for v in flat):
+        return known[0]
+    return Val("multi", alts=tuple(known))
 
 
 def _is_callee(node: Node) -> bool:

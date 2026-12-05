@@ -6,6 +6,7 @@ engine (Phase 5), so this report orders by risk class only.
 
 from collections import Counter, defaultdict
 
+from janus.core.evidence import possible_suffix
 from janus.core.models import Finding, QuantumRisk, ScanResult
 
 # Worst first. UNKNOWN sits before the safe classes: it needs a human decision.
@@ -59,7 +60,7 @@ def _algorithm(f: Finding) -> str:
         label = f"{label} ({c.key_size}-bit)"
     if _kind(f) in IMPLEMENTATION_KINDS:
         label = f"{label} (implementation present)"
-    return label
+    return label + possible_suffix(f)
 
 
 def render_markdown(result: ScanResult) -> str:

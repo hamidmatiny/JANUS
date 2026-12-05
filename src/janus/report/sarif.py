@@ -11,6 +11,7 @@ from typing import Any
 from jsonschema import Draft4Validator
 
 from janus import __version__
+from janus.core.evidence import is_candidate
 from janus.core.models import Finding, QuantumRisk, ScanResult
 from janus.risk.config import default_risk_model
 
@@ -105,12 +106,13 @@ def to_sarif(result: ScanResult) -> Json:
         }
         if f.location.line:
             location["physicalLocation"]["region"] = {"startLine": f.location.line}
+        possible = "Possible: " if is_candidate(f) else ""
         results.append(
             {
                 "ruleId": rid,
-                "level": LEVEL[c.quantum_risk],
+                "level": "note" if possible else LEVEL[c.quantum_risk],
                 "message": {
-                    "text": f"{c.display_name} ({c.quantum_risk.value}){where}. "
+                    "text": f"{possible}{c.display_name} ({c.quantum_risk.value}){where}. "
                     f"{('Migrate to: ' + c.replacement) if c.replacement else ''}".strip()
                 },
                 "locations": [location],
