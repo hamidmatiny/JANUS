@@ -81,6 +81,11 @@ none of them changes how v2 was labelled.
     `dynamic` when there is more than one). Examples: an enum (`HmacAlgorithms`, otp's
     `Algorithm`), a table (oauthlib's 3-entry hash table), a switch (lego's key types), or a
     private function's fixed callers (Sha2Crypt's SHA-256/512).
+  - **The bound must come from the project's own code,** not from what the library accepts.
+    Otherwise every `Signature.getInstance` would count as bounded. Example: lego's
+    `x509.CreateCertificateRequest(..., privateKey)` is bounded by the key types lego itself
+    produces (its `KeyType` set: EC256, EC384, RSA2048–8192). It gets rsa and ecdsa plus their
+    implied hashes, but not Ed25519, which Go's `x509` would also accept.
   - **Fixed choice:** when a fixed algorithm is passed into an unbounded generic API, the
     passing site is that point and gets one label. Example: DigestUtils'
     `getDigest(MessageDigestAlgorithms.MD5)` getter.
@@ -91,6 +96,11 @@ none of them changes how v2 was labelled.
 - **Creation sites.** A primitive is labelled where it is created or invoked in one shot:
   - constructors, `getInstance`, `hmac.New`, `EVP_MAC_fetch`, `hmac_init`, `cbc_start`;
   - PyJWT `RSAAlgorithm(...)`, go-jose `NewSigner(...)`.
+
+  **Keys.** Serialising or parsing a key whose creation site is already labelled in the item
+  is a double count, so it gets no label: lego's `MarshalECPrivateKey` / `MarshalPKCS1PrivateKey`
+  in `PEMBlock`, and `tls.X509KeyPair` on the key just generated. Parse labels are kept only
+  where the key comes from outside the code, as in lego's `ParsePEMPrivateKey(key []byte)`.
 
   Operations on an object already labelled at its creation get no label: `update()`,
   `digest()`, `Write()`, `Sum()`, `EVP_MAC_init()`, `alg.sign()`, `alg.verify()`,
@@ -137,6 +147,14 @@ added, 99 removed and 8 moved. They were made in their own commit, before any JA
 | 4. DigestUtils and HmacUtils re-included | 14 fixed getters (DigestUtils), plus 3 HmacAlgorithms-bounded sites × 6 algorithms (HmacUtils). |
 | Creation-site consistency (found while auditing) | PyJWT `RSAAlgorithm(...)` (line 577) is the creation site, so its bounded hash labels move there from `alg.sign` (647). The `alg.sign`, `alg.verify` and `alg.prepare_key` labels are removed, because they operate on that object. go-jose's `NewSigner` (67, 89-90) is the creation site, so the labels move there from `signer.Sign`. |
 | 5. Checks | lego `jws.go` signer: rsa, ecdsa, sha256 and sha384, all present. oauthlib `hmac.new(..., hash_alg)`: sha1, sha256 and sha512, all present. |
+
+**After the second sample review:** 191 labels (134 static, 57 dynamic). 4 labels removed in
+their own commit, before any JANUS run:
+
+| Review point | Change |
+|---|---|
+| A bound must come from the project's code | lego `CreateCertificateRequest`: the Ed25519 label is dropped, because lego's `KeyType` set cannot produce Ed25519. rsa, ecdsa, sha256 and sha384 stay. I audited every other bounded site in v3; each is bounded by the project's own code. That means a switch or table in the project (sqlcipher, oauthlib, go-jose key switch), the project's own enum (`HmacAlgorithms`, otp `Algorithm`), or private callers (Sha2Crypt). |
+| No serialise or parse of an already-labelled key | lego `MarshalECPrivateKey` (197), `MarshalPKCS1PrivateKey` (200) and `tls.X509KeyPair` (`tls_alpn_challenge.go:150`) removed. lego's `ParsePKCS1/PKCS8/ECPrivateKey` stay, because those keys come from PEM input. |
 
 ## Consequences
 

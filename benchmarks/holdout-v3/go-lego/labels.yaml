@@ -110,8 +110,7 @@ labels:
   tags:
   - dynamic
   - cross-function
-  note: 'CSR signed with the caller''s key: RSA/ECDSA from GeneratePrivateKey, Ed25519
-    also from ParsePEMPrivateKey'
+  note: bounded by lego's own KeyType set (EC256, EC384, RSA2048-8192, lines 122-136)
 - id: go-lego-13
   detector: source
   file: certcrypto/crypto.go
@@ -122,21 +121,8 @@ labels:
   tags:
   - dynamic
   - cross-function
-  note: 'CSR signed with the caller''s key: RSA/ECDSA from GeneratePrivateKey, Ed25519
-    also from ParsePEMPrivateKey'
+  note: bounded by lego's own KeyType set (EC256, EC384, RSA2048-8192, lines 122-136)
 - id: go-lego-14
-  detector: source
-  file: certcrypto/crypto.go
-  line: 185
-  rule_id: eddsa
-  risk: QUANTUM_VULNERABLE
-  anchor: x509.CreateCertificateRequest
-  tags:
-  - dynamic
-  - cross-function
-  note: 'CSR signed with the caller''s key: RSA/ECDSA from GeneratePrivateKey, Ed25519
-    also from ParsePEMPrivateKey'
-- id: go-lego-15
   detector: source
   file: certcrypto/crypto.go
   line: 185
@@ -147,8 +133,9 @@ labels:
   - dynamic
   - implicit-default
   - cross-function
-  note: 'Go default: SHA256WithRSA, ECDSAWithSHA256 (P-256), ECDSAWithSHA384 (P-384)'
-- id: go-lego-16
+  note: 'Go default for lego''s key types: SHA256WithRSA, ECDSAWithSHA256 (P-256),
+    ECDSAWithSHA384 (P-384)'
+- id: go-lego-15
   detector: source
   file: certcrypto/crypto.go
   line: 185
@@ -159,22 +146,9 @@ labels:
   - dynamic
   - implicit-default
   - cross-function
-  note: 'Go default: SHA256WithRSA, ECDSAWithSHA256 (P-256), ECDSAWithSHA384 (P-384)'
-- id: go-lego-17
-  detector: source
-  file: certcrypto/crypto.go
-  line: 197
-  rule_id: ec
-  risk: QUANTUM_VULNERABLE
-  anchor: x509.MarshalECPrivateKey
-- id: go-lego-18
-  detector: source
-  file: certcrypto/crypto.go
-  line: 200
-  rule_id: rsa
-  risk: QUANTUM_VULNERABLE
-  anchor: x509.MarshalPKCS1PrivateKey
-- id: go-lego-19
+  note: 'Go default for lego''s key types: SHA256WithRSA, ECDSAWithSHA256 (P-256),
+    ECDSAWithSHA384 (P-384)'
+- id: go-lego-16
   detector: source
   file: certcrypto/crypto.go
   line: 361
@@ -184,7 +158,7 @@ labels:
   tags:
   - cross-statement
   note: privateKey *rsa.PrivateKey (line 329)
-- id: go-lego-20
+- id: go-lego-17
   detector: source
   file: certcrypto/crypto.go
   line: 361
@@ -194,7 +168,7 @@ labels:
   tags:
   - implicit-default
   note: Go default SHA256WithRSA for an RSA key
-- id: go-lego-21
+- id: go-lego-18
   detector: source
   file: acme/api/internal/secure/jws.go
   line: 42
@@ -203,7 +177,7 @@ labels:
   anchor: jose.RS256
   tags:
   - constant
-- id: go-lego-22
+- id: go-lego-19
   detector: source
   file: acme/api/internal/secure/jws.go
   line: 42
@@ -212,7 +186,7 @@ labels:
   anchor: jose.RS256
   tags:
   - constant
-- id: go-lego-23
+- id: go-lego-20
   detector: source
   file: acme/api/internal/secure/jws.go
   line:
@@ -224,7 +198,7 @@ labels:
   anchor: elliptic.P256()
   tags:
   - constant
-- id: go-lego-24
+- id: go-lego-21
   detector: source
   file: acme/api/internal/secure/jws.go
   line: 45
@@ -233,7 +207,7 @@ labels:
   anchor: jose.ES256
   tags:
   - constant
-- id: go-lego-25
+- id: go-lego-22
   detector: source
   file: acme/api/internal/secure/jws.go
   line:
@@ -245,7 +219,7 @@ labels:
   anchor: elliptic.P384()
   tags:
   - constant
-- id: go-lego-26
+- id: go-lego-23
   detector: source
   file: acme/api/internal/secure/jws.go
   line: 47
@@ -254,7 +228,7 @@ labels:
   anchor: jose.ES384
   tags:
   - constant
-- id: go-lego-27
+- id: go-lego-24
   detector: source
   file: acme/api/internal/secure/jws.go
   line: 67
@@ -265,7 +239,7 @@ labels:
   - dynamic
   - cross-statement
   note: RS256, ES256 or ES384 from lines 40-48
-- id: go-lego-28
+- id: go-lego-25
   detector: source
   file: acme/api/internal/secure/jws.go
   line: 67
@@ -276,7 +250,7 @@ labels:
   - dynamic
   - cross-statement
   note: RS256, ES256 or ES384 from lines 40-48
-- id: go-lego-29
+- id: go-lego-26
   detector: source
   file: acme/api/internal/secure/jws.go
   line: 67
@@ -287,7 +261,7 @@ labels:
   - dynamic
   - cross-statement
   note: RS256, ES256 or ES384 from lines 40-48
-- id: go-lego-30
+- id: go-lego-27
   detector: source
   file: acme/api/internal/secure/jws.go
   line: 67
@@ -298,7 +272,7 @@ labels:
   - dynamic
   - cross-statement
   note: RS256, ES256 or ES384 from lines 40-48
-- id: go-lego-31
+- id: go-lego-28
   detector: source
   file: acme/api/internal/secure/jws.go
   line:
@@ -309,32 +283,21 @@ labels:
   risk: QUANTUM_WEAKENED
   anchor: jose.HS256
   note: 'EAB JWS: HS256 signer'
-- id: go-lego-32
+- id: go-lego-29
   detector: source
   file: acme/api/internal/secure/jws.go
   line: 125
   rule_id: sha256
   risk: QUANTUM_WEAKENED
   anchor: jwk.Thumbprint(crypto.SHA256)
-- id: go-lego-33
+- id: go-lego-30
   detector: source
   file: challenge/tlsalpn01/tls_alpn_challenge.go
   line: 104
   rule_id: sha256
   risk: QUANTUM_WEAKENED
   anchor: sha256.Sum256
-- id: go-lego-34
-  detector: source
-  file: challenge/tlsalpn01/tls_alpn_challenge.go
-  line: 150
-  rule_id: rsa
-  key_size: 2048
-  risk: QUANTUM_VULNERABLE
-  anchor: tls.X509KeyPair
-  tags:
-  - cross-function
-  note: parses the RSA-2048 key generated at line 123 (GeneratePrivateKey -> rsa.GenerateKey)
-- id: go-lego-35
+- id: go-lego-31
   detector: source
   file: challenge/dns01/dns_challenge.go
   line: 203
