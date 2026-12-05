@@ -149,3 +149,43 @@ guide fixes, corpus v1 measures how well JANUS fits corpus v1, not how well it g
 
 **Consequences.** The holdout number is the honest estimate of generalisation. It will
 usually be lower than the dev number, and both are reported.
+
+## Amendment 2 (2026-12-05): holdout v2 becomes a dev set; holdout v3 is the headline
+
+**Context.** Holdout v2 (ADR-0017) was scored once, at v0.9.0 (commit `d6b761e`), and the
+README reported it. Phase 9 is an accuracy round toward 1.0.0, and its fixes must be guided by
+real-code misses. Under Amendment 1, a holdout whose details guide a fix is retired into the
+dev set, and a new holdout must be committed before the next fix.
+
+**Decision.**
+
+- **Three dev sets.** Their per-label misses and false positives may guide fixes from now on:
+
+  | Name | Directory | Was |
+  |---|---|---|
+  | `dev1` | `benchmarks/corpus/` | corpus v1, the dev set since Amendment 1 |
+  | `holdout-v1` | `benchmarks/holdout/` | holdout v1. The name is kept for continuity, but it is now a dev set. |
+  | `dev2` | `benchmarks/holdout-v2/` | holdout v2 (real open-source code) |
+
+  Their results files may list every miss and false positive.
+- **Holdout v3** (ADR-0020, `benchmarks/holdout-v3/`) is the **only** headline set. It
+  follows ADR-0017's rules:
+  - real permissively licensed code, at pinned commits, fetched and SHA-256-verified;
+  - only `sources.yaml` and `labels.yaml` are committed;
+  - labels are committed before any JANUS run;
+  - the user reviews a seeded sample of labels before any score.
+
+  It has no overlap with v2's projects or with their direct dependencies.
+- **Holdout v3 is scored exactly twice in Phase 9,** and both scores store aggregates only:
+  1. a **sealed baseline,** with the code at tag `v0.9.0` (a git worktree), stored in
+     `benchmarks/holdout-v3-baseline.json`;
+  2. a **final score,** with the Phase 9 code, after all fixes.
+- **No per-label v3 detail is printed, stored or used,** and no rule may key on file paths,
+  project names or private identifiers from any benchmark set.
+- **Rule entries cite sources.** Every new library rule names its library and cites its
+  documentation or source code (ADR-0020 criterion d).
+
+**Consequences.**
+- The dev-set numbers, now including dev2, drift optimistic as fixes target them, and the
+  README labels them as dev sets.
+- The v3 headline is the only estimate of generalisation for 1.0.0.

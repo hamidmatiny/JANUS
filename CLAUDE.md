@@ -107,9 +107,15 @@ uv run janus scan ./tests/fixtures/source
 - Do not tune detectors to the corpus inside the phase that adds it. Misses go to
   `benchmarks/results.json` for later phases.
 - Tests never assert benchmark scores. README numbers come from `make benchmark`.
-- Holdout v2 (ADR-0017) is real open-source code: only `sources.yaml` + `labels.yaml` are
-  committed; files are fetched at pinned commits and SHA-verified (`make holdout-v2`).
-  It is the README headline. Never change a detector based on v2 results; aggregates only.
+- Real-code sets (ADR-0017) commit only `sources.yaml` + `labels.yaml`; files are fetched at
+  pinned commits and SHA-verified.
+- Dev sets (ADR-0006 amendment 2): dev1 = `benchmarks/corpus/`, holdout-v1 =
+  `benchmarks/holdout/`, dev2 = `benchmarks/holdout-v2/`. Their misses may guide fixes.
+- Holdout v3 (`benchmarks/holdout-v3/`) is the ONLY headline set: labels committed before any
+  run; scored once with the v0.9.0 tag (sealed baseline) and once with the final Phase 9 code;
+  aggregates only; nothing from it ever guides a fix. No rule keys on benchmark file paths,
+  project names or private identifiers.
+- 1.0.0 gate: ADR-0020. If any criterion fails, the release is 0.10.0.
 
 ## Release rules (ADR-0018)
 - `action.yml` is composite: third-party actions pinned by full commit SHA (listed in the ADR),
@@ -128,6 +134,7 @@ uv run janus scan ./tests/fixtures/source
 - [x] Phase 5: risk engine, graph, migration plan (verified 2026-12-04)
 - [x] Phase 6: TLS scanner, SARIF, HTML report, history/diff (verified 2026-12-04)
 - [x] Phase 7: PQC migration verification lab (verified 2026-12-05)
-- [x] Phase 8: packaging, GitHub Action, docs, v0.9.0 (verified 2026-12-05; tag not created)
+- [x] Phase 8: packaging, GitHub Action, docs, v0.9.0 (verified 2026-12-05; tagged v0.9.0)
+- [ ] Phase 9: accuracy round toward 1.0.0 (ADR-0020)
 
 1.0.0 is gated on an accuracy round measured on a new, independent holdout (not v2).
