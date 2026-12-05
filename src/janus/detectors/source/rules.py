@@ -47,6 +47,19 @@ class ArgSpec(_Strict):
         return self
 
 
+class When(_Strict):
+    """Guard: the rule applies only if argument ``arg`` (literal or symbol text) matches."""
+
+    arg: int
+    regex: str
+
+    @field_validator("regex")
+    @classmethod
+    def _compiles(cls, v: str) -> str:
+        re.compile(v)
+        return v
+
+
 class FollowUp(_Strict):
     method: str
     arg: int = 0
@@ -69,6 +82,9 @@ class ApiRule(_Strict):
     # True: matches a qualified constant reference (e.g. Go tls.TLS_RSA_WITH_AES_128_CBC_SHA),
     # never a call. False: matches calls only.
     reference: bool = False
+    # Only when argument `arg` matches `regex`, e.g. OSSL_PARAM_construct_utf8_string whose
+    # key is OSSL_KDF_PARAM_DIGEST. Several guarded rules may share one call.
+    when: When | None = None
 
     _regex: re.Pattern[str] | None = PrivateAttr(default=None)
 
@@ -167,17 +183,26 @@ class SourceApiRules(_Strict):
         self, lang: str, fqn: str, *, reference: bool = False
     ) -> tuple[BoundRule, re.Match[str] | None] | None:
         """First rule for ``fqn``: call rules by default, constant-reference rules if asked."""
-        hits = [b for b in self._exact.get(lang, {}).get(fqn, []) if b.rule.reference is reference]
-        if hits:
-            return hits[0], None
+        hits = self.matches(lang, fqn, reference=reference)
+        return hits[0] if hits else None
+
+    def matches(
+        self, lang: str, fqn: str, *, reference: bool = False
+    ) -> list[tuple[BoundRule, re.Match[str] | None]]:
+        """Every rule for ``fqn`` in file order: exact names first, then regexes."""
+        out: list[tuple[BoundRule, re.Match[str] | None]] = [
+            (b, None)
+            for b in self._exact.get(lang, {}).get(fqn, [])
+            if b.rule.reference is reference
+        ]
         for bound in self._regex.get(lang, []):
             if bound.rule.reference is not reference:
                 continue
             rx = bound.rule.regex
             m = rx.fullmatch(fqn) if rx is not None else None
             if m:
-                return bound, m
-        return None
+                out.append((bound, m))
+        return out
 
     def rule_count(self) -> int:
         return sum(len(g.rules) for groups in self.languages.values() for g in groups)

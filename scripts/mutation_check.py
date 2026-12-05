@@ -314,6 +314,34 @@ M = [
         'tags: ["v*"]\n    branches: [main]',
         ["tests/test_release_workflow.py::test_runs_only_on_version_tags"],
     ),
+    (
+        "M38 source: `when` guard ignored",
+        "src/janus/detectors/source/detector.py",
+        "        if rule.when is None:\n            return True",
+        "        if True:\n            return True",
+        ["tests/test_detector_source.py::test_openssl3_param_rule_needs_an_algorithm_key"],
+    ),
+    (
+        "M39 rules: Go ecdsa.VerifyASN1 dropped from the family",
+        "src/janus/rules/source_apis.yaml",
+        "crypto/ecdsa.Verify, crypto/ecdsa.VerifyASN1,",
+        "crypto/ecdsa.Verify,",
+        [
+            "tests/test_detector_source.py::test_usage_fixture_matches_markers_exactly"
+            "[source/go/signing_families.go]"
+        ],
+    ),
+    (
+        "M40 rules: OpenSSL 3 raw-key name rule dropped",
+        "src/janus/rules/source_apis.yaml",
+        "        - calls: [EVP_PKEY_new_raw_private_key_ex, EVP_PKEY_new_raw_public_key_ex]\n"
+        "          name: {arg: 1}\n",
+        "",
+        [
+            "tests/test_detector_source.py::test_usage_fixture_matches_markers_exactly"
+            "[source/c/openssl3_names.c]"
+        ],
+    ),
 ]
 
 

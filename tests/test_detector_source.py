@@ -387,3 +387,45 @@ def test_go_constant_lookalikes_without_import(tmp_path: Path) -> None:
         "func f() int {\n\ttls := cfg{}\n\treturn tls.VersionTLS10\n}\n"
     )
     assert _scan(tmp_path, "l.go", code) == []
+
+
+def test_openssl3_kdf_fetch_reports_the_named_kdf(tmp_path: Path) -> None:
+    code = '#include <openssl/kdf.h>\nvoid f(void){ EVP_KDF_fetch(NULL, "PBKDF2", NULL); }\n'
+    [o] = list(DET.detect(_write(tmp_path, "k.c", code), "k.c"))
+    assert o.crypto.name == "PBKDF2"
+
+
+def test_openssl3_param_rule_needs_an_algorithm_key(tmp_path: Path) -> None:
+    code = (
+        "#include <openssl/core_names.h>\nvoid f(void){\n"
+        'OSSL_PARAM_construct_utf8_string(OSSL_KDF_PARAM_MODE, "EXTRACT_ONLY", 0);\n'
+        'OSSL_PARAM_construct_utf8_string(OSSL_KDF_PARAM_DIGEST, "SHA512", 0);\n}\n'
+    )
+    obs = list(DET.detect(_write(tmp_path, "p.c", code), "p.c"))
+    assert [(o.crypto.name, o.crypto.primitive, o.location.line) for o in obs] == [
+        ("SHA512", Primitive.KDF, 4)
+    ]
+
+
+def test_python_scrypt_and_node_scrypt_are_reported(tmp_path: Path) -> None:
+    py = list(
+        DET.detect(
+            _write(
+                tmp_path, "s.py", "import hashlib\nhashlib.scrypt(b'p', salt=b's', n=2, r=8, p=1)\n"
+            ),
+            "s.py",
+        )
+    )
+    js = list(
+        DET.detect(
+            _write(tmp_path, "s.js", "const c = require('crypto');\nc.scryptSync('p', 's', 32);\n"),
+            "s.js",
+        )
+    )
+    assert [o.crypto.name for o in py + js] == ["scrypt", "scrypt"]
+
+
+def _write(tmp_path: Path, name: str, code: str) -> Path:
+    f = tmp_path / name
+    f.write_text(code, encoding="utf-8")
+    return f

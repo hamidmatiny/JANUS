@@ -538,9 +538,11 @@ class _FileAnalysis:
             callee = self.callee_text(call)
             hit: tuple[str, BoundRule, re.Match[str] | None] | None = None
             for fqn in self.resolve(callee):
-                matched = self.rules.match(self.lang, fqn)
-                if matched is not None:
-                    hit = (fqn, matched[0], matched[1])
+                for bound_rule, m in self.rules.matches(self.lang, fqn):
+                    if self._when_holds(bound_rule.rule, call):
+                        hit = (fqn, bound_rule, m)
+                        break
+                if hit is not None:
                     break
             if hit is None:
                 continue
@@ -554,6 +556,16 @@ class _FileAnalysis:
                 if matched is not None:
                     yield from self._observe(ref, fqn, matched[0], matched[1], rel)
                     break
+
+    def _when_holds(self, rule: ApiRule, call: Node) -> bool:
+        if rule.when is None:
+            return True
+        pos, _ = self.args(call)
+        if not -len(pos) <= rule.when.arg < len(pos):
+            return False
+        v = self.value(pos[rule.when.arg])
+        text = v.text if v.kind in ("str", "symbol", "ident") else ""
+        return re.fullmatch(rule.when.regex, text) is not None
 
     def _has_library(self, library: str) -> bool:
         prefixes = self.rules.c_libraries.get(library, [])

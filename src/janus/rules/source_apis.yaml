@@ -49,6 +49,12 @@ languages:
         - calls: [hashlib.pbkdf2_hmac]
           name: {arg: 0, kwarg: hash_name}
           primitive: kdf
+        - calls: [hashlib.scrypt]
+          algorithm: scrypt
+          primitive: kdf
+        - calls: [hashlib.file_digest]
+          name: {arg: 1, kwarg: digest}
+          primitive: hash
         - calls: [hmac.new]
           name: {arg: 2, kwarg: digestmod}
           primitive: mac
@@ -322,6 +328,36 @@ languages:
           name: {arg: 0, transform: ["segment:-2"]}
           primitive: mac
 
+    - source: "Go crypto/rsa, crypto/ecdsa, crypto/ed25519, crypto/mldsa package-level functions (pkg.go.dev/crypto/rsa, /crypto/ecdsa, /crypto/ed25519, /crypto/mldsa; Go 1.26+ for mldsa)"
+      rules:  # complete families; GenerateKey/Sign* already above
+        - calls: [crypto/rsa.VerifyPKCS1v15, crypto/rsa.VerifyPSS]
+          algorithm: RSA
+          primitive: signature
+        - calls: [crypto/rsa.DecryptOAEP, crypto/rsa.DecryptPKCS1v15, crypto/rsa.DecryptPKCS1v15SessionKey, crypto/rsa.EncryptOAEPWithOptions]
+          algorithm: RSA
+          primitive: pke
+        - calls: [crypto/ecdsa.Verify, crypto/ecdsa.VerifyASN1, crypto/ecdsa.ParseRawPrivateKey, crypto/ecdsa.ParseUncompressedPublicKey]
+          algorithm: ECDSA
+          primitive: signature
+        - calls: [crypto/ed25519.Verify, crypto/ed25519.VerifyWithOptions]
+          algorithm: Ed25519
+          primitive: signature
+        - call_regex: '^crypto/mldsa\.MLDSA(?:44|65|87)$'
+          algorithm: ML-DSA
+          parameter_set: {callee: true, transform: [digits]}
+          primitive: signature
+        - calls: [crypto/mldsa.GenerateKey, crypto/mldsa.NewPrivateKey, crypto/mldsa.NewPublicKey, crypto/mldsa.Verify]
+          algorithm: ML-DSA
+          primitive: signature
+
+    - source: "Go crypto/x509 PKCS #1 and SEC 1 key encodings (pkg.go.dev/crypto/x509)"
+      rules:  # algorithm-specific encodings only; PKCS #8 / PKIX carry any key type
+        - calls: [crypto/x509.ParsePKCS1PrivateKey, crypto/x509.ParsePKCS1PublicKey, crypto/x509.MarshalPKCS1PrivateKey, crypto/x509.MarshalPKCS1PublicKey]
+          algorithm: RSA
+          primitive: pke
+        - calls: [crypto/x509.ParseECPrivateKey, crypto/x509.MarshalECPrivateKey]
+          algorithm: EC
+
     - source: "Go crypto/tls exported constants (pkg.go.dev/crypto/tls#pkg-constants)"
       rules:  # `reference: true` = matched as a constant reference, e.g. in tls.Config{...}
         - call_regex: '^crypto/tls\.TLS_(?!FALLBACK_SCSV$)[A-Z0-9_]+$'
@@ -412,6 +448,12 @@ languages:
         - calls: [crypto.hkdf, crypto.hkdfSync]
           name: {arg: 0}
           primitive: kdf
+        - calls: [crypto.sign, crypto.verify]  # one-shot; arg 0 is the digest (key decides the scheme)
+          name: {arg: 0}
+          primitive: hash
+        - calls: [crypto.scrypt, crypto.scryptSync]
+          algorithm: scrypt
+          primitive: kdf
 
     - source: "W3C Web Cryptography API (SubtleCrypto)"
       rules:
@@ -488,6 +530,7 @@ languages:
           name: {arg: 0}
         - calls: [EVP_CIPHER_fetch, EVP_MD_fetch, EVP_PKEY_CTX_new_from_name, EVP_SIGNATURE_fetch, EVP_KEM_fetch, EVP_KEYMGMT_fetch, EVP_KEYEXCH_fetch]
           name: {arg: 1}
+
         - calls: [EVP_PKEY_Q_keygen]
           name: {arg: 2}
           key_size: {arg: 3}
@@ -561,6 +604,53 @@ languages:
         - calls: [SSL_CTX_set_min_proto_version, SSL_set_min_proto_version]
           name: {arg: 1, transform: ["strip:_VERSION$"]}
           asset_type: protocol
+
+    - source: "OpenSSL 3.x name-string APIs: EVP_KDF_fetch(3), EVP_MAC_fetch(3), EVP_ASYM_CIPHER_fetch(3), EVP_PKEY_new_raw_private_key_ex(3), EVP_DigestSignInit_ex(3), EVP_DigestVerifyInit_ex(3), EVP_Q_digest(3), EVP_Q_mac(3), d2i_PrivateKey_ex(3), OSSL_DECODER_CTX_new_for_pkey(3), EVP_PKEY_CTX_set_group_name(3), OSSL_PARAM_construct_utf8_string(3) with the documented digest/cipher/group parameter keys (docs.openssl.org/3.5/man3)"
+      library: openssl
+      rules:
+        - calls: [EVP_KDF_fetch, EVP_ASYM_CIPHER_fetch]
+          name: {arg: 1}
+        - calls: [EVP_MAC_fetch]  # HMAC/CMAC/GMAC take their algorithm from the digest/cipher param
+          name: {arg: 1}
+          primitive: mac
+          ignore: [HMAC, CMAC, GMAC]
+        - calls: [EVP_PKEY_new_raw_private_key_ex, EVP_PKEY_new_raw_public_key_ex]
+          name: {arg: 1}
+        - calls: [EVP_PKEY_new_raw_private_key, EVP_PKEY_new_raw_public_key, d2i_PrivateKey, d2i_PublicKey, d2i_PrivateKey_ex]
+          name: {arg: 0, transform: ["strip:^EVP_PKEY_"]}
+        - calls: [OSSL_DECODER_CTX_new_for_pkey]
+          name: {arg: 3}
+        - calls: [EVP_DigestSignInit_ex, EVP_DigestVerifyInit_ex]
+          name: {arg: 2}
+          primitive: hash
+        - calls: [EVP_Q_digest]
+          name: {arg: 1}
+          primitive: hash
+        - calls: [EVP_Q_mac]
+          name: {arg: 3}
+          primitive: mac
+        - calls: [EVP_PKEY_CTX_set_group_name]
+          name: {arg: 1}
+          primitive: key-agree
+        - calls: [OSSL_PARAM_construct_utf8_string]
+          when: {arg: 0, regex: 'OSSL_(?:KDF|PKEY)_PARAM_DIGEST'}
+          name: {arg: 1}
+          primitive: kdf
+        - calls: [OSSL_PARAM_construct_utf8_string]
+          when: {arg: 0, regex: 'OSSL_MAC_PARAM_DIGEST'}
+          name: {arg: 1}
+          primitive: mac
+        - calls: [OSSL_PARAM_construct_utf8_string]
+          when: {arg: 0, regex: 'OSSL_(?:SIGNATURE|ALG|ASYM_CIPHER)_PARAM_(?:OAEP_)?DIGEST'}
+          name: {arg: 1}
+          primitive: hash
+        - calls: [OSSL_PARAM_construct_utf8_string]
+          when: {arg: 0, regex: 'OSSL_(?:KDF|MAC|ALG)_PARAM_CIPHER'}
+          name: {arg: 1}
+        - calls: [OSSL_PARAM_construct_utf8_string]
+          when: {arg: 0, regex: 'OSSL_PKEY_PARAM_GROUP_NAME'}
+          name: {arg: 1}
+          primitive: key-agree
 
     - source: "Mbed TLS 2.x / 3.x API (mbed-tls.readthedocs.io)"
       library: mbedtls
