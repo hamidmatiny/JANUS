@@ -4,6 +4,7 @@ The real dev corpus and holdout are only checked for label integrity here (never
 their scores live in benchmarks/*results.json and are never asserted by tests.
 """
 
+import json
 import re
 from pathlib import Path
 from typing import Any
@@ -364,3 +365,28 @@ def test_holdout_v3_shares_no_project_with_v2() -> None:
     v2, v3 = repos(HOLDOUT_V2), repos(HOLDOUT_V3)
     assert len(v3) >= 6
     assert not v2 & v3
+
+
+def test_holdout_v3_baseline_is_sealed_totals_only() -> None:
+    path = BENCH / "holdout-v3-baseline.json"
+    if not path.exists():
+        pytest.skip("baseline not scored yet")
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    assert doc["ref"] == "v0.9.0"
+    assert doc["janus_version"] == "0.9.0"
+    allowed = {
+        "schema_version",
+        "set",
+        "note",
+        "ref",
+        "git_commit",
+        "generated_at",
+        "overall",
+        "per_resolution",
+        "per_detector",
+        "corpus",
+        "rules_version",
+        "janus_version",
+    }
+    assert set(doc) <= allowed  # no misses / false_positives / per-item / per-label data
+    assert set(doc["corpus"]) == {"items", "labels", "files"}

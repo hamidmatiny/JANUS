@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "set": "holdout-v3-baseline",
+  "note": "Sealed baseline (ADR-0020): holdout v3 scored once with the code at v0.9.0. Totals only; no per-label data.",
+  "ref": "v0.9.0",
+  "git_commit": "4fb236a",
+  "generated_at": "2026-12-05T20:57:44+00:00",
+  "overall": {
+    "tp": 43,
+    "fp": 47,
+    "fn": 148,
+    "precision": 0.4778,
+    "recall": 0.2251,
+    "f1": 0.306
+  },
+  "per_resolution": {
+    "static": {
+      "tp": 42,
+      "fn": 92,
+      "recall": 0.3134,
+      "precision": null,
+      "f1": null
+    },
+    "dynamic": {
+      "tp": 1,
+      "fn": 56,
+      "recall": 0.0175,
+      "precision": null,
+      "f1": null
+    }
+  },
+  "per_detector": {
+    "config": {
+      "tp": 21,
+      "fp": 37,
+      "fn": 0,
+      "precision": 0.3621,
+      "recall": 1.0,
+      "f1": 0.5316
+    },
+    "deps": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "source": {
+      "tp": 20,
+      "fp": 10,
+      "fn": 148,
+      "precision": 0.6667,
+      "recall": 0.119,
+      "f1": 0.202
+    }
+  },
+  "corpus": {
+    "items": 7,
+    "labels": 191,
+    "files": 39
+  },
+  "rules_version": "2026.12.4",
+  "janus_version": "0.9.0"
+}
