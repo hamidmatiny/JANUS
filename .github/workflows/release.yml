@@ -85,13 +85,22 @@ jobs:
           ATTESTATION_URL: ${{ steps.attest.outputs.attestation-url }}
         run: |
           ref="$IMAGE@$DIGEST"
-          platforms=$(docker buildx imagetools inspect "$ref" --format '{{json .Manifest.Manifests}}' \
-            | python3 -c 'import json,sys; print(" ".join(sorted(m["platform"]["os"]+"/"+m["platform"]["architecture"] for m in json.load(sys.stdin) if m.get("platform",{}).get("os")!="unknown")))')
-          echo "platforms: $platforms"
+          rules=$(sed -n 's/^version: *"\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' src/janus/rules/algorithms.yaml)
+          # One line per real platform: "os/arch sha256:...". Each platform is run by its own
+          # manifest digest: pulling the index digest twice for two platforms makes Docker's
+          # containerd store fail with "cannot overwrite digest" (release run 47557489688).
+          docker buildx imagetools inspect "$ref" --format '{{json .Manifest.Manifests}}' \
+            | python3 -c 'import json,sys; [print(m["platform"]["os"]+"/"+m["platform"]["architecture"], m["digest"]) for m in json.load(sys.stdin) if m.get("platform",{}).get("os")!="unknown"]' \
+            | sort > manifests.txt
+          cat manifests.txt
+          platforms=$(cut -d" " -f1 manifests.txt | tr '\n' ' ' | sed 's/ $//')
           test "$platforms" = "linux/amd64 linux/arm64"
-          test "$(docker run --rm --platform linux/amd64 "$ref" --version)" = "janus $VERSION (rules $(sed -n 's/^version: *"\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' src/janus/rules/algorithms.yaml))"
-          test "$(docker run --rm --platform linux/amd64 --entrypoint id "$ref" -u)" = "10001"
-          docker run --rm --platform linux/arm64 "$ref" --version
+          while read -r platform manifest; do
+            img="$IMAGE@$manifest"
+            test "$(docker run --rm --platform "$platform" "$img" --version)" = "janus $VERSION (rules $rules)"
+            test "$(docker run --rm --platform "$platform" --entrypoint id "$img" -u)" = "10001"
+            echo "$platform ok: $(docker run --rm --platform "$platform" "$img" --version)"
+          done < manifests.txt
           {
             echo "### ghcr.io image"
             echo "- \`$ref\`"
