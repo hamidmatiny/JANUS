@@ -190,6 +190,7 @@ class Val:
     # kind "multi": the variable may hold one of these (some assignments or a default branch
     # resolve, others do not, or they differ). Becomes candidate findings (ADR-0022).
     alts: tuple["Val", ...] = ()
+    via: str = ""  # how a multi value was found: "" (assignments) or "table" (ADR-0022)
 
 
 @dataclass(frozen=True, slots=True)
@@ -212,6 +213,12 @@ class _FileAnalysis:
         self.includes: list[str] = []
         self.consts: dict[str, Node] = {}
         self.assigns: dict[str, list[tuple[int | None, Node]]] = {}
+        # Go tables (ADR-0022 fix 3): struct field order, composite-literal values per
+        # field, and variables typed as a local struct per function scope
+        self.struct_fields: dict[str, list[str]] = {}
+        self.embedded: dict[str, list[str]] = {}
+        self.literals: list[Node] = []
+        self.typed_vars: dict[int, dict[str, str]] = {}
         self.fixed: dict[str, Val] = {}
         self.calls: list[Node] = []
         self.refs: list[Node] = []
@@ -240,6 +247,8 @@ class _FileAnalysis:
                 self.refs.append(node)
             self._index_imports(node)
             self._index_consts(node)
+            if self.lang == "go":
+                self._index_go_tables(node)
             stack.extend(reversed(node.children))
         self.calls.sort(key=lambda n: n.start_byte)
         self.refs.sort(key=lambda n: n.start_byte)
@@ -363,6 +372,90 @@ class _FileAnalysis:
             if left is not None and right is not None and left.type == "identifier":
                 self.consts[_text(left)] = right
                 self.assigns.setdefault(_text(left), []).append((_scope_id(node), right))
+
+    def _index_go_tables(self, node: Node) -> None:
+        t = node.type
+        if t == "type_spec":
+            name, body = node.child_by_field_name("name"), node.child_by_field_name("type")
+            if name is None or body is None or body.type != "struct_type":
+                return
+            fields: list[str] = []
+            embedded: list[str] = []
+            for decl in body.named_children[0].named_children if body.named_children else []:
+                if decl.type != "field_declaration":
+                    continue
+                names = [_text(n) for n in decl.children_by_field_name("name")]
+                if not names:  # embedded struct: its fields are promoted
+                    embedded.append(_text(decl.child_by_field_name("type")).lstrip("*"))
+                fields += names or embedded[-1:]
+            self.struct_fields[_text(name)] = fields
+            self.embedded[_text(name)] = embedded
+        elif t == "composite_literal":
+            self.literals.append(node)
+        elif t in ("method_declaration", "function_declaration"):
+            lists = [node.child_by_field_name("receiver"), node.child_by_field_name("parameters")]
+            scope = self.typed_vars.setdefault(node.id, {})
+            for plist in lists:
+                for param in _children(plist):
+                    if param.type != "parameter_declaration":
+                        continue
+                    typ = _text(param.child_by_field_name("type")).lstrip("*")
+                    for n in param.children_by_field_name("name"):
+                        scope[_text(n)] = typ
+
+    def _table(self, typ: str, field: str) -> list[Node]:
+        """Values given to ``typ.field`` by every composite literal of ``typ`` in this file."""
+        order = self.struct_fields.get(typ)
+        if order is not None and field not in order:
+            return []  # declared here without that field
+        out: list[Node] = []
+        for lit in self.literals:
+            if _text(lit.child_by_field_name("type")) != typ:
+                continue
+            elems = _children(lit.child_by_field_name("body"))
+            for i, el in enumerate(elems):
+                if el.type == "keyed_element":
+                    key, val = [*_children(el), None, None][:2]
+                    if key is not None and val is not None and _text(key) == field:
+                        out.append(_children(val)[0] if _children(val) else val)
+                elif (
+                    el.type == "literal_element" and order and i < len(order) and order[i] == field
+                ):
+                    out.append(_children(el)[0] if _children(el) else el)
+        return out
+
+    def _table_value(self, node: Node, depth: int) -> Val | None:
+        """``m.Hash`` (or ``m.Hash.New``) where ``m`` is a local struct-typed variable: the
+        set of values the file's composite literals give that field (ADR-0022 fix 3)."""
+        if self.lang != "go" or node.type != "selector_expression":
+            return None
+        parts = re.sub(r"\s+", "", _text(node)).split(".")
+        if len(parts) < 2:
+            return None
+        cur = node.parent
+        typ: str | None = None
+        while cur is not None and typ is None:
+            if cur.type in ("method_declaration", "function_declaration"):
+                typ = self.typed_vars.get(cur.id, {}).get(parts[0])
+                break
+            cur = cur.parent
+        if typ is None:
+            return None
+        values = self._table(typ, parts[1])
+        for emb in self.embedded.get(typ, []) if not values else []:
+            values += self._table(emb, parts[1])  # promoted from an embedded struct
+        if not values:
+            return None
+        rest = "".join("." + p for p in parts[2:])
+        alts: list[Val] = []
+        for v in values:
+            val = self.value(v, depth + 1)
+            if val.kind == "symbol":
+                alts.append(Val("symbol", val.text + rest))
+            elif val.kind in ("str", "int") and not rest:
+                alts.append(val)
+        alts = list(dict.fromkeys(alts))
+        return Val("multi", alts=tuple(alts), via="table") if alts else None
 
     def _index_c_array(self, node: Node) -> None:
         """``unsigned char key[16];`` → key is 16 bytes of key material."""
@@ -512,6 +605,9 @@ class _FileAnalysis:
         alts = self._default_branches(node, depth)
         if alts is not None:
             return alts
+        table = self._table_value(node, depth)
+        if table is not None:
+            return table
         if t in (
             "attribute",
             "member_expression",
@@ -606,7 +702,11 @@ class _FileAnalysis:
                 if hit is not None:
                     break
             if hit is None:
+                yield from self._table_calls(call, rel)
                 continue
+            fn = call.child_by_field_name("function")
+            if fn is not None:  # crypto.SHA256.New(): the inner constant is not a second finding
+                self.consumed.append((fn.start_byte, fn.end_byte))
             fqn, bound, m = hit
             if bound.library is not None and not self._has_library(bound.library):
                 continue
@@ -619,6 +719,27 @@ class _FileAnalysis:
                 if matched is not None:
                     yield from self._observe(ref, fqn, matched[0], matched[1], rel)
                     break
+
+    def _table_calls(self, call: Node, rel: str) -> Iterator[Observation]:
+        """``m.Hash.New()``: the callee read through a struct table becomes one candidate
+        call per table value (ADR-0022 fix 3)."""
+        fn = call.child_by_field_name("function")
+        table = self._table_value(fn, 0) if fn is not None else None
+        if table is None:
+            return
+        hits: list[tuple[str, BoundRule, re.Match[str] | None]] = []
+        for alt in table.alts:
+            for fqn in self.resolve(alt.text):
+                matched = self.rules.match(self.lang, fqn)
+                if matched is not None:
+                    hits.append((fqn, matched[0], matched[1]))
+                    break
+        if len(hits) != len(table.alts):
+            return  # some table values are not crypto: leave the call alone
+        names = [m.group("name") if m is not None and m.groupdict().get("name")
+                 else (b.rule.algorithm or fqn) for fqn, b, m in hits]  # fmt: skip
+        for fqn, bound, m in hits:
+            yield from self._observe(call, fqn, bound, m, rel, candidate=("table", names))
 
     def _when_holds(self, rule: ApiRule, call: Node) -> bool:
         if rule.when is None:
@@ -635,12 +756,18 @@ class _FileAnalysis:
         return any(inc.startswith(p) for inc in self.includes for p in prefixes)
 
     def _observe(
-        self, call: Node, fqn: str, bound: BoundRule, m: re.Match[str] | None, rel: str
+        self,
+        call: Node,
+        fqn: str,
+        bound: BoundRule,
+        m: re.Match[str] | None,
+        rel: str,
+        candidate: tuple[str, list[str]] | None = None,
     ) -> Iterator[Observation]:
         rule = bound.rule
         pos, kw = self.args(call)
         dynamic = False
-        candidate_of: str | None = None  # resolved_by, for candidate findings (ADR-0022)
+        candidate_of: str | None = candidate[0] if candidate else None  # ADR-0022 resolved_by
         names: list[_Name]
         if rule.algorithm is not None:
             names = [_Name(rule.algorithm)]
@@ -655,7 +782,7 @@ class _FileAnalysis:
                 else []
             )
             if alts:
-                candidate_of = "assignments"
+                candidate_of = v.via or "assignments" if v is not None else "assignments"
                 names = []
                 for a in alts:
                     text = a.text if a.kind != "int" else str(a.num)
@@ -688,10 +815,11 @@ class _FileAnalysis:
         line = self.lines[row] if row < len(self.lines) else ""
         props = {"api": fqn, "language": self.dialect}
         if candidate_of is not None:
+            listed = candidate[1] if candidate else [n.name for n in names]
             props |= {
                 "evidence_kind": "candidate",
                 "resolved_by": candidate_of,
-                "candidates": ",".join(dict.fromkeys(n.name for n in names)),
+                "candidates": ",".join(dict.fromkeys(listed)),
             }
         for i, n in enumerate(names):
             yield Observation(

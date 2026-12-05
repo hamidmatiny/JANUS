@@ -363,6 +363,8 @@ languages:
         - call_regex: '^crypto\.(?P<name>MD4|MD5|SHA1|SHA224|SHA256|SHA384|SHA512|SHA512_224|SHA512_256|SHA3_224|SHA3_256|SHA3_384|SHA3_512|RIPEMD160|BLAKE2s_256|BLAKE2b_256|BLAKE2b_384|BLAKE2b_512)$'
           reference: true
           primitive: hash
+        - call_regex: '^crypto\.(?P<name>MD4|MD5|SHA1|SHA224|SHA256|SHA384|SHA512|SHA512_224|SHA512_256|SHA3_224|SHA3_256|SHA3_384|SHA3_512|RIPEMD160|BLAKE2s_256|BLAKE2b_256|BLAKE2b_384|BLAKE2b_512)\.New$'
+          primitive: hash  # crypto.Hash.New() method (pkg.go.dev/crypto#Hash.New)
 
     - source: "Go crypto/tls exported constants (pkg.go.dev/crypto/tls#pkg-constants)"
       rules:  # `reference: true` = matched as a constant reference, e.g. in tls.Config{...}

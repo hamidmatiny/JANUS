@@ -425,6 +425,27 @@ M = [
         '        possible = ""',
         ["tests/test_constant_propagation.py::test_candidates_are_shown_as_possible_everywhere"],
     ),
+    (
+        "M52 source: Go table call reported as a confirmed finding",
+        "src/janus/detectors/source/detector.py",
+        'candidate=("table", names)',
+        "candidate=None",
+        ["tests/test_go_tables.py::test_positional_and_keyed_literals_feed_the_field"],
+    ),
+    (
+        "M53 source: promoted field of an embedded struct ignored",
+        "src/janus/detectors/source/detector.py",
+        "            values += self._table(emb, parts[1])",
+        "            values += []",
+        ["tests/test_go_tables.py::test_promoted_field_of_an_embedded_struct"],
+    ),
+    (
+        "M54 source: constant inside a matched callee reported twice",
+        "src/janus/detectors/source/detector.py",
+        "                self.consumed.append((fn.start_byte, fn.end_byte))",
+        "                pass",
+        ["tests/test_go_tables.py::test_literal_hash_new_call_is_one_finding"],
+    ),
 ]
 
 
