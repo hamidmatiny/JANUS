@@ -13,8 +13,8 @@ import (
 )
 
 func Verifiers(pub *rsa.PublicKey, priv *rsa.PrivateKey, ep *ecdsa.PublicKey, digest, sig, msg []byte) {
-	_ = rsa.VerifyPKCS1v15(pub, crypto.SHA384, digest, sig) // expect: rsa
-	_ = rsa.VerifyPSS(pub, crypto.SHA512, digest, sig, nil) // expect: rsa
+	_ = rsa.VerifyPKCS1v15(pub, crypto.SHA384, digest, sig) // expect: rsa, sha384
+	_ = rsa.VerifyPSS(pub, crypto.SHA512, digest, sig, nil) // expect: rsa, sha512
 	_, _ = rsa.DecryptOAEP(nil, rand.Reader, priv, msg, nil) // expect: rsa
 	_, _ = rsa.DecryptPKCS1v15(rand.Reader, priv, msg)       // expect: rsa
 	_ = ecdsa.VerifyASN1(ep, digest, sig)                    // expect: ecdsa

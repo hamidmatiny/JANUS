@@ -212,6 +212,9 @@ class _FileAnalysis:
         self.calls: list[Node] = []
         self.refs: list[Node] = []
         self.by_callee: dict[str, list[Node]] = {}
+        # byte ranges of arguments a matched rule already read its name from: a constant
+        # reference inside one (hmac.New(crypto.SHA256.New, k)) is not reported twice
+        self.consumed: list[tuple[int, int]] = []
         root = _parser(dialect).parse(source).root_node
         self._index(root)
 
@@ -551,6 +554,8 @@ class _FileAnalysis:
                 continue
             yield from self._observe(call, fqn, bound, m, rel)
         for ref in self.refs:
+            if any(a <= ref.start_byte and ref.end_byte <= b for a, b in self.consumed):
+                continue
             for fqn in self.resolve(re.sub(r"\s+", "", _text(ref))):
                 matched = self.rules.match(self.lang, fqn, reference=True)
                 if matched is not None:
@@ -583,6 +588,7 @@ class _FileAnalysis:
         elif m is not None and m.groupdict().get("name"):
             names = [_Name(m.group("name"))]
         elif rule.name is not None:
+            self._consume(rule.name, pos, kw)
             v = self._spec_value(rule.name, call, fqn, pos, kw)
             if v is None or v.kind not in ("str", "symbol", "int"):
                 dynamic = True
@@ -626,6 +632,15 @@ class _FileAnalysis:
                 evidence=evidence(line),
                 confidence=0.5 if dynamic else 1.0,
             )
+
+    def _consume(self, spec: ArgSpec, pos: list[Node], kw: dict[str, Node]) -> None:
+        node: Node | None = None
+        if spec.kwarg is not None and spec.kwarg in kw:
+            node = kw[spec.kwarg]
+        elif spec.arg is not None and -len(pos) <= spec.arg < len(pos):
+            node = pos[spec.arg]
+        if node is not None:
+            self.consumed.append((node.start_byte, node.end_byte))
 
     def _spec_value(
         self, spec: ArgSpec, call: Node, fqn: str, pos: list[Node], kw: dict[str, Node]

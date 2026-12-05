@@ -342,6 +342,26 @@ M = [
             "[source/c/openssl3_names.c]"
         ],
     ),
+    (
+        "M41 source: reference inside a consumed argument reported twice",
+        "src/janus/detectors/source/detector.py",
+        "            if any(a <= ref.start_byte and ref.end_byte <= b for a, b in self.consumed):",
+        "            if False:",
+        [
+            "tests/test_detector_source.py::test_usage_fixture_matches_markers_exactly"
+            "[source/go/hash_constants.go]"
+        ],
+    ),
+    (
+        "M42 rules: Go crypto.Hash constants not recognised",
+        "src/janus/rules/source_apis.yaml",
+        "        - call_regex: '^crypto\\.(?P<name>MD4|",
+        "        - call_regex: '^cryptoX\\.(?P<name>MD4|",
+        [
+            "tests/test_detector_source.py::test_usage_fixture_matches_markers_exactly"
+            "[source/go/hash_constants.go]"
+        ],
+    ),
 ]
 
 
