@@ -23,7 +23,7 @@
 # usage_contexts: calls whose ARGUMENTS re-type a nested hash observation, e.g.
 #   PBKDF2HMAC(algorithm=hashes.SHA1()) -> sha1 used as kdf; HMAC(EVP_sha1(), ...) -> mac.
 schema_version: 1
-version: "2026.12.4"
+version: "2026.12.5"
 
 c_libraries:
   openssl: ["openssl/"]

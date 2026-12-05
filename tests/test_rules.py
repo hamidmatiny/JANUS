@@ -235,3 +235,25 @@ def test_usage_rules_targets_validated(usage_rules: dict[str, str], message: str
     bar = _rule(id="bar", name="Bar", usage_rules={"signature": "foo"})
     with pytest.raises(ValueError, match=message):
         RuleSet.model_validate(_ruleset(_rule(usage_rules=usage_rules), bar))
+
+
+def test_national_block_ciphers_have_sourced_entries() -> None:
+    """Policy 2026.12.5: ARIA, SEED, LEA, Kuznyechik and Magma (Phase 9 fix 11)."""
+    from janus.core.classifier import default_classifier
+
+    clf = default_classifier()
+    expected = {
+        ("ARIA-256-CBC", None): ("aria", "PQC_SAFE"),
+        ("aria-128-gcm", None): ("aria", "QUANTUM_WEAKENED"),
+        ("SEED-CBC", None): ("seed", "QUANTUM_WEAKENED"),
+        ("LEA", 192): ("lea", "QUANTUM_WEAKENED"),
+        ("kuznyechik", None): ("kuznyechik", "PQC_SAFE"),
+        ("GOST 28147-89", None): ("magma", "BROKEN_CLASSICAL"),
+    }
+    for (name, ks), (rid, risk) in expected.items():
+        c = clf.classify(name, key_size=ks)
+        assert (c.rule_id, c.quantum_risk.value) == (rid, risk), name
+        assert not c.cnsa2_compliant
+    entries = {e.id: e for e in load_ruleset().algorithms}
+    for rid in ("aria", "seed", "lea", "kuznyechik", "magma"):
+        assert re.search(r"RFC \d{4}|ISO/IEC \d+", entries[rid].source), rid

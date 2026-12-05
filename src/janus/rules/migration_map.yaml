@@ -78,7 +78,7 @@ entries:
     transition: "Re-key with 256-bit keys; keep the mode, prefer GCM"
     effort: low
     source: "[CNSA2] symmetric: AES-256."
-  - match: {rule_ids: [des, 3des, rc2, rc4, blowfish, idea, cast5, camellia, sm4]}
+  - match: {rule_ids: [des, 3des, rc2, rc4, blowfish, idea, cast5, camellia, sm4, aria, seed, lea, kuznyechik, magma]}
     replacement: "AES-256 (GCM)"
     transition: "Replace the cipher; re-encrypt data at rest"
     effort: medium

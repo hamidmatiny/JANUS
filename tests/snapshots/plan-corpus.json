@@ -3477,7 +3477,7 @@
     "years_to_crqc": 10.0
   },
   "risk_model_version": "2026.12.0",
-  "rules_version": "2026.12.4",
+  "rules_version": "2026.12.5",
   "schema_version": 1,
   "summary": {
     "findings_in_plan": 94,

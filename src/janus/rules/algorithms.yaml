@@ -18,8 +18,8 @@
 #   [131A]   NIST SP 800-131A Rev. 2, Transitioning the Use of Cryptographic Algorithms and Key Lengths
 #   [IR8547] NIST IR 8547 (ipd), Transition to Post-Quantum Cryptography Standards
 schema_version: 1
-version: "2026.12.4"
-updated: 2026-12-04
+version: "2026.12.5"
+updated: 2026-12-05
 
 usage_names:
   hash:
@@ -362,6 +362,69 @@ algorithms:
         note: "256-bit key resists Grover, but Camellia is not a CNSA 2.0 algorithm."
     replacement: "AES-256"
     source: "RFC 3713 / ISO/IEC 18033-3; not part of CNSA 2.0."
+
+  - id: aria
+    name: ARIA
+    primitive: block-cipher
+    quantum_risk: UNKNOWN
+    cnsa2_compliant: false
+    aliases: [aria]
+    patterns: ['^aria-?(?P<key_size>128|192|256)?(?:-(?P<mode>ecb|cbc|ctr|gcm|ccm|cfb|cfb1|cfb8|ofb))?$']
+    overrides:
+      - when: {key_size_in: [128, 192]}
+        quantum_risk: QUANTUM_WEAKENED
+        note: "Grover reduces a 128/192-bit key to ~64/96-bit quantum security."
+      - when: {key_size_in: [256]}
+        quantum_risk: PQC_SAFE
+        note: "256-bit key resists Grover, but ARIA is not a CNSA 2.0 algorithm."
+    replacement: "AES-256"
+    source: "RFC 5794 (ARIA, Korean standard KS X 1213); 128-bit block, 128/192/256-bit keys; not part of CNSA 2.0."
+
+  - id: seed
+    name: SEED
+    primitive: block-cipher
+    quantum_risk: QUANTUM_WEAKENED
+    cnsa2_compliant: false
+    aliases: [seed]
+    patterns: ['^seed-(?P<mode>ecb|cbc|cfb|ofb)$']
+    replacement: "AES-256"
+    source: "RFC 4269 (SEED, Korean standard TTAS.KO-12.0004); fixed 128-bit key -> ~64-bit security under Grover."
+
+  - id: lea
+    name: LEA
+    primitive: block-cipher
+    quantum_risk: UNKNOWN
+    cnsa2_compliant: false
+    aliases: [lea]
+    patterns: ['^lea-?(?P<key_size>128|192|256)?(?:-(?P<mode>ecb|cbc|ctr|gcm|ccm|cfb|ofb))?$']
+    overrides:
+      - when: {key_size_in: [128, 192]}
+        quantum_risk: QUANTUM_WEAKENED
+      - when: {key_size_in: [256]}
+        quantum_risk: PQC_SAFE
+        note: "256-bit key resists Grover, but LEA is not a CNSA 2.0 algorithm."
+    replacement: "AES-256"
+    source: "ISO/IEC 29192-2:2019 and KS X 3246 (LEA); 128-bit block, 128/192/256-bit keys; not part of CNSA 2.0."
+
+  - id: kuznyechik
+    name: Kuznyechik (GOST R 34.12-2015, 128-bit block)
+    primitive: block-cipher
+    quantum_risk: PQC_SAFE
+    cnsa2_compliant: false
+    aliases: [kuznyechik, grasshopper, gost-kuznyechik, kuznyechik-ctr-acpkm, kuznyechik-mgm,
+              kuznyechik-cbc, kuznyechik-ctr, kuznyechik-ofb, kuznyechik-cfb, kuznyechik-ecb]
+    replacement: "AES-256"
+    source: "RFC 7801 (GOST R 34.12-2015: Block Cipher Kuznyechik); fixed 256-bit key, 128-bit block; resists Grover but is not a CNSA 2.0 algorithm."
+
+  - id: magma
+    name: Magma / GOST 28147-89 (64-bit block)
+    primitive: block-cipher
+    quantum_risk: BROKEN_CLASSICAL
+    cnsa2_compliant: false
+    aliases: [magma, gost28147, gost-28147, gost-28147-89, gost28147-89, gost89, gost-89,
+              magma-ctr-acpkm, magma-mgm, magma-cbc, magma-ctr, magma-ecb]
+    replacement: "AES-256"
+    source: "RFC 8891 (GOST R 34.12-2015: Block Cipher Magma) and RFC 5830 (GOST 28147-89); 64-bit block cipher, Sweet32 (CVE-2016-2183) birthday bound, as for Blowfish/IDEA/CAST5."
 
   - id: sm4
     name: SM4
