@@ -2,7 +2,7 @@
 # BEFORE JANUS ran on any v2 file. Files: see sources.yaml (pinned commit + SHA-256).
 schema_version: 1
 item: c-openssl-demos
-policy_version: 2026.12.4
+policy_version: 2026.12.5
 description: 'OpenSSL demos/: EVP fetch-by-name, OSSL_PARAM-selected digests, keys
   loaded from DER headers.'
 clean_files: []
@@ -27,23 +27,19 @@ labels:
   detector: source
   file: demos/cipher/ariacbc.c
   line: 72
-  name: aria
+  rule_id: aria
   key_size: 256
-  risk: UNKNOWN
+  risk: PQC_SAFE
   anchor: '"ARIA-256-CBC"'
-  tags:
-  - no-rule
   note: ARIA-256-CBC
 - id: c-openssl-demos-04
   detector: source
   file: demos/cipher/ariacbc.c
   line: 127
-  name: aria
+  rule_id: aria
   key_size: 256
-  risk: UNKNOWN
+  risk: PQC_SAFE
   anchor: '"ARIA-256-CBC"'
-  tags:
-  - no-rule
   note: ARIA-256-CBC
 - id: c-openssl-demos-05
   detector: source
