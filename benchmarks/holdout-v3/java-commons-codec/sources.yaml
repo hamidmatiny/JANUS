@@ -10,6 +10,10 @@ files:
   sha256: a8be02eefa62d53d0e02bb060490b5c9602a6ea08c7d7b7b131d9d0afacc5c18
 - path: src/main/java/org/apache/commons/codec/digest/HmacAlgorithms.java
   sha256: 6b98ced611af4cacda3010627f4cdd898b5164dc78f7d88462de6a0bc95e0359
+- path: src/main/java/org/apache/commons/codec/digest/DigestUtils.java
+  sha256: 427fa77411e7a0ea7798151b199aa17892b7f1043ad7d26baf566d2d97e36347
+- path: src/main/java/org/apache/commons/codec/digest/HmacUtils.java
+  sha256: 45662784eb7a60770beffe0b0b7255835e4a024caa1b23e3697c5eb915839cf1
 - path: src/main/java/org/apache/commons/codec/digest/Md5Crypt.java
   sha256: fa779456b25d2d36a6c464e200e106c2fa8e94a45dc608844ceb04407ea90747
 - path: src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java

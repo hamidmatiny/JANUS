@@ -207,163 +207,439 @@ labels:
   - constant
 - id: java-commons-codec-22
   detector: source
-  file: src/main/java/org/apache/commons/codec/digest/Md5Crypt.java
-  line: 58
-  rule_id: md5
+  file: src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java
+  line: 244
+  rule_id: sha256
   usage: kdf
-  risk: BROKEN_CLASSICAL
-  anchor: '"$apr1$"'
+  risk: QUANTUM_WEAKENED
+  anchor: DigestUtils.getDigest(algorithm)
   tags:
-  - constant
-  note: Apache MD5-crypt prefix
+  - dynamic
+  - cross-function
 - id: java-commons-codec-23
   detector: source
-  file: src/main/java/org/apache/commons/codec/digest/Md5Crypt.java
-  line: 64
-  rule_id: md5
+  file: src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java
+  line: 244
+  rule_id: sha512
   usage: kdf
-  risk: BROKEN_CLASSICAL
-  anchor: '"$1$"'
+  risk: PQC_SAFE
+  anchor: DigestUtils.getDigest(algorithm)
   tags:
-  - constant
-  note: MD5-crypt prefix
+  - dynamic
+  - cross-function
 - id: java-commons-codec-24
   detector: source
-  file: src/main/java/org/apache/commons/codec/digest/Md5Crypt.java
-  line: 259
-  rule_id: md5
+  file: src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java
+  line: 272
+  rule_id: sha256
   usage: kdf
-  risk: BROKEN_CLASSICAL
-  anchor: DigestUtils.getMd5Digest()
+  risk: QUANTUM_WEAKENED
+  anchor: DigestUtils.getDigest(algorithm)
   tags:
+  - dynamic
   - cross-function
 - id: java-commons-codec-25
   detector: source
-  file: src/main/java/org/apache/commons/codec/digest/Md5Crypt.java
-  line: 275
-  rule_id: md5
+  file: src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java
+  line: 272
+  rule_id: sha512
   usage: kdf
-  risk: BROKEN_CLASSICAL
-  anchor: DigestUtils.getMd5Digest()
+  risk: PQC_SAFE
+  anchor: DigestUtils.getDigest(algorithm)
   tags:
+  - dynamic
   - cross-function
 - id: java-commons-codec-26
   detector: source
-  file: src/main/java/org/apache/commons/codec/digest/Md5Crypt.java
-  line: 312
-  rule_id: md5
-  usage: kdf
+  file: src/main/java/org/apache/commons/codec/digest/DigestUtils.java
+  line: 196
+  rule_id: md2
   risk: BROKEN_CLASSICAL
-  anchor: DigestUtils.getMd5Digest()
+  anchor: getDigest(MessageDigestAlgorithms.MD2)
   tags:
-  - cross-function
+  - constant
+  note: 'fixed-algorithm getter: the innermost point where the algorithm is fixed;
+    MessageDigest.getInstance(algorithm) at 221 is reached by the public getDigest(String)
+    (unbounded) and gets no label'
 - id: java-commons-codec-27
   detector: source
-  file: src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java
-  line: 80
-  rule_id: sha256
-  usage: kdf
-  risk: QUANTUM_WEAKENED
-  anchor: '"$5$"'
+  file: src/main/java/org/apache/commons/codec/digest/DigestUtils.java
+  line: 207
+  rule_id: md5
+  risk: BROKEN_CLASSICAL
+  anchor: getDigest(MessageDigestAlgorithms.MD5)
   tags:
   - constant
-  note: SHA-256-crypt prefix
+  note: 'fixed-algorithm getter: the innermost point where the algorithm is fixed;
+    MessageDigest.getInstance(algorithm) at 221 is reached by the public getDigest(String)
+    (unbounded) and gets no label'
 - id: java-commons-codec-28
   detector: source
-  file: src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java
-  line: 86
-  rule_id: sha512
-  usage: kdf
-  risk: PQC_SAFE
-  anchor: '"$6$"'
+  file: src/main/java/org/apache/commons/codec/digest/DigestUtils.java
+  line: 233
+  rule_id: sha1
+  risk: BROKEN_CLASSICAL
+  anchor: getDigest(MessageDigestAlgorithms.SHA_1)
   tags:
   - constant
-  note: SHA-512-crypt prefix
+  note: 'fixed-algorithm getter: the innermost point where the algorithm is fixed;
+    MessageDigest.getInstance(algorithm) at 221 is reached by the public getDigest(String)
+    (unbounded) and gets no label'
 - id: java-commons-codec-29
   detector: source
-  file: src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java
-  line: 162
+  file: src/main/java/org/apache/commons/codec/digest/DigestUtils.java
+  line: 244
   rule_id: sha256
-  usage: kdf
   risk: QUANTUM_WEAKENED
-  anchor: MessageDigestAlgorithms.SHA_256
+  anchor: getDigest(MessageDigestAlgorithms.SHA_256)
   tags:
   - constant
+  note: 'fixed-algorithm getter: the innermost point where the algorithm is fixed;
+    MessageDigest.getInstance(algorithm) at 221 is reached by the public getDigest(String)
+    (unbounded) and gets no label'
 - id: java-commons-codec-30
   detector: source
-  file: src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java
-  line: 184
-  rule_id: sha256
-  usage: kdf
+  file: src/main/java/org/apache/commons/codec/digest/DigestUtils.java
+  line: 256
+  rule_id: sha3-224
   risk: QUANTUM_WEAKENED
-  anchor: MessageDigestAlgorithms.SHA_256
+  anchor: getDigest(MessageDigestAlgorithms.SHA3_224)
   tags:
   - constant
+  note: 'fixed-algorithm getter: the innermost point where the algorithm is fixed;
+    MessageDigest.getInstance(algorithm) at 221 is reached by the public getDigest(String)
+    (unbounded) and gets no label'
 - id: java-commons-codec-31
   detector: source
-  file: src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java
-  line: 632
-  rule_id: sha512
-  usage: kdf
-  risk: PQC_SAFE
-  anchor: MessageDigestAlgorithms.SHA_512
+  file: src/main/java/org/apache/commons/codec/digest/DigestUtils.java
+  line: 268
+  rule_id: sha3-256
+  risk: QUANTUM_WEAKENED
+  anchor: getDigest(MessageDigestAlgorithms.SHA3_256)
   tags:
   - constant
+  note: 'fixed-algorithm getter: the innermost point where the algorithm is fixed;
+    MessageDigest.getInstance(algorithm) at 221 is reached by the public getDigest(String)
+    (unbounded) and gets no label'
 - id: java-commons-codec-32
   detector: source
-  file: src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java
-  line: 654
-  rule_id: sha512
-  usage: kdf
+  file: src/main/java/org/apache/commons/codec/digest/DigestUtils.java
+  line: 280
+  rule_id: sha3-384
   risk: PQC_SAFE
-  anchor: MessageDigestAlgorithms.SHA_512
+  anchor: getDigest(MessageDigestAlgorithms.SHA3_384)
   tags:
   - constant
+  note: 'fixed-algorithm getter: the innermost point where the algorithm is fixed;
+    MessageDigest.getInstance(algorithm) at 221 is reached by the public getDigest(String)
+    (unbounded) and gets no label'
 - id: java-commons-codec-33
   detector: source
-  file: src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java
-  line: 244
-  rule_id: sha256
-  usage: kdf
-  risk: QUANTUM_WEAKENED
-  anchor: DigestUtils.getDigest(algorithm)
+  file: src/main/java/org/apache/commons/codec/digest/DigestUtils.java
+  line: 292
+  rule_id: sha3-512
+  risk: PQC_SAFE
+  anchor: getDigest(MessageDigestAlgorithms.SHA3_512)
   tags:
-  - dynamic
-  - cross-function
+  - constant
+  note: 'fixed-algorithm getter: the innermost point where the algorithm is fixed;
+    MessageDigest.getInstance(algorithm) at 221 is reached by the public getDigest(String)
+    (unbounded) and gets no label'
 - id: java-commons-codec-34
   detector: source
-  file: src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java
-  line: 244
-  rule_id: sha512
-  usage: kdf
+  file: src/main/java/org/apache/commons/codec/digest/DigestUtils.java
+  line: 303
+  rule_id: sha384
   risk: PQC_SAFE
-  anchor: DigestUtils.getDigest(algorithm)
+  anchor: getDigest(MessageDigestAlgorithms.SHA_384)
   tags:
-  - dynamic
-  - cross-function
+  - constant
+  note: 'fixed-algorithm getter: the innermost point where the algorithm is fixed;
+    MessageDigest.getInstance(algorithm) at 221 is reached by the public getDigest(String)
+    (unbounded) and gets no label'
 - id: java-commons-codec-35
   detector: source
-  file: src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java
-  line: 272
-  rule_id: sha256
-  usage: kdf
+  file: src/main/java/org/apache/commons/codec/digest/DigestUtils.java
+  line: 314
+  rule_id: sha512-t
   risk: QUANTUM_WEAKENED
-  anchor: DigestUtils.getDigest(algorithm)
+  anchor: getDigest(MessageDigestAlgorithms.SHA_512_224)
   tags:
-  - dynamic
-  - cross-function
+  - constant
+  note: 'fixed-algorithm getter: the innermost point where the algorithm is fixed;
+    MessageDigest.getInstance(algorithm) at 221 is reached by the public getDigest(String)
+    (unbounded) and gets no label'
 - id: java-commons-codec-36
   detector: source
-  file: src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java
-  line: 272
+  file: src/main/java/org/apache/commons/codec/digest/DigestUtils.java
+  line: 325
+  rule_id: sha512-t
+  risk: QUANTUM_WEAKENED
+  anchor: getDigest(MessageDigestAlgorithms.SHA_512_256)
+  tags:
+  - constant
+  note: 'fixed-algorithm getter: the innermost point where the algorithm is fixed;
+    MessageDigest.getInstance(algorithm) at 221 is reached by the public getDigest(String)
+    (unbounded) and gets no label'
+- id: java-commons-codec-37
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/DigestUtils.java
+  line: 336
   rule_id: sha512
-  usage: kdf
   risk: PQC_SAFE
-  anchor: DigestUtils.getDigest(algorithm)
+  anchor: getDigest(MessageDigestAlgorithms.SHA_512)
+  tags:
+  - constant
+  note: 'fixed-algorithm getter: the innermost point where the algorithm is fixed;
+    MessageDigest.getInstance(algorithm) at 221 is reached by the public getDigest(String)
+    (unbounded) and gets no label'
+- id: java-commons-codec-38
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/DigestUtils.java
+  line: 364
+  rule_id: shake128
+  risk: QUANTUM_WEAKENED
+  anchor: getDigest(MessageDigestAlgorithms.SHAKE128_256)
+  tags:
+  - constant
+  note: 'fixed-algorithm getter: the innermost point where the algorithm is fixed;
+    MessageDigest.getInstance(algorithm) at 221 is reached by the public getDigest(String)
+    (unbounded) and gets no label'
+- id: java-commons-codec-39
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/DigestUtils.java
+  line: 380
+  rule_id: shake256
+  risk: PQC_SAFE
+  anchor: getDigest(MessageDigestAlgorithms.SHAKE256_512)
+  tags:
+  - constant
+  note: 'fixed-algorithm getter: the innermost point where the algorithm is fixed;
+    MessageDigest.getInstance(algorithm) at 221 is reached by the public getDigest(String)
+    (unbounded) and gets no label'
+- id: java-commons-codec-40
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/HmacUtils.java
+  line: 166
+  rule_id: md5
+  usage: mac
+  risk: BROKEN_CLASSICAL
+  anchor: getInitializedMac(algorithm.getName(), key)
   tags:
   - dynamic
   - cross-function
-- id: java-commons-codec-37
+  note: 'HmacAlgorithms enum: bounded to its 6 values; Mac.getInstance at 187 is also
+    reached by getInitializedMac(String) (unbounded) and gets no label'
+- id: java-commons-codec-41
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/HmacUtils.java
+  line: 166
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: getInitializedMac(algorithm.getName(), key)
+  tags:
+  - dynamic
+  - cross-function
+  note: 'HmacAlgorithms enum: bounded to its 6 values; Mac.getInstance at 187 is also
+    reached by getInitializedMac(String) (unbounded) and gets no label'
+- id: java-commons-codec-42
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/HmacUtils.java
+  line: 166
+  rule_id: sha224
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: getInitializedMac(algorithm.getName(), key)
+  tags:
+  - dynamic
+  - cross-function
+  note: 'HmacAlgorithms enum: bounded to its 6 values; Mac.getInstance at 187 is also
+    reached by getInitializedMac(String) (unbounded) and gets no label'
+- id: java-commons-codec-43
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/HmacUtils.java
+  line: 166
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: getInitializedMac(algorithm.getName(), key)
+  tags:
+  - dynamic
+  - cross-function
+  note: 'HmacAlgorithms enum: bounded to its 6 values; Mac.getInstance at 187 is also
+    reached by getInitializedMac(String) (unbounded) and gets no label'
+- id: java-commons-codec-44
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/HmacUtils.java
+  line: 166
+  rule_id: sha384
+  usage: mac
+  risk: PQC_SAFE
+  anchor: getInitializedMac(algorithm.getName(), key)
+  tags:
+  - dynamic
+  - cross-function
+  note: 'HmacAlgorithms enum: bounded to its 6 values; Mac.getInstance at 187 is also
+    reached by getInitializedMac(String) (unbounded) and gets no label'
+- id: java-commons-codec-45
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/HmacUtils.java
+  line: 166
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: getInitializedMac(algorithm.getName(), key)
+  tags:
+  - dynamic
+  - cross-function
+  note: 'HmacAlgorithms enum: bounded to its 6 values; Mac.getInstance at 187 is also
+    reached by getInitializedMac(String) (unbounded) and gets no label'
+- id: java-commons-codec-46
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/HmacUtils.java
+  line: 733
+  rule_id: md5
+  usage: mac
+  risk: BROKEN_CLASSICAL
+  anchor: this(algorithm.getName(), key)
+  tags:
+  - dynamic
+  - cross-function
+  note: 'HmacAlgorithms enum constructor: bounded to its 6 values'
+- id: java-commons-codec-47
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/HmacUtils.java
+  line: 733
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: this(algorithm.getName(), key)
+  tags:
+  - dynamic
+  - cross-function
+  note: 'HmacAlgorithms enum constructor: bounded to its 6 values'
+- id: java-commons-codec-48
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/HmacUtils.java
+  line: 733
+  rule_id: sha224
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: this(algorithm.getName(), key)
+  tags:
+  - dynamic
+  - cross-function
+  note: 'HmacAlgorithms enum constructor: bounded to its 6 values'
+- id: java-commons-codec-49
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/HmacUtils.java
+  line: 733
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: this(algorithm.getName(), key)
+  tags:
+  - dynamic
+  - cross-function
+  note: 'HmacAlgorithms enum constructor: bounded to its 6 values'
+- id: java-commons-codec-50
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/HmacUtils.java
+  line: 733
+  rule_id: sha384
+  usage: mac
+  risk: PQC_SAFE
+  anchor: this(algorithm.getName(), key)
+  tags:
+  - dynamic
+  - cross-function
+  note: 'HmacAlgorithms enum constructor: bounded to its 6 values'
+- id: java-commons-codec-51
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/HmacUtils.java
+  line: 733
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: this(algorithm.getName(), key)
+  tags:
+  - dynamic
+  - cross-function
+  note: 'HmacAlgorithms enum constructor: bounded to its 6 values'
+- id: java-commons-codec-52
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/HmacUtils.java
+  line: 745
+  rule_id: md5
+  usage: mac
+  risk: BROKEN_CLASSICAL
+  anchor: this(algorithm.getName(), StringUtils.getBytesUtf8(key))
+  tags:
+  - dynamic
+  - cross-function
+  note: 'HmacAlgorithms enum constructor: bounded to its 6 values'
+- id: java-commons-codec-53
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/HmacUtils.java
+  line: 745
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: this(algorithm.getName(), StringUtils.getBytesUtf8(key))
+  tags:
+  - dynamic
+  - cross-function
+  note: 'HmacAlgorithms enum constructor: bounded to its 6 values'
+- id: java-commons-codec-54
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/HmacUtils.java
+  line: 745
+  rule_id: sha224
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: this(algorithm.getName(), StringUtils.getBytesUtf8(key))
+  tags:
+  - dynamic
+  - cross-function
+  note: 'HmacAlgorithms enum constructor: bounded to its 6 values'
+- id: java-commons-codec-55
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/HmacUtils.java
+  line: 745
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: this(algorithm.getName(), StringUtils.getBytesUtf8(key))
+  tags:
+  - dynamic
+  - cross-function
+  note: 'HmacAlgorithms enum constructor: bounded to its 6 values'
+- id: java-commons-codec-56
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/HmacUtils.java
+  line: 745
+  rule_id: sha384
+  usage: mac
+  risk: PQC_SAFE
+  anchor: this(algorithm.getName(), StringUtils.getBytesUtf8(key))
+  tags:
+  - dynamic
+  - cross-function
+  note: 'HmacAlgorithms enum constructor: bounded to its 6 values'
+- id: java-commons-codec-57
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/HmacUtils.java
+  line: 745
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: this(algorithm.getName(), StringUtils.getBytesUtf8(key))
+  tags:
+  - dynamic
+  - cross-function
+  note: 'HmacAlgorithms enum constructor: bounded to its 6 values'
+- id: java-commons-codec-58
   detector: source
   file: src/main/java/org/apache/commons/codec/digest/UnixCrypt.java
   line: 269

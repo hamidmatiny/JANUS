@@ -1,6 +1,6 @@
 # ADR-0020: The 1.0.0 release gate
 
-- Status: proposed (criteria to be confirmed by the user at Phase 9 Stop 1)
+- Status: accepted (criteria approved as proposed at Phase 9 Stop 1, 2026-12-05)
 - Date: 2026-12-05
 
 ## Context

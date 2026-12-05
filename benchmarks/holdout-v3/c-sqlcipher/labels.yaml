@@ -317,14 +317,6 @@ labels:
 - id: c-sqlcipher-33
   detector: source
   file: src/crypto_libtomcrypt.c
-  line: 294
-  rule_id: aes
-  key_size: 256
-  risk: PQC_SAFE
-  anchor: '"aes-256-cbc"'
-- id: c-sqlcipher-34
-  detector: source
-  file: src/crypto_libtomcrypt.c
   line: 311
   rule_id: aes
   key_size: 256
@@ -333,7 +325,7 @@ labels:
   tags:
   - constant
   - cross-statement
-- id: c-sqlcipher-35
+- id: c-sqlcipher-34
   detector: source
   file: src/crypto_cc.c
   line: 93
@@ -341,7 +333,7 @@ labels:
   usage: mac
   risk: QUANTUM_WEAKENED
   anchor: kCCHmacAlgSHA1
-- id: c-sqlcipher-36
+- id: c-sqlcipher-35
   detector: source
   file: src/crypto_cc.c
   line: 96
@@ -349,7 +341,7 @@ labels:
   usage: mac
   risk: QUANTUM_WEAKENED
   anchor: kCCHmacAlgSHA256
-- id: c-sqlcipher-37
+- id: c-sqlcipher-36
   detector: source
   file: src/crypto_cc.c
   line: 99
@@ -357,7 +349,7 @@ labels:
   usage: mac
   risk: PQC_SAFE
   anchor: kCCHmacAlgSHA512
-- id: c-sqlcipher-38
+- id: c-sqlcipher-37
   detector: source
   file: src/crypto_cc.c
   line: 119
@@ -366,7 +358,7 @@ labels:
   anchor: kCCPBKDF2
   tags:
   - no-rule
-- id: c-sqlcipher-39
+- id: c-sqlcipher-38
   detector: source
   file: src/crypto_cc.c
   line: 119
@@ -374,7 +366,7 @@ labels:
   usage: kdf
   risk: QUANTUM_WEAKENED
   anchor: kCCPRFHmacAlgSHA1
-- id: c-sqlcipher-40
+- id: c-sqlcipher-39
   detector: source
   file: src/crypto_cc.c
   line: 122
@@ -383,7 +375,7 @@ labels:
   anchor: kCCPBKDF2
   tags:
   - no-rule
-- id: c-sqlcipher-41
+- id: c-sqlcipher-40
   detector: source
   file: src/crypto_cc.c
   line: 122
@@ -391,7 +383,7 @@ labels:
   usage: kdf
   risk: QUANTUM_WEAKENED
   anchor: kCCPRFHmacAlgSHA256
-- id: c-sqlcipher-42
+- id: c-sqlcipher-41
   detector: source
   file: src/crypto_cc.c
   line: 125
@@ -400,7 +392,7 @@ labels:
   anchor: kCCPBKDF2
   tags:
   - no-rule
-- id: c-sqlcipher-43
+- id: c-sqlcipher-42
   detector: source
   file: src/crypto_cc.c
   line: 125
@@ -408,7 +400,7 @@ labels:
   usage: kdf
   risk: PQC_SAFE
   anchor: kCCPRFHmacAlgSHA512
-- id: c-sqlcipher-44
+- id: c-sqlcipher-43
   detector: source
   file: src/crypto_cc.c
   line: 144
@@ -417,191 +409,3 @@ labels:
   risk: PQC_SAFE
   anchor: kCCAlgorithmAES128
   note: kCCAlgorithmAES128 is CommonCrypto's AES constant; key is kCCKeySizeAES256
-- id: c-sqlcipher-45
-  detector: source
-  file: src/crypto_cc.c
-  line: 157
-  rule_id: aes
-  key_size: 256
-  risk: PQC_SAFE
-  anchor: '"aes-256-cbc"'
-- id: c-sqlcipher-46
-  detector: source
-  file: src/sqlcipher.h
-  line: 44
-  rule_id: sha1
-  usage: mac
-  risk: QUANTUM_WEAKENED
-  anchor: SQLCIPHER_HMAC_SHA1 0
-  tags:
-  - constant
-- id: c-sqlcipher-47
-  detector: source
-  file: src/sqlcipher.h
-  line: 45
-  rule_id: sha1
-  usage: mac
-  risk: QUANTUM_WEAKENED
-  anchor: '"HMAC_SHA1"'
-  tags:
-  - constant
-- id: c-sqlcipher-48
-  detector: source
-  file: src/sqlcipher.h
-  line: 46
-  rule_id: sha256
-  usage: mac
-  risk: QUANTUM_WEAKENED
-  anchor: SQLCIPHER_HMAC_SHA256 1
-  tags:
-  - constant
-- id: c-sqlcipher-49
-  detector: source
-  file: src/sqlcipher.h
-  line: 47
-  rule_id: sha256
-  usage: mac
-  risk: QUANTUM_WEAKENED
-  anchor: '"HMAC_SHA256"'
-  tags:
-  - constant
-- id: c-sqlcipher-50
-  detector: source
-  file: src/sqlcipher.h
-  line: 48
-  rule_id: sha512
-  usage: mac
-  risk: PQC_SAFE
-  anchor: SQLCIPHER_HMAC_SHA512 2
-  tags:
-  - constant
-- id: c-sqlcipher-51
-  detector: source
-  file: src/sqlcipher.h
-  line: 49
-  rule_id: sha512
-  usage: mac
-  risk: PQC_SAFE
-  anchor: '"HMAC_SHA512"'
-  tags:
-  - constant
-- id: c-sqlcipher-52
-  detector: source
-  file: src/sqlcipher.h
-  line: 52
-  name: pbkdf2
-  risk: UNKNOWN
-  anchor: SQLCIPHER_PBKDF2_HMAC_SHA1 0
-  tags:
-  - constant
-  - no-rule
-- id: c-sqlcipher-53
-  detector: source
-  file: src/sqlcipher.h
-  line: 52
-  rule_id: sha1
-  usage: kdf
-  risk: QUANTUM_WEAKENED
-  anchor: SQLCIPHER_PBKDF2_HMAC_SHA1 0
-  tags:
-  - constant
-- id: c-sqlcipher-54
-  detector: source
-  file: src/sqlcipher.h
-  line: 53
-  name: pbkdf2
-  risk: UNKNOWN
-  anchor: '"PBKDF2_HMAC_SHA1"'
-  tags:
-  - constant
-  - no-rule
-- id: c-sqlcipher-55
-  detector: source
-  file: src/sqlcipher.h
-  line: 53
-  rule_id: sha1
-  usage: kdf
-  risk: QUANTUM_WEAKENED
-  anchor: '"PBKDF2_HMAC_SHA1"'
-  tags:
-  - constant
-- id: c-sqlcipher-56
-  detector: source
-  file: src/sqlcipher.h
-  line: 54
-  name: pbkdf2
-  risk: UNKNOWN
-  anchor: SQLCIPHER_PBKDF2_HMAC_SHA256 1
-  tags:
-  - constant
-  - no-rule
-- id: c-sqlcipher-57
-  detector: source
-  file: src/sqlcipher.h
-  line: 54
-  rule_id: sha256
-  usage: kdf
-  risk: QUANTUM_WEAKENED
-  anchor: SQLCIPHER_PBKDF2_HMAC_SHA256 1
-  tags:
-  - constant
-- id: c-sqlcipher-58
-  detector: source
-  file: src/sqlcipher.h
-  line: 55
-  name: pbkdf2
-  risk: UNKNOWN
-  anchor: '"PBKDF2_HMAC_SHA256"'
-  tags:
-  - constant
-  - no-rule
-- id: c-sqlcipher-59
-  detector: source
-  file: src/sqlcipher.h
-  line: 55
-  rule_id: sha256
-  usage: kdf
-  risk: QUANTUM_WEAKENED
-  anchor: '"PBKDF2_HMAC_SHA256"'
-  tags:
-  - constant
-- id: c-sqlcipher-60
-  detector: source
-  file: src/sqlcipher.h
-  line: 56
-  name: pbkdf2
-  risk: UNKNOWN
-  anchor: SQLCIPHER_PBKDF2_HMAC_SHA512 2
-  tags:
-  - constant
-  - no-rule
-- id: c-sqlcipher-61
-  detector: source
-  file: src/sqlcipher.h
-  line: 56
-  rule_id: sha512
-  usage: kdf
-  risk: PQC_SAFE
-  anchor: SQLCIPHER_PBKDF2_HMAC_SHA512 2
-  tags:
-  - constant
-- id: c-sqlcipher-62
-  detector: source
-  file: src/sqlcipher.h
-  line: 57
-  name: pbkdf2
-  risk: UNKNOWN
-  anchor: '"PBKDF2_HMAC_SHA512"'
-  tags:
-  - constant
-  - no-rule
-- id: c-sqlcipher-63
-  detector: source
-  file: src/sqlcipher.h
-  line: 57
-  rule_id: sha512
-  usage: kdf
-  risk: PQC_SAFE
-  anchor: '"PBKDF2_HMAC_SHA512"'
-  tags:
-  - constant

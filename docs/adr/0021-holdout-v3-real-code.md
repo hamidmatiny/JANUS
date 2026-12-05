@@ -1,6 +1,6 @@
 # ADR-0021: Holdout v3 from real open-source code
 
-- Status: accepted (sample review pending at Phase 9 Stop 1)
+- Status: accepted (Stop 1 review: label fixes in their own commit, second sample pending)
 - Date: 2026-12-05
 
 ## Context
@@ -45,11 +45,11 @@ and the selected files are Certbot's own TLS option files.
 - files from the same projects with no cryptography, listed as `clean_files`;
 - dependency manifests.
 
-**Three selection decisions** were made before any label was written:
+**Selection decisions,** all made before any JANUS run:
 
 | Decision | Reason |
 |---|---|
-| `DigestUtils.java` and `HmacUtils.java` (commons-codec) not selected | Nearly every method takes a caller-chosen algorithm. Under rule (b), each helper would get one label per reachable algorithm (about 14), so the two files alone would contribute hundreds of labels and dominate the set. The algorithm tables they read (`MessageDigestAlgorithms`, `HmacAlgorithms`) are included. |
+| `DigestUtils.java` and `HmacUtils.java` (commons-codec): first dropped, then **re-included** | I first dropped them, claiming nearly every method takes a caller-chosen algorithm. The Stop 1 review asked me to check that against the source, and the claim was wrong. DigestUtils has 121 public static methods, and about 100 are fixed-algorithm helpers (`md5`, `sha256Hex`, `getSha512Digest`, ...). Only `digest`, `updateDigest`, `getDigest(String)`, `isAvailable` and the constructor take a caller-chosen algorithm. HmacUtils has the same shape. Both are labelled under the choice rule below. |
 | 3 of Certbot's 4 nginx option files and 1 of its 2 Apache files not selected | Their cipher lists are identical to the selected `options-ssl-nginx.conf` and `current-options-ssl-apache.conf`. Duplicates would weight one configuration several times. |
 | `registration/user.go`, `doc.go`, `internal/encode.go`, `errors.py`, `utils.py`, `Crc16.java`, `MurmurHash2.java`, `pom.xml`, `go.mod` and `package.json` are clean files | No cryptography. CRC-16 and MurmurHash2 are non-cryptographic hashes, which tests false positives on "hash". |
 
@@ -60,30 +60,46 @@ per reachable algorithm, tagged `dynamic`), dependencies, keyword expansion and 
 code in v3 needed these clarifications. They are applied the same way in every v3 file, and
 none of them changes how v2 was labelled.
 
-- **Definitions vs. references.**
-  - **Labelled:**
-    - definitions of project constants, enum members and table entries whose name or value
-      denotes an algorithm, for example `AlgorithmSHA1 Algorithm = iota`,
-      `SIGNATURE_RSA_SHA1 = "RSA-SHA1"`, `#define SQLCIPHER_HMAC_SHA1 0` and `"$1$"`
-      (the MD5-crypt prefix);
-    - string literals naming an algorithm;
-    - library or standard-library identifiers naming one.
-  - **A later reference to a project constant** is labelled only where it selects the algorithm
-    for an operation: an argument, an option value or a default.
-  - **Not labelled:** references in comparisons, membership tests, imports, lists of supported
-    names, or dispatch-table keys.
+- **Constants (Stop 1 rule).** A constant, enum member or table entry is labelled at its
+  definition only when its **value** is either a crypto API object or a standard algorithm
+  identifier that is passed to a crypto API:
+  - crypto API objects: `EVP_aes_256_cbc()`, `hashlib.sha512`, `jwt_algorithms.hashes.SHA256`,
+    `jose.RS256`;
+  - standard identifiers passed to a crypto API: `"SHA-256"` to `MessageDigest.getInstance`,
+    `"HmacSHA512"` to `Mac.getInstance`, `"sha1"` to `EVP_MAC_init`, `"aes"` to `find_cipher`.
+
+  **Opaque IDs, names and enum members get no label at their definition.** Examples:
+  `AlgorithmMD5`, `#define SQLCIPHER_HMAC_SHA512 2`, `"PBKDF2_HMAC_SHA1"`,
+  `SIGNATURE_RSA_SHA1 = "RSA-SHA1"`, `KeyType("P256")`, `"$1$"`, and names used only for URLs,
+  logs or reports. The label goes where the ID becomes cryptography, for example otp's
+  `case AlgorithmMD5: return md5.New()`. String literals that never reach a crypto API are names,
+  not uses: speakeasy's buffer-size comparisons, its otpauth URL names, and `return
+  "aes-256-cbc"`.
+- **Choice (Stop 1 rule).** When an algorithm arrives as a parameter, follow it outward to the
+  innermost point where the set of algorithms is finite and known within the item.
+  - **Bounded choice:** label at that point, one label per reachable algorithm (tagged
+    `dynamic` when there is more than one). Examples: an enum (`HmacAlgorithms`, otp's
+    `Algorithm`), a table (oauthlib's 3-entry hash table), a switch (lego's key types), or a
+    private function's fixed callers (Sha2Crypt's SHA-256/512).
+  - **Fixed choice:** when a fixed algorithm is passed into an unbounded generic API, the
+    passing site is that point and gets one label. Example: DigestUtils'
+    `getDigest(MessageDigestAlgorithms.MD5)` getter.
+  - **Unbounded choice:** when the algorithm is chosen by the item's caller (for example
+    `getDigest(String)`, `Mac.getInstance(String)` or `crypto.createHmac(options.algorithm)`),
+    the generic site gets **no label**. Only a default fixed inside the item is labelled, tagged
+    `implicit-default`.
 - **Creation sites.** A primitive is labelled where it is created or invoked in one shot:
   - constructors, `getInstance`, `hmac.New`, `EVP_MAC_fetch`, `hmac_init`, `cbc_start`;
-  - factory calls that return a fresh primitive instance, such as `DigestUtils.getMd5Digest()`
-    or `DigestUtils.getDigest(algorithm)`.
+  - PyJWT `RSAAlgorithm(...)`, go-jose `NewSigner(...)`.
 
-  `update()`, `digest()`, `Write()`, `Sum()` or `EVP_MAC_init()` on an object already labelled
-  at its creation get no label.
-- **Wrapper calls.** A call to a project function that performs a whole operation internally
-  is a wrapper call, so it gets no label. Examples are `signature.verify_rsa_sha1(...)`,
-  `Sha2Crypt.sha512Crypt(...)` and `certcrypto.GeneratePemCert(...)`. The primitive is labelled
-  inside the wrapper. **A string literal naming an algorithm in a call's arguments** is still
-  labelled by rule (a), for example `_sign_hmac('SHA-1', ...)`.
+  Operations on an object already labelled at its creation get no label: `update()`,
+  `digest()`, `Write()`, `Sum()`, `EVP_MAC_init()`, `alg.sign()`, `alg.verify()`,
+  `alg.prepare_key()`, `signer.Sign()`.
+- **Wrapper calls.** A call to a project function that performs an operation or obtains a
+  primitive internally is a wrapper call, so it gets no label, even when an argument names the
+  algorithm. Examples: `_verify_hmac('SHA-1', ...)`, `sha2Crypt(..., SHA_256, ...)`,
+  `DigestUtils.getMd5Digest()`, `GeneratePrivateKey(RSA2048)` and `GeneratePemCert(...)`. The
+  primitive is labelled inside the wrapper, at the point the choice rule picks.
 - **Size and length queries are not labelled.** Examples: `sha256.Size`,
   `EVP_MD_size(EVP_sha1())`, `CC_SHA1_DIGEST_LENGTH`, `kCCBlockSizeAES128`, and
   `find_hash("sha1")` inside a size helper. These name an algorithm only to get a number.
@@ -108,14 +124,27 @@ policy lookup only; no JANUS detector runs on v3 to write the labels. Every labe
 anchor, which `test_holdout_v2_line_numbers_when_fetched[holdout-v3]` re-checks against the
 fetched files.
 
-**Size at commit time:** 7 items, 262 labels, 10 clean files.
+**Size at the first label commit (`392c7cc`):** 7 items, 262 labels, 10 clean files.
+
+**After the Stop 1 review:** 195 labels, split 137 static and 58 dynamic. The changes are 32
+added, 99 removed and 8 moved. They were made in their own commit, before any JANUS run on v3:
+
+| Review point | Change |
+|---|---|
+| 1. A KDF call labels its hash with usage `kdf` | Already true at every KDF call: `PKCS5_PBKDF2_HMAC`, `CCKeyDerivationPBKDF`, `pkcs_5_alg2`, `find_hash` in the PBKDF2 path, and Sha2Crypt's digests. Each call carries a hash label with `usage: kdf` next to its `pbkdf2` name label. No change. |
+| 2. Wrapper calls get no label, including `_sign_hmac('SHA-1', ...)` | 15 oauthlib `_sign_*` and `_verify_*` call labels removed. lego's `GeneratePrivateKey(certcrypto.RSA2048)` and Sha2Crypt's `sha2Crypt(..., SHA_256)` calls removed. Md5Crypt's `DigestUtils.getMd5Digest()` calls removed: MD5 is labelled in DigestUtils' getter, so Md5Crypt now has no labels. |
+| 3. Opaque IDs, names and enum members get no label at their definition | otp's enum members, `String()` names and URL-name switch; oauthlib's `SIGNATURE_*` method names and their default; lego's `KeyType` IDs; the MD5-crypt and SHA-crypt prefixes; sqlcipher's `#define` IDs and `_LABEL` names; cipher names returned as strings; speakeasy's name comparisons and otpauth names. All removed. The sites where these become cryptography were already labelled. |
+| 4. DigestUtils and HmacUtils re-included | 14 fixed getters (DigestUtils), plus 3 HmacAlgorithms-bounded sites × 6 algorithms (HmacUtils). |
+| Creation-site consistency (found while auditing) | PyJWT `RSAAlgorithm(...)` (line 577) is the creation site, so its bounded hash labels move there from `alg.sign` (647). The `alg.sign`, `alg.verify` and `alg.prepare_key` labels are removed, because they operate on that object. go-jose's `NewSigner` (67, 89-90) is the creation site, so the labels move there from `signer.Sign`. |
+| 5. Checks | lego `jws.go` signer: rsa, ecdsa, sha256 and sha384, all present. oauthlib `hmac.new(..., hash_alg)`: sha1, sha256 and sha512, all present. |
 
 ## Consequences
 
 - **The clarifications narrow what counts as "named".** Without them, real code produces
   label counts that follow a project's coding style (how often it repeats a constant) rather
   than how much cryptography it uses.
-- **Dropping the two generic helper files** removes a known hard case (caller-chosen
-  algorithms through utility APIs) from v3. That case stays represented by smaller instances:
-  `hmac.New(opts.Algorithm.Hash)`, `crypto.createHmac(algorithm)` and
-  `MessageDigest`/`EVP_MAC` factories with run-time digests.
+- **Unbounded caller-chosen algorithms get no label.** This makes v3 measure what an
+  inventory can know from the item itself. A library's generic `getDigest(String)` is
+  reported where its fixed callers bind an algorithm, not as "every algorithm".
+- **Md5Crypt has no label of its own.** Its MD5 is labelled once, in DigestUtils'
+  `getMd5Digest()`, which it calls (wrapper rule).
