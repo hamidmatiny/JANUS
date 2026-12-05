@@ -20,7 +20,9 @@
   table { border-collapse: collapse; width: 100%; margin: 8px 0; }
   th, td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; vertical-align: top;
            overflow-wrap: anywhere; }
-  th { background: var(--head); } td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  th { background: var(--head); white-space: nowrap; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.nw { white-space: nowrap; overflow-wrap: normal; }
   code { font-size: 12px; } details { margin: 6px 0; } summary { cursor: pointer; font-weight: 600; }
   .BROKEN_CLASSICAL { color: var(--broken); font-weight: 600; } .QUANTUM_VULNERABLE { color: var(--vuln); }
   .QUANTUM_WEAKENED { color: var(--weak); } .UNKNOWN { color: var(--unknown); }
@@ -33,7 +35,7 @@
 <p class="meta">Target <code>{{ target }}</code> · as of {{ as_of }} · JANUS {{ janus_version }} ·
 rules {{ rules_version }} · risk model {{ risk_model_version }} · migration map {{ migration_map_version }}</p>
 
-<h2>Summary by quantum risk</h2>
+<h2 id="summary">Summary by quantum risk</h2>
 <table>
 <thead><tr><th>Risk class</th><th>Findings</th><th>Meaning</th></tr></thead>
 <tbody>
@@ -43,17 +45,17 @@ rules {{ rules_version }} · risk model {{ risk_model_version }} · migration ma
 <p class="meta">{{ plan_summary["items"] }} plan items · {{ plan_summary["needs_review"] }} need review ·
 {{ plan_summary["no_action_cnsa2_compliant"] }} already CNSA 2.0 compliant · {{ plan_summary["linked_libraries"] }} linked crypto libraries</p>
 
-<h2>Top priorities</h2>
+<h2 id="priorities">Top priorities</h2>
 <table>
 <thead><tr><th>P</th><th>Deadline</th><th>Asset</th><th>Algorithm</th><th>Risk</th><th>Replace with (CNSA 2.0)</th><th>Occurrences</th></tr></thead>
 <tbody>
 {% for i in top %}<tr><td class="num">{{ "%.1f"|format(i.priority) }}{% if i.needs_review %} <span class="review" title="needs review">⚠</span>{% endif %}</td>
-<td>{{ i.deadline }}</td><td>{{ i.asset }}</td><td>{{ i.algorithm }}</td><td class="{{ i.effective_risk.value }}">{{ i.effective_risk.value }}</td>
+<td class="nw">{{ i.deadline }}</td><td>{{ i.asset }}</td><td>{{ i.algorithm }}</td><td class="nw {{ i.effective_risk.value }}">{{ i.effective_risk.value }}</td>
 <td>{{ i.replacement }}</td><td class="num">{{ i.occurrences }}</td></tr>
 {% endfor %}</tbody>
 </table>
 
-<h2>Deadlines</h2>
+<h2 id="deadlines">Deadlines</h2>
 {% for g in groups %}
 <details{% if loop.first %} open{% endif %}>
 <summary>{{ g.deadline }}: {{ g.label }} ({{ g["items"]|length }} items)</summary>
@@ -69,7 +71,7 @@ rules {{ rules_version }} · risk model {{ risk_model_version }} · migration ma
 </details>
 {% endfor %}
 
-<h2>Assets</h2>
+<h2 id="assets">Assets</h2>
 {% for a in assets %}
 <details>
 <summary>{{ a.asset }}: {{ a.findings }} findings, {{ a.items }} plan items{% if a.max_priority is not none %}, max P {{ "%.1f"|format(a.max_priority) }}{% endif %}</summary>
@@ -84,14 +86,14 @@ rules {{ rules_version }} · risk model {{ risk_model_version }} · migration ma
 {% endfor %}
 
 {% if linked %}
-<h2>Dynamically linked crypto libraries</h2>
+<h2 id="libraries">Dynamically linked crypto libraries</h2>
 <table><thead><tr><th>Binary</th><th>Library</th><th>Soname</th></tr></thead><tbody>
 {% for x in linked %}<tr><td><code>{{ x.path }}</code></td><td>{{ x.library or "" }}</td><td><code>{{ x.soname }}</code></td></tr>
 {% endfor %}</tbody></table>
 {% endif %}
 
 {% if errors %}
-<h2>Scan errors</h2>
+<h2 id="errors">Scan errors</h2>
 <table><thead><tr><th>Detector</th><th>Path</th><th>Message</th></tr></thead><tbody>
 {% for e in errors %}<tr><td>{{ e.detector }}</td><td><code>{{ e.path or "" }}</code></td><td>{{ e.message }}</td></tr>
 {% endfor %}</tbody></table>

@@ -114,3 +114,64 @@ def test_report_rejects_bad_format_and_bad_json(tmp_path: Path) -> None:
 
 def test_report_missing_target() -> None:
     assert runner.invoke(app, ["report", "/definitely/not/here"]).exit_code == 2
+
+
+# ------------------------------------------------------------- --exclude / --fail-on (ADR-0018)
+
+
+def _tree(root: Path) -> Path:
+    (root / "vendor").mkdir(parents=True)
+    (root / "sub").mkdir()
+    (root / "app.py").write_text("import hashlib\nhashlib.md5(b'x')\n", encoding="utf-8")
+    (root / "vendor" / "lib.py").write_text(
+        "import hashlib\nhashlib.sha1(b'x')\n", encoding="utf-8"
+    )
+    (root / "sub" / "keep.py").write_text(
+        "import hashlib\nhashlib.sha512(b'x')\n", encoding="utf-8"
+    )
+    (root / "sub" / "skip.py").write_text(
+        "import hashlib\nhashlib.sha256(b'x')\n", encoding="utf-8"
+    )
+    return root
+
+
+def _paths(root: Path, *args: str) -> set[str]:
+    out = root.parent / "out.json"
+    r = runner.invoke(app, ["scan", str(root), "-f", "none", "-o", str(out), *args])
+    assert r.exit_code == 0, r.output
+    doc = json.loads(out.read_text(encoding="utf-8"))
+    return {f["location"]["path"] for f in doc["findings"]}
+
+
+def test_exclude_prunes_relative_directories_and_files(tmp_path: Path) -> None:
+    root = _tree(tmp_path / "t")
+    assert _paths(root) == {"app.py", "vendor/lib.py", "sub/keep.py", "sub/skip.py"}
+    assert _paths(root, "--exclude", "vendor", "--exclude", "./sub/skip.py") == {
+        "app.py", "sub/keep.py",
+    }  # fmt: skip
+    # newline-separated values (how the GitHub Action passes its `exclude` input)
+    assert _paths(root, "--exclude", "vendor/\nsub/skip.py\n") == {"app.py", "sub/keep.py"}
+
+
+@pytest.mark.parametrize("bad", ["/etc", "../outside", "sub/../../x", "~/secrets"])
+def test_exclude_refuses_paths_outside_the_target(tmp_path: Path, bad: str) -> None:
+    root = _tree(tmp_path / "t")
+    r = runner.invoke(app, ["scan", str(root), "-f", "none", "--exclude", bad])
+    assert r.exit_code == 2
+    assert "must be relative to TARGET" in plain(r.output)
+
+
+def test_fail_on_exits_1_only_for_listed_risk_classes(tmp_path: Path) -> None:
+    root = _tree(tmp_path / "t")
+    hit = runner.invoke(
+        app, ["scan", str(root), "-f", "none", "--fail-on", "hybrid,BROKEN_CLASSICAL"]
+    )
+    assert hit.exit_code == 1
+    assert "fail-on: 2 finding(s) with risk in {BROKEN_CLASSICAL, HYBRID}" in plain(hit.output)
+    miss = runner.invoke(app, ["scan", str(root), "-f", "none", "--fail-on", "HYBRID"])
+    assert miss.exit_code == 0, miss.output
+    empty = runner.invoke(app, ["scan", str(root), "-f", "none", "--fail-on", " "])
+    assert empty.exit_code == 0, empty.output
+    bad = runner.invoke(app, ["scan", str(root), "-f", "none", "--fail-on", "BROKEN"])
+    assert bad.exit_code == 2
+    assert "unknown risk class BROKEN" in plain(bad.output)

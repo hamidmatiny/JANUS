@@ -39,7 +39,10 @@ def test_v2_is_the_headline_with_the_split_next_to_it() -> None:
         "static": {"tp": 50, "fn": 10, "recall": 50 / 60, "precision": None, "f1": None},
         "dynamic": {"tp": 10, "fn": 30, "recall": 0.25, "precision": None, "f1": None},
     }
-    block = m.readme_block(_res(6, 110), _res(7, 125), _res(7, 209, per_resolution=split))
+    tags = {"constant": {"tp": 0, "fn": 24, "recall": 0.0, "precision": None, "f1": None}}
+    v2 = _res(7, 209, per_resolution=split, per_tag=tags)
+    block = m.readme_block(_res(6, 110), _res(7, 125), v2)
+    assert "| `constant` | 0 | 24 | 0.0% |" in block
     v2 = block.index("Holdout v2 (headline)")
     v1 = block.index("Holdout v1: `benchmarks/holdout/`")
     dev = block.index("Dev set")
@@ -56,3 +59,28 @@ def test_without_v2_the_v1_holdout_stays_the_headline() -> None:
     block = _mod().readme_block(_res(6, 110), _res(7, 125))
     assert "Held-out set (headline)" in block
     assert "Holdout v2" not in block
+
+
+def test_metrics_block_is_generated_from_metrics_json_values() -> None:
+    spec = importlib.util.spec_from_file_location("metrics_script", SCRIPT.parent / "metrics.py")
+    assert spec is not None
+    assert spec.loader is not None
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    block = m.readme_metrics_block(
+        {
+            "janus_version": "9.9.9",
+            "git_commit": "abc1234",
+            "python": "3.12.0",
+            "tests": {"passed": 10, "failed": 0, "skipped": 2},
+            "coverage_percent_branch_and_line": 95.5,
+            "mutations": {"caught": 35, "total": 35},
+            "rules": {"algorithm_entries": 69, "version": "2026.12.4"},
+            "detector_data": {"source_api_rules": 192, "crypto_libraries": 58},
+        }
+    )
+    assert block.startswith("<!-- metrics:start -->")
+    assert block.endswith("<!-- metrics:end -->")
+    assert "| Tests | 10 passed, 0 failed, 2 skipped" in block
+    assert "| Line + branch coverage of `src/janus` | 95.5 % |" in block
+    assert "| Mutation checks (`make mutation`) | 35 of 35 caught |" in block

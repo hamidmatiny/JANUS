@@ -1,0 +1,109 @@
+# JANUS composite GitHub Action (ADR-0018): scan files for cryptography, classify quantum risk,
+# write SARIF 2.1.0 and upload it to GitHub code scanning. Defensive and file-only: TLS probing
+# and firmware extraction are CLI features and are not exposed here.
+name: "JANUS PQC crypto inventory"
+description: "Find cryptography in a repository, classify it by quantum risk and upload SARIF to code scanning."
+author: "JANUS contributors"
+branding:
+  icon: shield
+  color: purple
+
+inputs:
+  path:
+    description: "Directory to scan. SARIF paths are relative to it: use the repository root for code scanning."
+    required: false
+    default: "."
+  exclude:
+    description: "Newline-separated paths relative to `path` to skip (e.g. planted test fixtures, vendored code)."
+    required: false
+    default: ""
+  sarif-file:
+    description: "Where to write the SARIF file."
+    required: false
+    default: "janus.sarif"
+  upload-sarif:
+    description: "Upload the SARIF to GitHub code scanning (needs `security-events: write`)."
+    required: false
+    default: "true"
+  fail-on:
+    description: "Comma-separated risk classes that fail the step, e.g. `BROKEN_CLASSICAL,QUANTUM_VULNERABLE`. Empty never fails."
+    required: false
+    default: ""
+  category:
+    description: "Code-scanning category for the upload."
+    required: false
+    default: "janus"
+
+outputs:
+  sarif-file:
+    description: "Path of the SARIF file."
+    value: ${{ steps.scan.outputs.sarif }}
+  findings:
+    description: "Number of findings."
+    value: ${{ steps.scan.outputs.findings }}
+  gate-failed:
+    description: "'true' if a finding matched `fail-on`."
+    value: ${{ steps.scan.outputs.gate_failed }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up uv + Python 3.12
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        python-version: "3.12"
+        enable-cache: true
+        cache-dependency-glob: ${{ github.action_path }}/uv.lock
+
+    - name: Scan with JANUS
+      id: scan
+      shell: bash
+      # Inputs reach the script only as environment variables (no ${{ }} inside `run`).
+      env:
+        JANUS_ACTION_PATH: ${{ github.action_path }}
+        JANUS_PATH: ${{ inputs.path }}
+        JANUS_EXCLUDE: ${{ inputs.exclude }}
+        JANUS_SARIF: ${{ inputs.sarif-file }}
+        JANUS_FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        set -euo pipefail
+        janus() { uv run --project "$JANUS_ACTION_PATH" --locked --no-dev janus "$@"; }
+        args=()
+        while IFS= read -r line; do
+          [ -n "${line//[[:space:]]/}" ] && args+=(--exclude "$line")
+        done <<< "$JANUS_EXCLUDE"
+        if [ -n "${JANUS_FAIL_ON//[[:space:]]/}" ]; then
+          args+=(--fail-on "$JANUS_FAIL_ON")
+        fi
+        scan_json="$RUNNER_TEMP/janus-scan.json"
+        rc=0
+        janus scan "$JANUS_PATH" --format none --output "$scan_json" ${args[@]+"${args[@]}"} || rc=$?
+        if [ "$rc" -gt 1 ]; then
+          echo "::error::janus scan failed (exit $rc)"
+          exit "$rc"
+        fi
+        janus report "$scan_json" --format sarif --output "$JANUS_SARIF"
+        findings=$(uv run --project "$JANUS_ACTION_PATH" --locked --no-dev python -c \
+          'import json,sys; print(len(json.load(open(sys.argv[1]))["findings"]))' "$scan_json")
+        {
+          echo "sarif=$JANUS_SARIF"
+          echo "findings=$findings"
+          echo "gate_failed=$([ "$rc" -eq 1 ] && echo true || echo false)"
+        } >> "$GITHUB_OUTPUT"
+        echo "JANUS: $findings finding(s); SARIF written to $JANUS_SARIF"
+
+    - name: Upload SARIF to code scanning
+      if: inputs.upload-sarif == 'true'
+      uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      with:
+        sarif_file: ${{ steps.scan.outputs.sarif }}
+        category: ${{ inputs.category }}
+
+    - name: Enforce fail-on
+      if: steps.scan.outputs.gate_failed == 'true'
+      shell: bash
+      env:
+        JANUS_FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        echo "::error::JANUS found findings with risk in: $JANUS_FAIL_ON"
+        exit 1

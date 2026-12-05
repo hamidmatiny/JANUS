@@ -3411,7 +3411,7 @@
       "label": "All other systems (DoW)"
     }
   ],
-  "janus_version": "0.1.0",
+  "janus_version": "0.9.0",
   "linked_libraries": [],
   "migration_map_version": "2026.12.0",
   "parameters": {

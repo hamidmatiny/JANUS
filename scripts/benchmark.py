@@ -120,6 +120,15 @@ def _v2_section(res: dict[str, Any]) -> list[str]:
         "",
         *_split(res),
         "",
+        "Recall by hard-case tag (labels can carry several tags):",
+        "",
+        "| Tag | TP | FN | Recall |",
+        "|---|---:|---:|---:|",
+        *(
+            f"| `{k}` | {v['tp']} | {v['fn']} | {_pct(v['recall'])} |"
+            for k, v in sorted(res.get("per_tag", {}).items())
+        ),
+        "",
         *_section("Holdout v2 detail", res)[2:],
         HOLDOUT_V2_CAVEAT,
         "",

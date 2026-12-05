@@ -9,7 +9,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "JANUS contributors" }]
 keywords = ["cryptography", "post-quantum", "pqc", "cbom", "cyclonedx", "cnsa2", "inventory"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Information Technology",
     "Programming Language :: Python :: 3.12",
     "Topic :: Security :: Cryptography",

@@ -253,6 +253,51 @@ M = [
         "            elif False:",
         ["tests/test_fetch_holdout_v2.py::test_tampered_file_is_refused"],
     ),
+    (
+        "M30 CLI --fail-on ignored",
+        "src/janus/cli.py",
+        "    hits = sum(1 for f in result.findings if f.quantum_risk in gate)",
+        "    hits = 0",
+        ["tests/test_cli.py::test_fail_on_exits_1_only_for_listed_risk_classes"],
+    ),
+    (
+        "M31 CLI --exclude directory not pruned",
+        "src/janus/engine.py",
+        "            if d not in excludes and (here / d).relative_to(root).as_posix()"
+        " not in exclude_paths",
+        "            if d not in excludes",
+        ["tests/test_cli.py::test_exclude_prunes_relative_directories_and_files"],
+    ),
+    (
+        "M32 CLI --exclude accepts '..'",
+        "src/janus/cli.py",
+        '            if p.is_absolute() or ".." in p.parts or value.startswith("~"):',
+        '            if p.is_absolute() or value.startswith("~"):',
+        ["tests/test_cli.py::test_exclude_refuses_paths_outside_the_target"],
+    ),
+    (
+        "M33 action: input interpolated into shell",
+        "action.yml",
+        'janus scan "$JANUS_PATH" --format none',
+        'janus scan "${{ inputs.path }}" --format none',
+        ["tests/test_action.py::test_inputs_never_interpolated_into_shell"],
+    ),
+    (
+        "M34 action: upload-sarif pinned by tag",
+        "action.yml",
+        "github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934",
+        "github/codeql-action/upload-sarif@v4",
+        [
+            "tests/test_action.py::test_third_party_actions_are_pinned_by_full_commit_sha_listed_in_the_adr"
+        ],
+    ),
+    (
+        "M35 image runs as root",
+        "Dockerfile",
+        "USER 10001:10001",
+        "USER root",
+        ["tests/test_container_image.py::test_runtime_stage_is_non_root_and_runs_janus"],
+    ),
 ]
 
 

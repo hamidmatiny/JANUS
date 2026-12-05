@@ -7,7 +7,7 @@ Commands not built yet exit with code 3 and name the phase that adds them.
 import json
 from collections import Counter
 from datetime import UTC, date, datetime
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Annotated
 
 import typer
@@ -131,12 +131,47 @@ def _now() -> datetime:
     return datetime.now(UTC)
 
 
-def _run_scan(target: Path, *, extract_firmware: bool = False) -> ScanResult:
+def _exclude_paths(values: list[str]) -> frozenset[str]:
+    """Relative POSIX paths only: absolute paths and '..' are refused (ADR-0018)."""
+    out: set[str] = set()
+    for raw in values:
+        for value in (v.strip() for v in raw.splitlines()):
+            if not value:
+                continue
+            p = PurePosixPath(value.replace("\\", "/"))
+            if p.is_absolute() or ".." in p.parts or value.startswith("~"):
+                raise typer.BadParameter(
+                    f"{value!r}: must be relative to TARGET", param_hint="--exclude"
+                )
+            norm = p.as_posix().removeprefix("./").rstrip("/")
+            if norm and norm != ".":
+                out.add(norm)
+    return frozenset(out)
+
+
+def _risk_classes(value: str | None) -> frozenset[QuantumRisk]:
+    if not value or not value.strip():
+        return frozenset()
+    names = [n.strip().upper() for n in value.split(",") if n.strip()]
+    valid = {r.value for r in QuantumRisk}
+    bad = [n for n in names if n not in valid]
+    if bad:
+        raise typer.BadParameter(
+            f"unknown risk class {', '.join(bad)}; use {', '.join(r.value for r in QuantumRisk)}",
+            param_hint="--fail-on",
+        )
+    return frozenset(QuantumRisk(n) for n in names)
+
+
+def _run_scan(
+    target: Path, *, extract_firmware: bool = False, exclude_paths: frozenset[str] = frozenset()
+) -> ScanResult:
     try:
         result = run_scan(
             target,
             extract_firmware=ExtractionLimits() if extract_firmware else None,
             started_at=_now(),
+            exclude_paths=exclude_paths,
         )
         return result.model_copy(update={"finished_at": _now()})
     except FileNotFoundError as exc:
@@ -230,6 +265,21 @@ def scan(
     history: Annotated[
         Path | None, typer.Option("--history", help="Append this scan to a SQLite history DB.")
     ] = None,
+    exclude: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--exclude",
+            help="Skip this path, relative to TARGET (repeatable); a directory is pruned.",
+        ),
+    ] = None,
+    fail_on: Annotated[
+        str | None,
+        typer.Option(
+            "--fail-on",
+            help="Exit 1 if any finding has one of these risk classes (comma-separated), "
+            "e.g. BROKEN_CLASSICAL,QUANTUM_VULNERABLE.",
+        ),
+    ] = None,
 ) -> None:
     """Scan files and/or allowlisted TLS endpoints and classify every finding by quantum risk."""
     if fmt not in SCAN_FORMATS:
@@ -238,9 +288,11 @@ def scan(
         )
     if target is None and not tls:
         raise typer.BadParameter("give a TARGET path and/or --tls endpoints", param_hint="TARGET")
+    excluded = _exclude_paths(exclude or [])
+    gate = _risk_classes(fail_on)
     result = _tls_scan(tls, targets, tls_network) if tls else None
     if target is not None:
-        files = _run_scan(target, extract_firmware=extract_firmware)
+        files = _run_scan(target, extract_firmware=extract_firmware, exclude_paths=excluded)
         result = files if result is None else merge(files, result)
     assert result is not None  # noqa: S101 - guaranteed by the argument check above
     if history is not None:
@@ -253,6 +305,11 @@ def scan(
         _print_table(result, Console(width=200))
     elif fmt in ("cyclonedx", "markdown", "sarif"):
         _emit(_render(result, fmt), None)  # type: ignore[arg-type]
+    hits = sum(1 for f in result.findings if f.quantum_risk in gate)
+    if hits:
+        names = ", ".join(sorted(r.value for r in gate))
+        typer.echo(f"fail-on: {hits} finding(s) with risk in {{{names}}}", err=True)
+        raise typer.Exit(code=EXIT_FAILURE)
 
 
 @app.command()

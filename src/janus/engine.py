@@ -54,15 +54,30 @@ def default_detectors(extract_firmware: ExtractionLimits | None = None) -> list[
     ]
 
 
-def iter_files(root: Path, excludes: frozenset[str] = DEFAULT_EXCLUDES) -> Iterator[Path]:
-    """Yield regular files under ``root`` in sorted order, never following symlinks."""
+def iter_files(
+    root: Path,
+    excludes: frozenset[str] = DEFAULT_EXCLUDES,
+    exclude_paths: frozenset[str] = frozenset(),
+) -> Iterator[Path]:
+    """Yield regular files under ``root`` in sorted order, never following symlinks.
+
+    ``excludes`` are directory names pruned at any depth; ``exclude_paths`` are POSIX paths
+    relative to ``root`` (a directory is pruned, a file is skipped).
+    """
     if root.is_file():
         yield root
         return
     for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
-        dirnames[:] = sorted(d for d in dirnames if d not in excludes)
+        here = Path(dirpath)
+        dirnames[:] = sorted(
+            d
+            for d in dirnames
+            if d not in excludes and (here / d).relative_to(root).as_posix() not in exclude_paths
+        )
         for name in sorted(filenames):
-            path = Path(dirpath) / name
+            path = here / name
+            if path.relative_to(root).as_posix() in exclude_paths:
+                continue
             if path.is_file() and not path.is_symlink():
                 yield path
 
@@ -153,6 +168,7 @@ def scan(
     extract_firmware: ExtractionLimits | None = None,
     started_at: datetime | None = None,
     exclude: frozenset[str] = frozenset(),
+    exclude_paths: frozenset[str] = frozenset(),
 ) -> ScanResult:
     """Scan ``target`` (file or directory) and return a classified ScanResult."""
     target = target.resolve()
@@ -165,7 +181,7 @@ def scan(
     findings: dict[str, Finding] = {}
     errors: list[ScanError] = []
 
-    for path in iter_files(target, DEFAULT_EXCLUDES | exclude):
+    for path in iter_files(target, DEFAULT_EXCLUDES | exclude, exclude_paths):
         rel = path.relative_to(root).as_posix()
         for det in dets:
             try:

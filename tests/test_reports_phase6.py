@@ -171,8 +171,14 @@ def test_external_url_detector_catches_each_form() -> None:
 def test_html_sections_and_determinism() -> None:
     result = scan(FIXTURES / "source")
     html = render_html(result, as_of=AS_OF)
-    for heading in ("Summary by quantum risk", "Top priorities", "Deadlines", "Assets"):
-        assert f"<h2>{heading}</h2>" in html
+    sections = (
+        ("summary", "Summary by quantum risk"),
+        ("priorities", "Top priorities"),
+        ("deadlines", "Deadlines"),
+        ("assets", "Assets"),
+    )
+    for anchor, heading in sections:
+        assert f'<h2 id="{anchor}">{heading}</h2>' in html  # anchors: in-page links, screenshots
     assert "as of 2026-12-04" in html
     assert "<details" in html
     assert html == render_html(result, as_of=AS_OF)
@@ -208,7 +214,7 @@ def test_cli_report_sarif_and_html(tmp_path: Path) -> None:
 def test_html_always_shows_both_deadlines_and_all_four_sections() -> None:
     """Spec: summary by risk class, top priorities, per-asset drill-down, 2030/2031 view."""
     html = render_html(scan(FIXTURES / "source"), as_of=AS_OF)  # no high-impact assets here
-    assert re.findall(r"<h2>([^<]+)</h2>", html)[:4] == [
+    assert re.findall(r"<h2[^>]*>([^<]+)</h2>", html)[:4] == [
         "Summary by quantum risk", "Top priorities", "Deadlines", "Assets",
     ]  # fmt: skip
     deadlines = re.findall(r"<summary>(\d{4}-\d{2}-\d{2}): (.+?) \((\d+) items\)", html)

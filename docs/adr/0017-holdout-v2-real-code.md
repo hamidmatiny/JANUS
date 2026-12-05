@@ -7,7 +7,7 @@
 
 Holdout v1 (ADR-0006 amendment 1) was written by the same author as the detectors, after the
 Phase 3.1 fix list was known. The README calls it optimistic and promises an independent
-holdout v2 built from real open-source code before v1.0.0. Real code brings:
+holdout v2 built from real open-source code before the first release. Real code brings:
 - idioms the author did not choose;
 - wrappers, tables of algorithms and indirection the author did not design for.
 

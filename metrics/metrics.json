@@ -1,16 +1,16 @@
 {
-  "generated_at": "2026-12-05T15:16:49+00:00",
-  "git_commit": "d6b761e",
-  "janus_version": "0.1.0",
+  "generated_at": "2026-12-05T18:42:19+00:00",
+  "git_commit": "4fac1a7",
+  "janus_version": "0.9.0",
   "python": "3.12.12",
   "tests": {
-    "total": 676,
-    "passed": 652,
+    "total": 697,
+    "passed": 673,
     "failed": 0,
     "skipped": 24,
     "pytest_exit_code": 0
   },
-  "coverage_percent_branch_and_line": 95.1,
+  "coverage_percent_branch_and_line": 95.09,
   "rules": {
     "version": "2026.12.4",
     "algorithm_entries": 69
@@ -290,5 +290,10 @@
     },
     "openssl": "OpenSSL 3.5.9 29 Sep 2026",
     "operations": 15
+  },
+  "mutations": {
+    "caught": 35,
+    "total": 35,
+    "exit_code": 0
   }
 }

@@ -111,6 +111,13 @@ uv run janus scan ./tests/fixtures/source
   committed; files are fetched at pinned commits and SHA-verified (`make holdout-v2`).
   It is the README headline. Never change a detector based on v2 results; aggregates only.
 
+## Release rules (ADR-0018)
+- `action.yml` is composite: third-party actions pinned by full commit SHA (listed in the ADR),
+  inputs reach shell only via `env:`, JANUS runs from the action checkout with `uv run --locked`.
+- Container image: digest-pinned bases, non-root (uid 10001), no Docker socket, never pushed.
+- Never publish to PyPI or any registry, never create a GitHub Release or a tag without the
+  user's explicit approval. README numbers come only from generated blocks (`make metrics`).
+
 ## Phase status
 - [x] Phase 1: skeleton, core models, rules (algorithms.yaml), classifier, CLI stubs, CI (verified 2026-12-04)
 - [x] Phase 2: source / dependency / cert / config detectors (verified 2026-12-04)
@@ -119,4 +126,6 @@ uv run janus scan ./tests/fixtures/source
 - [x] Phase 5: risk engine, graph, migration plan (verified 2026-12-04)
 - [x] Phase 6: TLS scanner, SARIF, HTML report, history/diff (verified 2026-12-04)
 - [x] Phase 7: PQC migration verification lab (verified 2026-12-05)
-- [ ] Phase 8: packaging, GitHub Action, docs, v1.0.0
+- [x] Phase 8: packaging, GitHub Action, docs, v0.9.0 (verified 2026-12-05; tag not created)
+
+1.0.0 is gated on an accuracy round measured on a new, independent holdout (not v2).

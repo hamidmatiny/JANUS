@@ -115,3 +115,66 @@ jobs:
         env:
           JANUS_LAB_TESTS: "1"
         run: uv run pytest --no-cov -v tests/test_lab.py
+
+  dogfood:
+    name: JANUS scans JANUS (composite action, SARIF)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write   # upload SARIF to code scanning (free for public repositories)
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Run the action from this checkout
+        id: janus
+        uses: ./
+        with:
+          exclude: |
+            tests/fixtures
+            benchmarks
+          category: janus-dogfood
+          # forks get a read-only token: scan, but do not upload
+          upload-sarif: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+
+      - name: Check the action's outputs
+        env:
+          SARIF: ${{ steps.janus.outputs.sarif-file }}
+          FINDINGS: ${{ steps.janus.outputs.findings }}
+        run: |
+          test -s "$SARIF"
+          test "$FINDINGS" -gt 0
+          echo "JANUS found $FINDINGS cryptographic finding(s) in its own repository"
+
+  image:
+    name: Container image (non-root, offline)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up uv + Python 3.12
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Build (linux/amd64, digest-pinned bases)
+        run: docker build --platform linux/amd64 -t janus:ci .
+
+      - name: Runs as uid 10001, read-only and offline, same findings as the host CLI
+        run: |
+          test "$(docker run --rm --entrypoint id janus:ci -u)" = "10001"
+          docker run --rm --read-only --network none \
+            -v "$PWD/tests/fixtures/source:/scan:ro" janus:ci scan /scan -f json > image.json
+          uv sync --locked
+          uv run janus scan tests/fixtures/source -f json > host.json
+          uv run python - <<'PY'
+          import json
+          image = sorted(f["id"] for f in json.load(open("image.json"))["findings"])
+          host = sorted(f["id"] for f in json.load(open("host.json"))["findings"])
+          assert image and image == host, (len(image), len(host))
+          print(f"image and host agree on {len(image)} findings")
+          PY

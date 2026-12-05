@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help install lint format typecheck test ci binaries binaries-manifest benchmark holdout holdout-v2 holdout-v2-fetch holdout-v2-sample lab-bench mutation metrics clean
+.PHONY: help install lint format typecheck test ci binaries binaries-manifest benchmark holdout holdout-v2 holdout-v2-fetch holdout-v2-sample lab-bench screenshots image mutation metrics clean
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
@@ -59,6 +59,12 @@ holdout-v2-sample: holdout-v2-fetch ## Seeded random sample of v2 labels for ind
 
 lab-bench: ## PQC lab benchmarks on this machine (native image only) -> lab/results.json + README
 	uv run python scripts/lab_bench.py
+
+screenshots: binaries ## README screenshots of the HTML report (headless Chromium, offline, ADR-0018)
+	uv run python scripts/screenshots.py
+
+image: ## Build the JANUS container image locally (never pushed; ADR-0018)
+	docker build -t janus:local .
 
 mutation: ## Prove key tests fail when the code they guard is broken (always restores)
 	uv run python scripts/mutation_check.py
