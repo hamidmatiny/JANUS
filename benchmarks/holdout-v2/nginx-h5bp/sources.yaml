@@ -1,0 +1,22 @@
+# Pinned third-party input for holdout v2 (ADR-0017). Fetched, never committed.
+schema_version: 1
+item: nginx-h5bp
+repository: https://github.com/h5bp/server-configs-nginx
+repo: h5bp/server-configs-nginx
+commit: 73a91b4b2b74271703f49561e82ce1c08d0b1f5b
+license: MIT
+files:
+- path: h5bp/tls/policy_strict.conf
+  sha256: 67b1846f7cdb30bb9edd82ccfa197179102f425c1b5043a5c9f221e07d4a30aa
+- path: h5bp/tls/policy_balanced.conf
+  sha256: 98a7eed58643571dc9f94d1f46d98267660cbc8b37522fcdf8ecf10fa3707b00
+- path: h5bp/tls/ssl_engine.conf
+  sha256: 051696f7bc7e259dd8b5924b61f1d5aea538ce763d518a3c7e46f476a32a3e91
+- path: h5bp/tls/certificate_files.conf
+  sha256: e99a70dc5d156c0f88e3f84f0632ef386f412e02104648c61d2447a47fd10ae8
+- path: h5bp/tls/ocsp_stapling.conf
+  sha256: 6c98a2e60493e823cda23be863af864a4efd68b5b1851bd026f8fec921e0ec13
+- path: conf.d/templates/example.com.conf
+  sha256: 043b073e9149360d7c88a5d83e06e3c01cf8c1bc1f1cf7744d44b17b0f1905f7
+- path: nginx.conf
+  sha256: 424b11e67f312aa549ebf82f7ce36f03aebde52adcbd73d01d6daa44e70dbd1a

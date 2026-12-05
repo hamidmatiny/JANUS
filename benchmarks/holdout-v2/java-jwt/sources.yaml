@@ -1,0 +1,24 @@
+# Pinned third-party input for holdout v2 (ADR-0017). Fetched, never committed.
+schema_version: 1
+item: java-jwt
+repository: https://github.com/auth0/java-jwt
+repo: auth0/java-jwt
+commit: 1a0366de1de02c88184759295b53f903344a9f33
+license: MIT
+files:
+- path: lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java
+  sha256: d162b9488fd358ac56c1615286748e7be3419b15639f4c025a5ebefcb6999c12
+- path: lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java
+  sha256: bee4f6a5ef9e492a30735a8098db6e4d800287e651b09a8aa496fed88742bbd2
+- path: lib/src/main/java/com/auth0/jwt/algorithms/ECDSAAlgorithm.java
+  sha256: 982249c45c66a462023ac348cd4f8af5928157345ed2d5c9cc99d8b530d2f26a
+- path: lib/src/main/java/com/auth0/jwt/algorithms/HMACAlgorithm.java
+  sha256: 98e1a8ca80e18b9c197673c68e55a9fb524e647628c2bc65b9dcc5f00395e917
+- path: lib/src/main/java/com/auth0/jwt/algorithms/RSAAlgorithm.java
+  sha256: 221034670b043ca497a0f50deaa8edb266166c2fac090e11e30d4b16ff3c54e3
+- path: lib/src/main/java/com/auth0/jwt/algorithms/NoneAlgorithm.java
+  sha256: b838062f2fd6afa9b1553641f1a4a7cc99afbc575d166ecad058b880c26836f4
+- path: lib/build.gradle
+  sha256: 543ecd85c546cfef7258f58976fd165d08d79b4b4338aeb5987103056d4c0685
+- path: lib/src/main/java/com/auth0/jwt/JWTDecoder.java
+  sha256: e0ef9f9ef43241bd59d54e1c005508bb10b95fbc6e3930b5964db42499cd7949

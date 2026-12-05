@@ -1,0 +1,276 @@
+# HOLDOUT v2 ground truth (ADR-0017), written from the fetched code and algorithms.yaml
+# BEFORE JANUS ran on any v2 file. Files: see sources.yaml (pinned commit + SHA-256).
+schema_version: 1
+item: js-jwa
+policy_version: 2026.12.4
+description: 'auth0/node-jwa: JWS algorithms whose names are assembled at run time
+  (''sha'' + bits).'
+clean_files: []
+labels:
+- id: js-jwa-01
+  detector: source
+  file: index.js
+  line: 132
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: createHmac('sha' + bits
+  tags:
+  - dynamic
+  note: 'HS256/384/512: bits from the regex at line 271'
+- id: js-jwa-02
+  detector: source
+  file: index.js
+  line: 132
+  rule_id: sha384
+  usage: mac
+  risk: PQC_SAFE
+  anchor: createHmac('sha' + bits
+  tags:
+  - dynamic
+  note: 'HS256/384/512: bits from the regex at line 271'
+- id: js-jwa-03
+  detector: source
+  file: index.js
+  line: 132
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: createHmac('sha' + bits
+  tags:
+  - dynamic
+  note: 'HS256/384/512: bits from the regex at line 271'
+- id: js-jwa-04
+  detector: source
+  file: index.js
+  line: 166
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: createSign('RSA-SHA' + bits
+  tags:
+  - dynamic
+  note: RS* and, via createECDSASigner, ES* (the key decides RSA vs ECDSA)
+- id: js-jwa-05
+  detector: source
+  file: index.js
+  line: 166
+  rule_id: ecdsa
+  risk: QUANTUM_VULNERABLE
+  anchor: createSign('RSA-SHA' + bits
+  tags:
+  - dynamic
+  note: RS* and, via createECDSASigner, ES* (the key decides RSA vs ECDSA)
+- id: js-jwa-06
+  detector: source
+  file: index.js
+  line: 166
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: createSign('RSA-SHA' + bits
+  tags:
+  - dynamic
+  note: RS* and, via createECDSASigner, ES* (the key decides RSA vs ECDSA)
+- id: js-jwa-07
+  detector: source
+  file: index.js
+  line: 166
+  rule_id: sha384
+  risk: PQC_SAFE
+  anchor: createSign('RSA-SHA' + bits
+  tags:
+  - dynamic
+  note: RS* and, via createECDSASigner, ES* (the key decides RSA vs ECDSA)
+- id: js-jwa-08
+  detector: source
+  file: index.js
+  line: 166
+  rule_id: sha512
+  risk: PQC_SAFE
+  anchor: createSign('RSA-SHA' + bits
+  tags:
+  - dynamic
+  note: RS* and, via createECDSASigner, ES* (the key decides RSA vs ECDSA)
+- id: js-jwa-09
+  detector: source
+  file: index.js
+  line: 177
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: createVerify('RSA-SHA' + bits
+  tags:
+  - dynamic
+  note: RS* and ES* verification
+- id: js-jwa-10
+  detector: source
+  file: index.js
+  line: 177
+  rule_id: ecdsa
+  risk: QUANTUM_VULNERABLE
+  anchor: createVerify('RSA-SHA' + bits
+  tags:
+  - dynamic
+  note: RS* and ES* verification
+- id: js-jwa-11
+  detector: source
+  file: index.js
+  line: 177
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: createVerify('RSA-SHA' + bits
+  tags:
+  - dynamic
+  note: RS* and ES* verification
+- id: js-jwa-12
+  detector: source
+  file: index.js
+  line: 177
+  rule_id: sha384
+  risk: PQC_SAFE
+  anchor: createVerify('RSA-SHA' + bits
+  tags:
+  - dynamic
+  note: RS* and ES* verification
+- id: js-jwa-13
+  detector: source
+  file: index.js
+  line: 177
+  rule_id: sha512
+  risk: PQC_SAFE
+  anchor: createVerify('RSA-SHA' + bits
+  tags:
+  - dynamic
+  note: RS* and ES* verification
+- id: js-jwa-14
+  detector: source
+  file: index.js
+  line:
+  - 196
+  - 202
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: crypto.sign('sha' + bits
+  tags:
+  - dynamic
+  - cross-statement
+  note: 'PS*: RSA-PSS padding set at line 196'
+- id: js-jwa-15
+  detector: source
+  file: index.js
+  line: 202
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: crypto.sign('sha' + bits
+  tags:
+  - dynamic
+- id: js-jwa-16
+  detector: source
+  file: index.js
+  line: 202
+  rule_id: sha384
+  risk: PQC_SAFE
+  anchor: crypto.sign('sha' + bits
+  tags:
+  - dynamic
+- id: js-jwa-17
+  detector: source
+  file: index.js
+  line: 202
+  rule_id: sha512
+  risk: PQC_SAFE
+  anchor: crypto.sign('sha' + bits
+  tags:
+  - dynamic
+- id: js-jwa-18
+  detector: source
+  file: index.js
+  line: 204
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: createSign('RSA-SHA' + bits
+  tags:
+  - dynamic
+  note: PS* fallback without one-shot sign
+- id: js-jwa-19
+  detector: source
+  file: index.js
+  line: 204
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: createSign('RSA-SHA' + bits
+  tags:
+  - dynamic
+  note: PS* fallback without one-shot sign
+- id: js-jwa-20
+  detector: source
+  file: index.js
+  line: 204
+  rule_id: sha384
+  risk: PQC_SAFE
+  anchor: createSign('RSA-SHA' + bits
+  tags:
+  - dynamic
+  note: PS* fallback without one-shot sign
+- id: js-jwa-21
+  detector: source
+  file: index.js
+  line: 204
+  rule_id: sha512
+  risk: PQC_SAFE
+  anchor: createSign('RSA-SHA' + bits
+  tags:
+  - dynamic
+  note: PS* fallback without one-shot sign
+- id: js-jwa-22
+  detector: source
+  file: index.js
+  line:
+  - 216
+  - 220
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: createVerify('RSA-SHA' + bits
+  tags:
+  - dynamic
+  - cross-statement
+  note: PS* verify, PSS padding at line 220
+- id: js-jwa-23
+  detector: source
+  file: index.js
+  line: 216
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: createVerify('RSA-SHA' + bits
+  tags:
+  - dynamic
+- id: js-jwa-24
+  detector: source
+  file: index.js
+  line: 216
+  rule_id: sha384
+  risk: PQC_SAFE
+  anchor: createVerify('RSA-SHA' + bits
+  tags:
+  - dynamic
+- id: js-jwa-25
+  detector: source
+  file: index.js
+  line: 216
+  rule_id: sha512
+  risk: PQC_SAFE
+  anchor: createVerify('RSA-SHA' + bits
+  tags:
+  - dynamic
+- id: js-jwa-26
+  detector: deps
+  file: package.json
+  line: 16
+  package: ecdsa-sig-formatter
+  anchor: ecdsa-sig-formatter
+- id: js-jwa-27
+  detector: deps
+  file: package.json
+  line: 27
+  package: jwk-to-pem
+  anchor: jwk-to-pem
+  tags:
+  - dev-dependency

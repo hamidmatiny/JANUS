@@ -20,3 +20,8 @@ dist/
 # Benchmark binaries are rebuilt reproducibly (make binaries); only the manifest is committed
 benchmarks/corpus/bin-dev/artifacts/
 benchmarks/holdout/bin-holdout/artifacts/
+
+# Holdout v2: third-party files are fetched at benchmark time, never committed (ADR-0017)
+/benchmarks/holdout-v2/*/*
+!/benchmarks/holdout-v2/*/labels.yaml
+!/benchmarks/holdout-v2/*/sources.yaml

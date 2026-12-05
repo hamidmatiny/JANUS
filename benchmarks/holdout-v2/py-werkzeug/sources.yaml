@@ -1,0 +1,16 @@
+# Pinned third-party input for holdout v2 (ADR-0017). Fetched, never committed.
+schema_version: 1
+item: py-werkzeug
+repository: https://github.com/pallets/werkzeug
+repo: pallets/werkzeug
+commit: 0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f
+license: BSD-3-Clause
+files:
+- path: src/werkzeug/security.py
+  sha256: a076684537b8d43a2a9647879062643c96f1d46d04fd959aba820957cfbac820
+- path: src/werkzeug/serving.py
+  sha256: 8331ce51604d1a99e9e7967da654c32a7a3ecaef5e371f97200b8f9fc06dbe12
+- path: src/werkzeug/debug/__init__.py
+  sha256: 63b0d9105f408199583abae05fbb4a81817a2e9af63273e91524efa58aa6b064
+- path: pyproject.toml
+  sha256: 034eea464e7de4832889cd6268030f576097ad969387b988a40fe9a0be17c56d

@@ -1,0 +1,73 @@
+# HOLDOUT v2 ground truth (ADR-0017), written from the fetched code and algorithms.yaml
+# BEFORE JANUS ran on any v2 file. Files: see sources.yaml (pinned commit + SHA-256).
+schema_version: 1
+item: py-itsdangerous
+policy_version: 2026.12.4
+description: 'pallets/itsdangerous: HMAC signer whose digest and key derivation default
+  to SHA-1.'
+clean_files:
+- src/itsdangerous/timed.py
+- src/itsdangerous/serializer.py
+- src/itsdangerous/url_safe.py
+- src/itsdangerous/encoding.py
+- src/itsdangerous/exc.py
+- pyproject.toml
+labels:
+- id: py-itsdangerous-01
+  detector: source
+  file: src/itsdangerous/signer.py
+  line: 45
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: hashlib.sha1(string)
+  note: '_lazy_sha1: the default HMAC digest (also used by the default key derivation)'
+- id: py-itsdangerous-02
+  detector: source
+  file: src/itsdangerous/signer.py
+  line: 63
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: hmac.new(key, msg=value, digestmod=self.digest_method)
+  tags:
+  - dynamic
+  - implicit-default
+  - cross-function
+  note: digest_method defaults to _lazy_sha1
+- id: py-itsdangerous-03
+  detector: source
+  file: src/itsdangerous/signer.py
+  line: 201
+  rule_id: sha1
+  usage: kdf
+  risk: QUANTUM_WEAKENED
+  anchor: self.digest_method(self.salt + secret_key)
+  tags:
+  - dynamic
+  - implicit-default
+  note: '''concat'' key derivation with the default digest'
+- id: py-itsdangerous-04
+  detector: source
+  file: src/itsdangerous/signer.py
+  line: 204
+  rule_id: sha1
+  usage: kdf
+  risk: QUANTUM_WEAKENED
+  anchor: self.digest_method(self.salt + b"signer" + secret_key)
+  tags:
+  - dynamic
+  - implicit-default
+  note: '''django-concat'' (the default) key derivation'
+- id: py-itsdangerous-05
+  detector: source
+  file: src/itsdangerous/signer.py
+  line: 207
+  rule_id: sha1
+  usage: kdf
+  risk: QUANTUM_WEAKENED
+  anchor: hmac.new(secret_key, digestmod=self.digest_method)
+  tags:
+  - dynamic
+  - implicit-default
+  note: '''hmac'' key derivation: HMAC with the default digest'

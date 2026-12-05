@@ -246,6 +246,13 @@ M = [
         "    if not versions:",
         ["tests/test_lab_bench.py::test_validate_refuses_untrustworthy_results"],
     ),
+    (
+        "M29 holdout v2: tampered file accepted",
+        "scripts/fetch_holdout_v2.py",
+        '            elif digest != entry["sha256"]:',
+        "            elif False:",
+        ["tests/test_fetch_holdout_v2.py::test_tampered_file_is_refused"],
+    ),
 ]
 
 

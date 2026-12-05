@@ -1,0 +1,442 @@
+# HOLDOUT v2 ground truth (ADR-0017), written from the fetched code and algorithms.yaml
+# BEFORE JANUS ran on any v2 file. Files: see sources.yaml (pinned commit + SHA-256).
+schema_version: 1
+item: java-jwt
+policy_version: 2026.12.4
+description: 'auth0/java-jwt: JCA names in factory methods, executed through a generic
+  CryptoHelper.'
+clean_files:
+- lib/src/main/java/com/auth0/jwt/algorithms/NoneAlgorithm.java
+- lib/src/main/java/com/auth0/jwt/JWTDecoder.java
+labels:
+- id: java-jwt-01
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java
+  line: 32
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: SHA256withRSA
+- id: java-jwt-02
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java
+  line: 32
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: SHA256withRSA
+- id: java-jwt-03
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java
+  line: 68
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: SHA384withRSA
+- id: java-jwt-04
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java
+  line: 68
+  rule_id: sha384
+  risk: PQC_SAFE
+  anchor: SHA384withRSA
+- id: java-jwt-05
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java
+  line: 104
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: SHA512withRSA
+- id: java-jwt-06
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java
+  line: 104
+  rule_id: sha512
+  risk: PQC_SAFE
+  anchor: SHA512withRSA
+- id: java-jwt-07
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java
+  line: 143
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: RSASSA-PSS
+  note: RSASSA-PSS
+- id: java-jwt-08
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java
+  line: 143
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: SHA-256
+  note: PSS digest and MGF1 hash
+- id: java-jwt-09
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java
+  line: 183
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: RSASSA-PSS
+- id: java-jwt-10
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java
+  line: 183
+  rule_id: sha384
+  risk: PQC_SAFE
+  anchor: SHA-384
+- id: java-jwt-11
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java
+  line: 223
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: RSASSA-PSS
+- id: java-jwt-12
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java
+  line: 223
+  rule_id: sha512
+  risk: PQC_SAFE
+  anchor: SHA-512
+- id: java-jwt-13
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java
+  line: 267
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: HmacSHA
+- id: java-jwt-14
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java
+  line: 279
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: HmacSHA
+- id: java-jwt-15
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java
+  line: 291
+  rule_id: sha384
+  usage: mac
+  risk: PQC_SAFE
+  anchor: HmacSHA
+- id: java-jwt-16
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java
+  line: 303
+  rule_id: sha384
+  usage: mac
+  risk: PQC_SAFE
+  anchor: HmacSHA
+- id: java-jwt-17
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java
+  line: 315
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: HmacSHA
+- id: java-jwt-18
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java
+  line: 327
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: HmacSHA
+- id: java-jwt-19
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java
+  line: 339
+  rule_id: ecdsa
+  key_size: 256
+  risk: QUANTUM_VULNERABLE
+  anchor: withECDSA
+  note: JWA ES curve
+- id: java-jwt-20
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java
+  line: 339
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: withECDSA
+- id: java-jwt-21
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java
+  line: 375
+  rule_id: ecdsa
+  key_size: 384
+  risk: QUANTUM_VULNERABLE
+  anchor: withECDSA
+  note: JWA ES curve
+- id: java-jwt-22
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java
+  line: 375
+  rule_id: sha384
+  risk: PQC_SAFE
+  anchor: withECDSA
+- id: java-jwt-23
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java
+  line: 411
+  rule_id: ecdsa
+  key_size: 521
+  risk: QUANTUM_VULNERABLE
+  anchor: withECDSA
+  note: JWA ES curve
+- id: java-jwt-24
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/Algorithm.java
+  line: 411
+  rule_id: sha512
+  risk: PQC_SAFE
+  anchor: withECDSA
+- id: java-jwt-25
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java
+  line: 157
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: Signature.getInstance(algorithm)
+  tags:
+  - dynamic
+  - cross-function
+  note: algorithm string from Algorithm.java (SHA256/384/512withRSA, RSASSA-PSS, SHA256/384/512withECDSA)
+- id: java-jwt-26
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java
+  line: 157
+  rule_id: ecdsa
+  risk: QUANTUM_VULNERABLE
+  anchor: Signature.getInstance(algorithm)
+  tags:
+  - dynamic
+  - cross-function
+  note: algorithm string from Algorithm.java (SHA256/384/512withRSA, RSASSA-PSS, SHA256/384/512withECDSA)
+- id: java-jwt-27
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java
+  line: 157
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: Signature.getInstance(algorithm)
+  tags:
+  - dynamic
+  - cross-function
+  note: algorithm string from Algorithm.java (SHA256/384/512withRSA, RSASSA-PSS, SHA256/384/512withECDSA)
+- id: java-jwt-28
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java
+  line: 157
+  rule_id: sha384
+  risk: PQC_SAFE
+  anchor: Signature.getInstance(algorithm)
+  tags:
+  - dynamic
+  - cross-function
+  note: algorithm string from Algorithm.java (SHA256/384/512withRSA, RSASSA-PSS, SHA256/384/512withECDSA)
+- id: java-jwt-29
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java
+  line: 157
+  rule_id: sha512
+  risk: PQC_SAFE
+  anchor: Signature.getInstance(algorithm)
+  tags:
+  - dynamic
+  - cross-function
+  note: algorithm string from Algorithm.java (SHA256/384/512withRSA, RSASSA-PSS, SHA256/384/512withECDSA)
+- id: java-jwt-30
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java
+  line: 209
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: Signature.getInstance(algorithm)
+  tags:
+  - dynamic
+  - cross-function
+  note: algorithm string from Algorithm.java (SHA256/384/512withRSA, RSASSA-PSS, SHA256/384/512withECDSA)
+- id: java-jwt-31
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java
+  line: 209
+  rule_id: ecdsa
+  risk: QUANTUM_VULNERABLE
+  anchor: Signature.getInstance(algorithm)
+  tags:
+  - dynamic
+  - cross-function
+  note: algorithm string from Algorithm.java (SHA256/384/512withRSA, RSASSA-PSS, SHA256/384/512withECDSA)
+- id: java-jwt-32
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java
+  line: 209
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: Signature.getInstance(algorithm)
+  tags:
+  - dynamic
+  - cross-function
+  note: algorithm string from Algorithm.java (SHA256/384/512withRSA, RSASSA-PSS, SHA256/384/512withECDSA)
+- id: java-jwt-33
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java
+  line: 209
+  rule_id: sha384
+  risk: PQC_SAFE
+  anchor: Signature.getInstance(algorithm)
+  tags:
+  - dynamic
+  - cross-function
+  note: algorithm string from Algorithm.java (SHA256/384/512withRSA, RSASSA-PSS, SHA256/384/512withECDSA)
+- id: java-jwt-34
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java
+  line: 209
+  rule_id: sha512
+  risk: PQC_SAFE
+  anchor: Signature.getInstance(algorithm)
+  tags:
+  - dynamic
+  - cross-function
+  note: algorithm string from Algorithm.java (SHA256/384/512withRSA, RSASSA-PSS, SHA256/384/512withECDSA)
+- id: java-jwt-35
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java
+  line: 302
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: Signature.getInstance(algorithm)
+  tags:
+  - dynamic
+  - cross-function
+  note: algorithm string from Algorithm.java (SHA256/384/512withRSA, RSASSA-PSS, SHA256/384/512withECDSA)
+- id: java-jwt-36
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java
+  line: 302
+  rule_id: ecdsa
+  risk: QUANTUM_VULNERABLE
+  anchor: Signature.getInstance(algorithm)
+  tags:
+  - dynamic
+  - cross-function
+  note: algorithm string from Algorithm.java (SHA256/384/512withRSA, RSASSA-PSS, SHA256/384/512withECDSA)
+- id: java-jwt-37
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java
+  line: 302
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: Signature.getInstance(algorithm)
+  tags:
+  - dynamic
+  - cross-function
+  note: algorithm string from Algorithm.java (SHA256/384/512withRSA, RSASSA-PSS, SHA256/384/512withECDSA)
+- id: java-jwt-38
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java
+  line: 302
+  rule_id: sha384
+  risk: PQC_SAFE
+  anchor: Signature.getInstance(algorithm)
+  tags:
+  - dynamic
+  - cross-function
+  note: algorithm string from Algorithm.java (SHA256/384/512withRSA, RSASSA-PSS, SHA256/384/512withECDSA)
+- id: java-jwt-39
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java
+  line: 302
+  rule_id: sha512
+  risk: PQC_SAFE
+  anchor: Signature.getInstance(algorithm)
+  tags:
+  - dynamic
+  - cross-function
+  note: algorithm string from Algorithm.java (SHA256/384/512withRSA, RSASSA-PSS, SHA256/384/512withECDSA)
+- id: java-jwt-40
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java
+  line: &id001
+  - 235
+  - 236
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: Mac.getInstance(algorithm)
+  tags:
+  - dynamic
+  - cross-function
+  note: HmacSHA256/384/512 from Algorithm.java
+- id: java-jwt-41
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java
+  line: *id001
+  rule_id: sha384
+  usage: mac
+  risk: PQC_SAFE
+  anchor: Mac.getInstance(algorithm)
+  tags:
+  - dynamic
+  - cross-function
+  note: HmacSHA256/384/512 from Algorithm.java
+- id: java-jwt-42
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java
+  line: *id001
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: Mac.getInstance(algorithm)
+  tags:
+  - dynamic
+  - cross-function
+  note: HmacSHA256/384/512 from Algorithm.java
+- id: java-jwt-43
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java
+  line: &id002
+  - 255
+  - 256
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: Mac.getInstance(algorithm)
+  tags:
+  - dynamic
+  - cross-function
+  note: HmacSHA256/384/512 from Algorithm.java
+- id: java-jwt-44
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java
+  line: *id002
+  rule_id: sha384
+  usage: mac
+  risk: PQC_SAFE
+  anchor: Mac.getInstance(algorithm)
+  tags:
+  - dynamic
+  - cross-function
+  note: HmacSHA256/384/512 from Algorithm.java
+- id: java-jwt-45
+  detector: source
+  file: lib/src/main/java/com/auth0/jwt/algorithms/CryptoHelper.java
+  line: *id002
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: Mac.getInstance(algorithm)
+  tags:
+  - dynamic
+  - cross-function
+  note: HmacSHA256/384/512 from Algorithm.java
+- id: java-jwt-46
+  detector: deps
+  file: lib/build.gradle
+  line: 134
+  package: bcprov-jdk18on
+  anchor: bcprov-jdk18on
+  tags:
+  - dev-dependency

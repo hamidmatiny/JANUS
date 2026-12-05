@@ -1,0 +1,117 @@
+# HOLDOUT v2 ground truth (ADR-0017), written from the fetched code and algorithms.yaml
+# BEFORE JANUS ran on any v2 file. Files: see sources.yaml (pinned commit + SHA-256).
+schema_version: 1
+item: py-werkzeug
+policy_version: 2026.12.4
+description: 'pallets/werkzeug: scrypt/PBKDF2 password hashing, ad-hoc RSA certificates,
+  TLS server context, SHA3 debugger PIN.'
+clean_files: []
+labels:
+- id: py-werkzeug-01
+  detector: source
+  file: src/werkzeug/security.py
+  line: 49
+  name: scrypt
+  risk: UNKNOWN
+  anchor: hashlib.scrypt(
+  tags:
+  - no-rule
+- id: py-werkzeug-02
+  detector: source
+  file: src/werkzeug/security.py
+  line: 70
+  name: pbkdf2
+  risk: UNKNOWN
+  anchor: hashlib.pbkdf2_hmac(
+  tags:
+  - no-rule
+- id: py-werkzeug-03
+  detector: source
+  file: src/werkzeug/security.py
+  line:
+  - 58
+  - 70
+  rule_id: sha256
+  usage: kdf
+  risk: QUANTUM_WEAKENED
+  anchor: '"sha256"'
+  tags:
+  - cross-statement
+  - implicit-default
+  note: default hash_name for pbkdf2
+- id: py-werkzeug-04
+  detector: source
+  file: src/werkzeug/serving.py
+  line:
+  - 521
+  - 522
+  rule_id: rsa
+  key_size: 2048
+  risk: QUANTUM_VULNERABLE
+  anchor: key_size=2048
+- id: py-werkzeug-05
+  detector: source
+  file: src/werkzeug/serving.py
+  line: 550
+  rule_id: rsa
+  key_size: 2048
+  risk: QUANTUM_VULNERABLE
+  anchor: .sign(pkey, hashes.SHA256(), backend)
+  tags:
+  - cross-statement
+  note: certificate signed with the RSA-2048 key from line 521
+- id: py-werkzeug-06
+  detector: source
+  file: src/werkzeug/serving.py
+  line: 550
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: hashes.SHA256()
+- id: py-werkzeug-07
+  detector: source
+  file: src/werkzeug/serving.py
+  line:
+  - 640
+  - 642
+  rule_id: tls1.2
+  risk: UNKNOWN
+  anchor: ssl.SSLContext(protocol)
+  tags:
+  - implicit-default
+  note: 'PROTOCOL_TLS_SERVER: TLS 1.2 minimum by default on Python >= 3.10 (requires-python
+    >= 3.11)'
+- id: py-werkzeug-08
+  detector: source
+  file: src/werkzeug/serving.py
+  line:
+  - 640
+  - 642
+  rule_id: tls1.3
+  risk: UNKNOWN
+  anchor: ssl.SSLContext(protocol)
+  tags:
+  - implicit-default
+  note: PROTOCOL_TLS_SERVER negotiates up to TLS 1.3
+- id: py-werkzeug-09
+  detector: source
+  file: src/werkzeug/debug/__init__.py
+  line: 44
+  rule_id: sha3-256
+  risk: QUANTUM_WEAKENED
+  anchor: hashlib.sha3_256(
+- id: py-werkzeug-10
+  detector: source
+  file: src/werkzeug/debug/__init__.py
+  line: 191
+  rule_id: sha3-256
+  risk: QUANTUM_WEAKENED
+  anchor: hashlib.sha3_256()
+- id: py-werkzeug-11
+  detector: deps
+  file: pyproject.toml
+  line: 60
+  package: cryptography
+  anchor: '"cryptography"'
+  tags:
+  - dev-dependency
+  note: '''tests'' dependency group'

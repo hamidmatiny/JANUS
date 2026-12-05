@@ -4,6 +4,7 @@ The real dev corpus and holdout are only checked for label integrity here (never
 their scores live in benchmarks/*results.json and are never asserted by tests.
 """
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +17,7 @@ from janus.core.classifier import default_classifier
 from janus.core.models import Primitive
 
 BENCH = Path(__file__).parent.parent / "benchmarks"
+ROOT = BENCH.parent
 CORPUS = BENCH / "corpus"
 HOLDOUT = BENCH / "holdout"
 MANIFEST = {
@@ -255,3 +257,65 @@ def test_binary_labels_cover_the_requested_build_variety() -> None:
     holdout_files = {lb.file for lb in load_labels(HOLDOUT / "bin-holdout" / "labels.yaml").labels}
     dev_files = {lb.file for lb in load_labels(CORPUS / "bin-dev" / "labels.yaml").labels}
     assert not holdout_files & dev_files  # different programs/artifacts
+
+
+# ------------------------------------------------------------------ holdout v2 (ADR-0017)
+
+HOLDOUT_V2 = BENCH / "holdout-v2"
+_PERMISSIVE = {"MIT", "BSD-3-Clause", "Apache-2.0"}
+
+
+def _v2_items() -> list[Path]:
+    return sorted(p.parent for p in HOLDOUT_V2.glob("*/labels.yaml"))
+
+
+def test_holdout_v2_sources_are_pinned_licensed_and_in_the_adr() -> None:
+    adr = (ROOT / "docs" / "adr" / "0017-holdout-v2-real-code.md").read_text(encoding="utf-8")
+    items = _v2_items()
+    assert 5 <= len(items) <= 8
+    for item in items:
+        src = yaml.safe_load((item / "sources.yaml").read_text(encoding="utf-8"))
+        assert src["item"] == item.name
+        assert re.fullmatch(r"[0-9a-f]{40}", src["commit"]), item.name
+        assert src["license"] in _PERMISSIVE, item.name
+        assert f"`{src['commit']}`" in adr, item.name
+        assert src["repo"] in adr, item.name
+        assert all(re.fullmatch(r"[0-9a-f]{64}", f["sha256"]) for f in src["files"]), item.name
+
+
+def test_holdout_v2_labels_follow_the_policy_and_the_manifest() -> None:
+    clf = default_classifier()
+    total = 0
+    for item in _v2_items():
+        doc = load_labels(item / "labels.yaml")
+        manifest = {f["path"] for f in yaml.safe_load((item / "sources.yaml").read_text())["files"]}
+        assert doc.item == item.name
+        assert set(doc.clean_files) <= manifest
+        assert not set(doc.clean_files) & {lb.file for lb in doc.labels}
+        for lb in doc.labels:
+            assert lb.file in manifest, lb.id
+            total += 1
+            if lb.detector == "deps":
+                continue
+            c = clf.classify(
+                lb.rule_id or lb.name or "",
+                key_size=lb.key_size,
+                parameter_set=lb.parameter_set,
+                usage=Primitive(lb.usage) if lb.usage else None,
+            )
+            assert (c.rule_id, c.quantum_risk) == (lb.rule_id, lb.risk), lb.id
+    assert total >= 150
+
+
+def test_holdout_v2_line_numbers_when_fetched() -> None:
+    items = _v2_items()
+    if not all((i / f["path"]).is_file() for i in items
+               for f in yaml.safe_load((i / "sources.yaml").read_text())["files"]):  # fmt: skip
+        pytest.skip("run `make holdout-v2-fetch` to check v2 line numbers")
+    for item in items:
+        for lb in load_labels(item / "labels.yaml").labels:
+            lines = (item / lb.file).read_text(encoding="utf-8").splitlines()
+            assert lb.lines, lb.id  # every v2 label points at code
+            assert all(1 <= ln <= len(lines) for ln in lb.lines), lb.id
+            assert lb.anchor, lb.id
+            assert any(lb.anchor in lines[ln - 1] for ln in lb.lines), lb.id

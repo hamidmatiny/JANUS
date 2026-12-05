@@ -1,0 +1,12 @@
+# Pinned third-party input for holdout v2 (ADR-0017). Fetched, never committed.
+schema_version: 1
+item: js-jwa
+repository: https://github.com/auth0/node-jwa
+repo: auth0/node-jwa
+commit: 1d897d3caece07ed5dbeb3a34869a2be233ee0a4
+license: MIT
+files:
+- path: index.js
+  sha256: 0906f68dbb0734519b3ac5dc6d8375e0e78495701ea2f8f6f43f6b50e3a0531a
+- path: package.json
+  sha256: f5a7cd1acdf5ced2d07d0b3d4b2a3728d60b55f0abf12a521bbf83d381673953

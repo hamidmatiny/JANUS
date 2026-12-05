@@ -1,0 +1,28 @@
+# Pinned third-party input for holdout v2 (ADR-0017). Fetched, never committed.
+schema_version: 1
+item: c-openssl-demos
+repository: https://github.com/openssl/openssl
+repo: openssl/openssl
+commit: d2352967c584725f7be0a6bc4df6132ded925896
+license: Apache-2.0
+files:
+- path: demos/cipher/aesgcm.c
+  sha256: 48abdeedfed8c891f2aa760906c8503d0da1de2dc6c335fd94e153f02482212e
+- path: demos/cipher/ariacbc.c
+  sha256: 791d09561450fb5fe4eea4e6060823a260cbba7ae4d777bcbc33b4e87f132f62
+- path: demos/pkey/EVP_PKEY_RSA_keygen.c
+  sha256: 5234056f32b4900540b7994fe37375eec5ccc5ddb3024e6bd7722bb140cc4c46
+- path: demos/pkey/EVP_PKEY_EC_keygen.c
+  sha256: 5e965b8965e04e8d4a7fb8d601dde0c3109d7a990b28116a49090068c595a345
+- path: demos/keyexch/x25519.c
+  sha256: 6cb886438a89e7c34c0269b654d42f03a2e130431595ac8e42b35128aecc8003
+- path: demos/mac/hmac-sha512.c
+  sha256: df3fbf4b553eb9fcfc11b06542424daaf0156b2c359f8ccf012d41c1a1c46d45
+- path: demos/kdf/pbkdf2.c
+  sha256: e302ba6be0be86ac49de09ab0346b9f52b935a0982668ad0cefcc329a8f82707
+- path: demos/signature/EVP_EC_Signature_demo.c
+  sha256: 330c02adb70a241ddb8d9b091a0935865c9b1f798f0358bdd294c818822f3843
+- path: demos/signature/rsa_pss_hash.c
+  sha256: fb52d6fb933feccaf88c851d14dafce882c860c054c6be80b8520934b07fdb49
+- path: demos/digest/EVP_MD_demo.c
+  sha256: 45af116e8fa1f4b592ea730d90537ed031fe4d2e092b216e00f563b72e02f20a

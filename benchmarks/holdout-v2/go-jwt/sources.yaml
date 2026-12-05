@@ -1,0 +1,30 @@
+# Pinned third-party input for holdout v2 (ADR-0017). Fetched, never committed.
+schema_version: 1
+item: go-jwt
+repository: https://github.com/golang-jwt/jwt
+repo: golang-jwt/jwt
+commit: fbcecfe98dc2c57aade2cf21eea0ff1e757ae201
+license: MIT
+files:
+- path: ecdsa.go
+  sha256: 5dfd7fa9dff8217748dcfc4dae0ca40f321f17203c5b9f3ce0f85141ac396615
+- path: ecdsa_utils.go
+  sha256: f5aff8257bd231d2a5af8b0bc9f64e894fab3b55e309a69cd6e6438909994d5d
+- path: ed25519.go
+  sha256: 9c8ed1dad135f8b66f66d2dd3e1fa13d4491959c671eee3b1fd4275f8baf0bb2
+- path: hmac.go
+  sha256: 2cd25e5a7b0f18d6e8f7aa25bc756b53fb817e37c37040fe9271bc6cd631baab
+- path: mldsa.go
+  sha256: a549fb136ca8a821e50416eda51cea4cae91af939eee41304380fde344b1694f
+- path: rsa.go
+  sha256: b940b9961ebed5c4fe9799595eed1ea707187ab2df9a699f6f31745d84d5cbbe
+- path: rsa_pss.go
+  sha256: 0e50870bb770bcde546f9ce4114243905948513528b6788bbf99ff46a797b36b
+- path: rsa_utils.go
+  sha256: 851b30cb69b6cdd7e2c0fb18f5e7c6591092aeacdb93221191cbd2f3cfd0da7b
+- path: go.mod
+  sha256: ce98fa479154259db056ded8254a6ae9c66f2b42e613e76ba0f026699b5e542f
+- path: claims.go
+  sha256: c9bf2712acd8b1dc1ce196799a5acc99ced90ecd9e1b772f28104aa5e5b4621f
+- path: errors.go
+  sha256: d705612c89fce9fd7a3b0929b1ed24fa495b9457f7ebec09579507d6e3bd55f3

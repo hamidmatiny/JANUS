@@ -54,6 +54,9 @@ class Label(BaseModel):
     inner: str | None = None  # suffix of the path inside a firmware image
     tags: list[str] = Field(default_factory=list)
     note: str | None = None
+    # holdout v2 (ADR-0017): code fragment that must appear on one of the label's lines, so
+    # labels on fetched third-party files can be re-verified without committing the files
+    anchor: str | None = None
 
     @model_validator(mode="after")
     def _shape(self) -> Self:

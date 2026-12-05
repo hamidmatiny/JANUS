@@ -1,0 +1,289 @@
+# HOLDOUT v2 ground truth (ADR-0017), written from the fetched code and algorithms.yaml
+# BEFORE JANUS ran on any v2 file. Files: see sources.yaml (pinned commit + SHA-256).
+schema_version: 1
+item: c-openssl-demos
+policy_version: 2026.12.4
+description: 'OpenSSL demos/: EVP fetch-by-name, OSSL_PARAM-selected digests, keys
+  loaded from DER headers.'
+clean_files: []
+labels:
+- id: c-openssl-demos-01
+  detector: source
+  file: demos/cipher/aesgcm.c
+  line: 92
+  rule_id: aes
+  key_size: 256
+  risk: PQC_SAFE
+  anchor: '"AES-256-GCM"'
+- id: c-openssl-demos-02
+  detector: source
+  file: demos/cipher/aesgcm.c
+  line: 167
+  rule_id: aes
+  key_size: 256
+  risk: PQC_SAFE
+  anchor: '"AES-256-GCM"'
+- id: c-openssl-demos-03
+  detector: source
+  file: demos/cipher/ariacbc.c
+  line: 72
+  name: aria
+  key_size: 256
+  risk: UNKNOWN
+  anchor: '"ARIA-256-CBC"'
+  tags:
+  - no-rule
+  note: ARIA-256-CBC
+- id: c-openssl-demos-04
+  detector: source
+  file: demos/cipher/ariacbc.c
+  line: 127
+  name: aria
+  key_size: 256
+  risk: UNKNOWN
+  anchor: '"ARIA-256-CBC"'
+  tags:
+  - no-rule
+  note: ARIA-256-CBC
+- id: c-openssl-demos-05
+  detector: source
+  file: demos/pkey/EVP_PKEY_RSA_keygen.c
+  line:
+  - 44
+  - 60
+  rule_id: rsa
+  key_size: 4096
+  risk: QUANTUM_VULNERABLE
+  anchor: '"RSA"'
+  tags:
+  - cross-function
+  - cross-statement
+  note: 'bits from main(): 4096 unless overridden on the command line'
+- id: c-openssl-demos-06
+  detector: source
+  file: demos/pkey/EVP_PKEY_RSA_keygen.c
+  line: 115
+  rule_id: rsa
+  key_size: 4096
+  risk: QUANTUM_VULNERABLE
+  anchor: EVP_PKEY_Q_keygen
+  tags:
+  - cross-function
+  note: '-s path: same bits from main()'
+- id: c-openssl-demos-07
+  detector: source
+  file: demos/pkey/EVP_PKEY_EC_keygen.c
+  line:
+  - 41
+  - 44
+  - 55
+  rule_id: ec
+  key_size: 256
+  risk: QUANTUM_VULNERABLE
+  anchor: '"EC"'
+  tags:
+  - cross-statement
+  note: curvename P-256
+- id: c-openssl-demos-08
+  detector: source
+  file: demos/keyexch/x25519.c
+  line: 73
+  rule_id: xdh
+  risk: QUANTUM_VULNERABLE
+  anchor: '"X25519"'
+- id: c-openssl-demos-09
+  detector: source
+  file: demos/keyexch/x25519.c
+  line: 77
+  rule_id: xdh
+  risk: QUANTUM_VULNERABLE
+  anchor: '"X25519"'
+- id: c-openssl-demos-10
+  detector: source
+  file: demos/keyexch/x25519.c
+  line: 130
+  rule_id: xdh
+  risk: QUANTUM_VULNERABLE
+  anchor: '"X25519"'
+- id: c-openssl-demos-11
+  detector: source
+  file: demos/keyexch/x25519.c
+  line:
+  - 138
+  - 145
+  - 151
+  - 157
+  - 180
+  rule_id: xdh
+  usage: key-agree
+  risk: QUANTUM_VULNERABLE
+  anchor: EVP_PKEY_derive
+  tags:
+  - cross-function
+  - cross-statement
+  note: EVP_PKEY_derive with the X25519 key
+- id: c-openssl-demos-12
+  detector: source
+  file: demos/mac/hmac-sha512.c
+  line:
+  - 82
+  - 91
+  - 105
+  rule_id: sha3-512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: SHA3-512
+  tags:
+  - cross-statement
+  note: HMAC with SHA3-512 despite the file name
+- id: c-openssl-demos-13
+  detector: source
+  file: demos/kdf/pbkdf2.c
+  line: 74
+  name: pbkdf2
+  risk: UNKNOWN
+  anchor: '"PBKDF2"'
+  tags:
+  - no-rule
+- id: c-openssl-demos-14
+  detector: source
+  file: demos/kdf/pbkdf2.c
+  line:
+  - 96
+  - 97
+  rule_id: sha256
+  usage: kdf
+  risk: QUANTUM_WEAKENED
+  anchor: '"SHA256"'
+  tags:
+  - cross-statement
+- id: c-openssl-demos-15
+  detector: source
+  file: demos/digest/EVP_MD_demo.c
+  line:
+  - 97
+  - 98
+  rule_id: sha3-512
+  risk: PQC_SAFE
+  anchor: '"SHA3-512"'
+  tags:
+  - cross-statement
+- id: c-openssl-demos-16
+  detector: source
+  file: demos/signature/EVP_EC_Signature_demo.c
+  line:
+  - 57
+  - 58
+  rule_id: ec
+  key_size: 256
+  risk: QUANTUM_VULNERABLE
+  anchor: '"EC"'
+  note: 'DER key in EVP_EC_Signature_demo.h: explicit P-256 parameters'
+- id: c-openssl-demos-17
+  detector: source
+  file: demos/signature/EVP_EC_Signature_demo.c
+  line:
+  - 95
+  - 96
+  rule_id: ecdsa
+  key_size: 256
+  risk: QUANTUM_VULNERABLE
+  anchor: EVP_DigestSignInit_ex
+  tags:
+  - cross-function
+- id: c-openssl-demos-18
+  detector: source
+  file: demos/signature/EVP_EC_Signature_demo.c
+  line:
+  - 95
+  - 204
+  rule_id: sha3-512
+  risk: PQC_SAFE
+  anchor: sig_name
+  tags:
+  - cross-function
+  note: sig_name = "SHA3-512" passed from main()
+- id: c-openssl-demos-19
+  detector: source
+  file: demos/signature/EVP_EC_Signature_demo.c
+  line:
+  - 170
+  - 171
+  rule_id: ecdsa
+  key_size: 256
+  risk: QUANTUM_VULNERABLE
+  anchor: EVP_DigestVerifyInit_ex
+  tags:
+  - cross-function
+- id: c-openssl-demos-20
+  detector: source
+  file: demos/signature/EVP_EC_Signature_demo.c
+  line:
+  - 170
+  - 204
+  rule_id: sha3-512
+  risk: PQC_SAFE
+  anchor: sig_name
+  tags:
+  - cross-function
+- id: c-openssl-demos-21
+  detector: source
+  file: demos/signature/rsa_pss_hash.c
+  line:
+  - 44
+  - 45
+  rule_id: rsa
+  key_size: 4096
+  risk: QUANTUM_VULNERABLE
+  anchor: EVP_PKEY_RSA
+  note: 4096-bit DER key in rsa_pss.h
+- id: c-openssl-demos-22
+  detector: source
+  file: demos/signature/rsa_pss_hash.c
+  line:
+  - 59
+  - 60
+  - 63
+  rule_id: rsa
+  key_size: 4096
+  risk: QUANTUM_VULNERABLE
+  anchor: EVP_DigestSignInit_ex
+  tags:
+  - cross-statement
+  note: RSA-PSS sign
+- id: c-openssl-demos-23
+  detector: source
+  file: demos/signature/rsa_pss_hash.c
+  line: 63
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: '"SHA256"'
+- id: c-openssl-demos-24
+  detector: source
+  file: demos/signature/rsa_pss_hash.c
+  line: 124
+  rule_id: rsa
+  key_size: 4096
+  risk: QUANTUM_VULNERABLE
+  anchor: EVP_PKEY_RSA
+- id: c-openssl-demos-25
+  detector: source
+  file: demos/signature/rsa_pss_hash.c
+  line:
+  - 138
+  - 139
+  - 142
+  rule_id: rsa
+  key_size: 4096
+  risk: QUANTUM_VULNERABLE
+  anchor: EVP_DigestVerifyInit_ex
+  tags:
+  - cross-statement
+  note: RSA-PSS verify
+- id: c-openssl-demos-26
+  detector: source
+  file: demos/signature/rsa_pss_hash.c
+  line: 142
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: '"SHA256"'

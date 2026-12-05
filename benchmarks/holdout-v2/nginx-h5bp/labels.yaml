@@ -1,0 +1,141 @@
+# HOLDOUT v2 ground truth (ADR-0017), written from the fetched code and algorithms.yaml
+# BEFORE JANUS ran on any v2 file. Files: see sources.yaml (pinned commit + SHA-256).
+schema_version: 1
+item: nginx-h5bp
+policy_version: 2026.12.4
+description: 'h5bp server-configs-nginx: TLS policies built from OpenSSL cipher keywords
+  and curve lists.'
+clean_files:
+- h5bp/tls/ssl_engine.conf
+- h5bp/tls/certificate_files.conf
+- h5bp/tls/ocsp_stapling.conf
+- conf.d/templates/example.com.conf
+- nginx.conf
+labels:
+- id: nginx-h5bp-01
+  detector: config
+  file: h5bp/tls/policy_strict.conf
+  line: 43
+  rule_id: tls1.2
+  risk: UNKNOWN
+  anchor: TLSv1.2
+- id: nginx-h5bp-02
+  detector: config
+  file: h5bp/tls/policy_strict.conf
+  line: 43
+  rule_id: tls1.3
+  risk: UNKNOWN
+  anchor: TLSv1.3
+- id: nginx-h5bp-03
+  detector: config
+  file: h5bp/tls/policy_strict.conf
+  line: 44
+  rule_id: ecdh
+  risk: QUANTUM_VULNERABLE
+  anchor: EECDH+CHACHA20
+  note: EECDH keyword (ephemeral ECDH) in EECDH+CHACHA20
+- id: nginx-h5bp-04
+  detector: config
+  file: h5bp/tls/policy_strict.conf
+  line: 44
+  rule_id: chacha20-poly1305
+  risk: PQC_SAFE
+  anchor: CHACHA20
+  note: CHACHA20 keyword
+- id: nginx-h5bp-05
+  detector: config
+  file: h5bp/tls/policy_strict.conf
+  line: 44
+  rule_id: ecdh
+  risk: QUANTUM_VULNERABLE
+  anchor: EECDH+AES
+  note: EECDH keyword in EECDH+AES
+- id: nginx-h5bp-06
+  detector: config
+  file: h5bp/tls/policy_strict.conf
+  line: 44
+  rule_id: aes
+  risk: UNKNOWN
+  anchor: EECDH+AES
+  note: 'AES keyword expands to AES-128 and AES-256 suites: no single key size'
+- id: nginx-h5bp-07
+  detector: config
+  file: h5bp/tls/policy_strict.conf
+  line: 47
+  rule_id: xdh
+  usage: key-agree
+  risk: QUANTUM_VULNERABLE
+  anchor: X25519
+- id: nginx-h5bp-08
+  detector: config
+  file: h5bp/tls/policy_balanced.conf
+  line: 16
+  rule_id: tls1.2
+  risk: UNKNOWN
+  anchor: TLSv1.2
+- id: nginx-h5bp-09
+  detector: config
+  file: h5bp/tls/policy_balanced.conf
+  line: 17
+  rule_id: ecdh
+  risk: QUANTUM_VULNERABLE
+  anchor: EECDH+CHACHA20
+  note: EECDH keyword in EECDH+CHACHA20
+- id: nginx-h5bp-10
+  detector: config
+  file: h5bp/tls/policy_balanced.conf
+  line: 17
+  rule_id: chacha20-poly1305
+  risk: PQC_SAFE
+  anchor: CHACHA20
+- id: nginx-h5bp-11
+  detector: config
+  file: h5bp/tls/policy_balanced.conf
+  line: 17
+  rule_id: ecdh
+  risk: QUANTUM_VULNERABLE
+  anchor: EECDH+AES
+  note: EECDH keyword in EECDH+AES
+- id: nginx-h5bp-12
+  detector: config
+  file: h5bp/tls/policy_balanced.conf
+  line: 17
+  rule_id: aes
+  risk: UNKNOWN
+  anchor: EECDH+AES
+  note: 'AES keyword: AES-128 and AES-256 suites'
+- id: nginx-h5bp-13
+  detector: config
+  file: h5bp/tls/policy_balanced.conf
+  line: 20
+  rule_id: xdh
+  usage: key-agree
+  risk: QUANTUM_VULNERABLE
+  anchor: X25519
+- id: nginx-h5bp-14
+  detector: config
+  file: h5bp/tls/policy_balanced.conf
+  line: 20
+  rule_id: ecdh
+  key_size: 256
+  risk: QUANTUM_VULNERABLE
+  anchor: prime256v1
+  note: prime256v1
+- id: nginx-h5bp-15
+  detector: config
+  file: h5bp/tls/policy_balanced.conf
+  line: 20
+  rule_id: ecdh
+  key_size: 521
+  risk: QUANTUM_VULNERABLE
+  anchor: secp521r1
+  note: secp521r1
+- id: nginx-h5bp-16
+  detector: config
+  file: h5bp/tls/policy_balanced.conf
+  line: 20
+  rule_id: ecdh
+  key_size: 384
+  risk: QUANTUM_VULNERABLE
+  anchor: secp384r1
+  note: secp384r1

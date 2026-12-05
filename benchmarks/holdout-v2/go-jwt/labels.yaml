@@ -1,0 +1,610 @@
+# HOLDOUT v2 ground truth (ADR-0017), written from the fetched code and algorithms.yaml
+# BEFORE JANUS ran on any v2 file. Files: see sources.yaml (pinned commit + SHA-256).
+schema_version: 1
+item: go-jwt
+policy_version: 2026.12.4
+description: 'golang-jwt/jwt v5: signing-method tables, hash chosen through crypto.Hash,
+  crypto/mldsa.'
+clean_files:
+- claims.go
+- errors.go
+- go.mod
+labels:
+- id: go-jwt-01
+  detector: source
+  file: ecdsa.go
+  line: 34
+  rule_id: ecdsa
+  key_size: 256
+  risk: QUANTUM_VULNERABLE
+  anchor: crypto.SHA256, 32, 256
+  tags:
+  - constant
+- id: go-jwt-02
+  detector: source
+  file: ecdsa.go
+  line: 34
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: crypto.SHA256, 32, 256
+  tags:
+  - constant
+- id: go-jwt-03
+  detector: source
+  file: ecdsa.go
+  line: 40
+  rule_id: ecdsa
+  key_size: 384
+  risk: QUANTUM_VULNERABLE
+  anchor: crypto.SHA384, 48, 384
+  tags:
+  - constant
+- id: go-jwt-04
+  detector: source
+  file: ecdsa.go
+  line: 40
+  rule_id: sha384
+  risk: PQC_SAFE
+  anchor: crypto.SHA384, 48, 384
+  tags:
+  - constant
+- id: go-jwt-05
+  detector: source
+  file: ecdsa.go
+  line: 46
+  rule_id: ecdsa
+  key_size: 521
+  risk: QUANTUM_VULNERABLE
+  anchor: crypto.SHA512, 66, 521
+  tags:
+  - constant
+- id: go-jwt-06
+  detector: source
+  file: ecdsa.go
+  line: 46
+  rule_id: sha512
+  risk: PQC_SAFE
+  anchor: crypto.SHA512, 66, 521
+  tags:
+  - constant
+- id: go-jwt-07
+  detector: source
+  file: ecdsa.go
+  line: 79
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: m.Hash.New()
+  tags:
+  - dynamic
+- id: go-jwt-08
+  detector: source
+  file: ecdsa.go
+  line: 79
+  rule_id: sha384
+  risk: PQC_SAFE
+  anchor: m.Hash.New()
+  tags:
+  - dynamic
+- id: go-jwt-09
+  detector: source
+  file: ecdsa.go
+  line: 79
+  rule_id: sha512
+  risk: PQC_SAFE
+  anchor: m.Hash.New()
+  tags:
+  - dynamic
+- id: go-jwt-10
+  detector: source
+  file: ecdsa.go
+  line: 83
+  rule_id: ecdsa
+  risk: QUANTUM_VULNERABLE
+  anchor: ecdsa.Verify(
+  tags:
+  - dynamic
+- id: go-jwt-11
+  detector: source
+  file: ecdsa.go
+  line: 107
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: m.Hash.New()
+  tags:
+  - dynamic
+- id: go-jwt-12
+  detector: source
+  file: ecdsa.go
+  line: 107
+  rule_id: sha384
+  risk: PQC_SAFE
+  anchor: m.Hash.New()
+  tags:
+  - dynamic
+- id: go-jwt-13
+  detector: source
+  file: ecdsa.go
+  line: 107
+  rule_id: sha512
+  risk: PQC_SAFE
+  anchor: m.Hash.New()
+  tags:
+  - dynamic
+- id: go-jwt-14
+  detector: source
+  file: ecdsa.go
+  line: 111
+  rule_id: ecdsa
+  risk: QUANTUM_VULNERABLE
+  anchor: ecdsa.Sign(
+  tags:
+  - dynamic
+- id: go-jwt-15
+  detector: source
+  file: ecdsa_utils.go
+  line: 27
+  rule_id: ec
+  risk: QUANTUM_VULNERABLE
+  anchor: x509.ParseECPrivateKey
+  note: x509.ParseECPrivateKey (RFC 5915 EC key)
+- id: go-jwt-16
+  detector: source
+  file: ed25519.go
+  line: 49
+  rule_id: eddsa
+  risk: QUANTUM_VULNERABLE
+  anchor: ed25519.Verify(
+- id: go-jwt-17
+  detector: source
+  file: ed25519.go
+  line:
+  - 66
+  - 73
+  rule_id: eddsa
+  risk: QUANTUM_VULNERABLE
+  anchor: ed25519Key.Sign(
+  tags:
+  - cross-statement
+  note: crypto.Signer asserted to hold an ed25519 key at line 66
+- id: go-jwt-18
+  detector: source
+  file: hmac.go
+  line: 26
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: crypto.SHA256
+  tags:
+  - constant
+- id: go-jwt-19
+  detector: source
+  file: hmac.go
+  line: 32
+  rule_id: sha384
+  usage: mac
+  risk: PQC_SAFE
+  anchor: crypto.SHA384
+  tags:
+  - constant
+- id: go-jwt-20
+  detector: source
+  file: hmac.go
+  line: 38
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: crypto.SHA512
+  tags:
+  - constant
+- id: go-jwt-21
+  detector: source
+  file: hmac.go
+  line: 73
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: hmac.New(m.Hash.New
+  tags:
+  - dynamic
+- id: go-jwt-22
+  detector: source
+  file: hmac.go
+  line: 73
+  rule_id: sha384
+  usage: mac
+  risk: PQC_SAFE
+  anchor: hmac.New(m.Hash.New
+  tags:
+  - dynamic
+- id: go-jwt-23
+  detector: source
+  file: hmac.go
+  line: 73
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: hmac.New(m.Hash.New
+  tags:
+  - dynamic
+- id: go-jwt-24
+  detector: source
+  file: hmac.go
+  line: 97
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: hmac.New(m.Hash.New
+  tags:
+  - dynamic
+- id: go-jwt-25
+  detector: source
+  file: hmac.go
+  line: 97
+  rule_id: sha384
+  usage: mac
+  risk: PQC_SAFE
+  anchor: hmac.New(m.Hash.New
+  tags:
+  - dynamic
+- id: go-jwt-26
+  detector: source
+  file: hmac.go
+  line: 97
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: hmac.New(m.Hash.New
+  tags:
+  - dynamic
+- id: go-jwt-27
+  detector: source
+  file: mldsa.go
+  line: 37
+  rule_id: ml-dsa
+  parameter_set: '44'
+  risk: PQC_SAFE
+  anchor: mldsa.MLDSA44()
+  tags:
+  - constant
+- id: go-jwt-28
+  detector: source
+  file: mldsa.go
+  line: 43
+  rule_id: ml-dsa
+  parameter_set: '65'
+  risk: PQC_SAFE
+  anchor: mldsa.MLDSA65()
+  tags:
+  - constant
+- id: go-jwt-29
+  detector: source
+  file: mldsa.go
+  line: 49
+  rule_id: ml-dsa
+  parameter_set: '87'
+  risk: PQC_SAFE
+  anchor: mldsa.MLDSA87()
+  tags:
+  - constant
+- id: go-jwt-30
+  detector: source
+  file: mldsa.go
+  line: 69
+  rule_id: ml-dsa
+  risk: PQC_SAFE
+  anchor: mldsa.Verify(
+  tags:
+  - dynamic
+  note: 'parameter set from m.Params: 44, 65 or 87'
+- id: go-jwt-31
+  detector: source
+  file: mldsa.go
+  line:
+  - 85
+  - 90
+  rule_id: ml-dsa
+  risk: PQC_SAFE
+  anchor: signer.Sign(
+  tags:
+  - dynamic
+  - cross-statement
+- id: go-jwt-32
+  detector: source
+  file: rsa.go
+  line: 25
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: crypto.SHA256
+  tags:
+  - constant
+- id: go-jwt-33
+  detector: source
+  file: rsa.go
+  line: 25
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: crypto.SHA256
+  tags:
+  - constant
+- id: go-jwt-34
+  detector: source
+  file: rsa.go
+  line: 31
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: crypto.SHA384
+  tags:
+  - constant
+- id: go-jwt-35
+  detector: source
+  file: rsa.go
+  line: 31
+  rule_id: sha384
+  risk: PQC_SAFE
+  anchor: crypto.SHA384
+  tags:
+  - constant
+- id: go-jwt-36
+  detector: source
+  file: rsa.go
+  line: 37
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: crypto.SHA512
+  tags:
+  - constant
+- id: go-jwt-37
+  detector: source
+  file: rsa.go
+  line: 37
+  rule_id: sha512
+  risk: PQC_SAFE
+  anchor: crypto.SHA512
+  tags:
+  - constant
+- id: go-jwt-38
+  detector: source
+  file: rsa.go
+  line: 61
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: m.Hash.New()
+  tags:
+  - dynamic
+- id: go-jwt-39
+  detector: source
+  file: rsa.go
+  line: 61
+  rule_id: sha384
+  risk: PQC_SAFE
+  anchor: m.Hash.New()
+  tags:
+  - dynamic
+- id: go-jwt-40
+  detector: source
+  file: rsa.go
+  line: 61
+  rule_id: sha512
+  risk: PQC_SAFE
+  anchor: m.Hash.New()
+  tags:
+  - dynamic
+- id: go-jwt-41
+  detector: source
+  file: rsa.go
+  line: 65
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: rsa.VerifyPKCS1v15(
+  tags:
+  - dynamic
+- id: go-jwt-42
+  detector: source
+  file: rsa.go
+  line: 84
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: m.Hash.New()
+  tags:
+  - dynamic
+- id: go-jwt-43
+  detector: source
+  file: rsa.go
+  line: 84
+  rule_id: sha384
+  risk: PQC_SAFE
+  anchor: m.Hash.New()
+  tags:
+  - dynamic
+- id: go-jwt-44
+  detector: source
+  file: rsa.go
+  line: 84
+  rule_id: sha512
+  risk: PQC_SAFE
+  anchor: m.Hash.New()
+  tags:
+  - dynamic
+- id: go-jwt-45
+  detector: source
+  file: rsa.go
+  line: 88
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: rsa.SignPKCS1v15(
+  tags:
+  - dynamic
+- id: go-jwt-46
+  detector: source
+  file: rsa_pss.go
+  line:
+  - 29
+  - 34
+  - 35
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: rsa.PSSOptions{
+  tags:
+  - constant
+  - cross-statement
+  note: 'PS256: RSA-PSS'
+- id: go-jwt-47
+  detector: source
+  file: rsa_pss.go
+  line: 32
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: crypto.SHA256
+  tags:
+  - constant
+- id: go-jwt-48
+  detector: source
+  file: rsa_pss.go
+  line:
+  - 46
+  - 51
+  - 52
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: rsa.PSSOptions{
+  tags:
+  - constant
+  - cross-statement
+  note: PS384
+- id: go-jwt-49
+  detector: source
+  file: rsa_pss.go
+  line: 49
+  rule_id: sha384
+  risk: PQC_SAFE
+  anchor: crypto.SHA384
+  tags:
+  - constant
+- id: go-jwt-50
+  detector: source
+  file: rsa_pss.go
+  line:
+  - 63
+  - 68
+  - 69
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: rsa.PSSOptions{
+  tags:
+  - constant
+  - cross-statement
+  note: PS512
+- id: go-jwt-51
+  detector: source
+  file: rsa_pss.go
+  line: 66
+  rule_id: sha512
+  risk: PQC_SAFE
+  anchor: crypto.SHA512
+  tags:
+  - constant
+- id: go-jwt-52
+  detector: source
+  file: rsa_pss.go
+  line: 95
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: m.Hash.New()
+  tags:
+  - dynamic
+- id: go-jwt-53
+  detector: source
+  file: rsa_pss.go
+  line: 95
+  rule_id: sha384
+  risk: PQC_SAFE
+  anchor: m.Hash.New()
+  tags:
+  - dynamic
+- id: go-jwt-54
+  detector: source
+  file: rsa_pss.go
+  line: 95
+  rule_id: sha512
+  risk: PQC_SAFE
+  anchor: m.Hash.New()
+  tags:
+  - dynamic
+- id: go-jwt-55
+  detector: source
+  file: rsa_pss.go
+  line: 103
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: rsa.VerifyPSS(
+  tags:
+  - dynamic
+- id: go-jwt-56
+  detector: source
+  file: rsa_pss.go
+  line: 123
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: m.Hash.New()
+  tags:
+  - dynamic
+- id: go-jwt-57
+  detector: source
+  file: rsa_pss.go
+  line: 123
+  rule_id: sha384
+  risk: PQC_SAFE
+  anchor: m.Hash.New()
+  tags:
+  - dynamic
+- id: go-jwt-58
+  detector: source
+  file: rsa_pss.go
+  line: 123
+  rule_id: sha512
+  risk: PQC_SAFE
+  anchor: m.Hash.New()
+  tags:
+  - dynamic
+- id: go-jwt-59
+  detector: source
+  file: rsa_pss.go
+  line: 127
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: rsa.SignPSS(
+  tags:
+  - dynamic
+- id: go-jwt-60
+  detector: source
+  file: rsa_utils.go
+  line: 27
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: x509.ParsePKCS1PrivateKey
+- id: go-jwt-61
+  detector: source
+  file: rsa_utils.go
+  line: 59
+  rule_id: md5
+  usage: kdf
+  risk: BROKEN_CLASSICAL
+  anchor: x509.DecryptPEMBlock
+  tags:
+  - implicit-default
+  note: 'x509.DecryptPEMBlock: RFC 1423 key derivation is always MD5; the cipher comes
+    from the PEM header and is not labelled'
+- id: go-jwt-62
+  detector: source
+  file: rsa_utils.go
+  line: 63
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: x509.ParsePKCS1PrivateKey
+- id: go-jwt-63
+  detector: source
+  file: rsa_utils.go
+  line: 94
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: x509.ParsePKCS1PublicKey

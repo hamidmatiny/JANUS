@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help install lint format typecheck test ci binaries binaries-manifest benchmark holdout lab-bench mutation metrics clean
+.PHONY: help install lint format typecheck test ci binaries binaries-manifest benchmark holdout holdout-v2-fetch holdout-v2-sample lab-bench mutation metrics clean
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
@@ -47,6 +47,12 @@ benchmark: binaries ## Score the dev set (benchmarks/corpus) -> benchmarks/resul
 
 holdout: binaries ## Score the held-out set at phase boundaries only (ADR-0006 am. 1)
 	uv run python scripts/benchmark.py --holdout
+
+holdout-v2-fetch: ## Fetch holdout v2 third-party files at pinned commits, verify SHA-256 (ADR-0017)
+	uv run python scripts/fetch_holdout_v2.py
+
+holdout-v2-sample: holdout-v2-fetch ## Seeded random sample of v2 labels for independent review
+	uv run python scripts/holdout_v2_sample.py
 
 lab-bench: ## PQC lab benchmarks on this machine (native image only) -> lab/results.json + README
 	uv run python scripts/lab_bench.py
