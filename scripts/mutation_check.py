@@ -467,6 +467,13 @@ M = [
         "                names = list(names)",
         ["tests/test_js_concatenation.py::test_regex_group_through_an_object_table_of_functions"],
     ),
+    (
+        "M58 readme: v3 baseline and release columns swapped",
+        "scripts/benchmark.py",
+        '    return f"{b} | {_pct(after.get(key))}"',
+        '    return f"{_pct(after.get(key))} | {b}"',
+        ["tests/test_benchmark_readme.py::test_v3_is_the_headline_with_the_baseline_beside_it"],
+    ),
 ]
 
 

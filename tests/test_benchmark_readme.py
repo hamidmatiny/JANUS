@@ -55,6 +55,37 @@ def test_v2_is_the_headline_with_the_split_next_to_it() -> None:
     assert "planned" not in block  # v2 exists now; v1's caveat must not promise it
 
 
+def test_v3_is_the_headline_with_the_baseline_beside_it() -> None:
+    m = _mod()
+    split = {
+        "static": {"tp": 50, "fn": 10, "recall": 50 / 60, "precision": None, "f1": None},
+        "dynamic": {"tp": 10, "fn": 30, "recall": 0.25, "precision": None, "f1": None},
+    }
+    v3 = _res(7, 191, per_resolution=split, per_tag={})
+    v3["corpus"]["files"] = 39
+    base = {
+        "ref": "v0.9.0",
+        "overall": _counts(20, 20, 80),
+        "per_resolution": {
+            "static": {"tp": 19, "fn": 41, "recall": 19 / 60},
+            "dynamic": {"tp": 1, "fn": 39, "recall": 0.025},
+        },
+        "per_detector": {"source": _counts(20, 20, 80)},
+    }
+    block = m.readme_block(_res(6, 110), _res(7, 125), _res(7, 209, per_resolution=split), v3, base)
+    h3 = block.index("Holdout v3 (headline)")
+    d2 = block.index("Dev set 2 (formerly holdout v2")
+    v1 = block.index("Holdout v1 (now a dev set)")
+    dev = block.index("Dev set: `benchmarks/corpus/`")
+    assert h3 < d2 < v1 < dev
+    head = block[h3:d2]
+    assert "| Recall | 20.0% | 60.0% |" in head  # baseline | this release
+    assert "| Precision | 50.0% | 85.7% |" in head
+    assert "| TP / FP / FN | 20 / 20 / 80 | 60 / 10 / 40 |" in head
+    assert "| run-time-chosen (`dynamic`) | 2.5% | 25.0% |" in head
+    assert "Holdout v2 (headline)" not in block
+
+
 def test_without_v2_the_v1_holdout_stays_the_headline() -> None:
     block = _mod().readme_block(_res(6, 110), _res(7, 125))
     assert "Held-out set (headline)" in block

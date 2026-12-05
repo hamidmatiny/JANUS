@@ -3,8 +3,9 @@
     python scripts/benchmark.py            # dev set  -> benchmarks/results.json (full detail)
     python scripts/benchmark.py --holdout  # held-out -> benchmarks/holdout-results.json
                                            #             (aggregates only, phase boundaries only)
-    python scripts/benchmark.py --set holdout-v2  # real open-source code (ADR-0017), aggregates
-                                           #             only; files fetched + SHA-verified first
+    python scripts/benchmark.py --set holdout-v2  # dev2: real open-source code (ADR-0017)
+    python scripts/benchmark.py --set holdout-v3  # headline (ADR-0020/0021): aggregates only;
+                                           #             files fetched + SHA-verified first
 
 Both runs rewrite the README block between the benchmark markers from whichever results files
 exist, so the README never carries hand-typed numbers.
@@ -30,8 +31,14 @@ SETS = {
         ROOT / "benchmarks" / "holdout-v2",
         ROOT / "benchmarks" / "holdout-v2-results.json",
     ),
+    "holdout-v3": (
+        ROOT / "benchmarks" / "holdout-v3",
+        ROOT / "benchmarks" / "holdout-v3-results.json",
+    ),
 }
-HELD_OUT = ("holdout", "holdout-v2")
+BASELINE_V3 = ROOT / "benchmarks" / "holdout-v3-baseline.json"
+REAL_CODE = ("holdout-v2", "holdout-v3")  # fetched and SHA-verified before scoring
+HELD_OUT = ("holdout", "holdout-v2", "holdout-v3")
 # Label-level detail is withheld for the holdout so it cannot guide fixes (ADR-0006 am. 1).
 HOLDOUT_CAVEAT = (
     "Holdout v1 was written by the same author as the fixes, after the fix list was known; "
@@ -45,6 +52,15 @@ HOLDOUT_V2_CAVEAT = (
     "a small sample of the ecosystem, not a census. Run-time-chosen labels are call sites "
     "whose algorithm is not named there (e.g. `Signature.getInstance(algorithm)`); precision "
     "is only defined overall and per detector, because a false positive matches no label."
+)
+HOLDOUT_V3_CAVEAT = (
+    "Holdout v3 is 7 permissively licensed open-source projects, none a v2 project or a v2 "
+    "direct dependency, pinned by commit (ADR-0021). Labels were written by the JANUS author "
+    "from the code and `algorithms.yaml` and committed before any JANUS run; the user reviewed "
+    "two seeded random samples of 20 labels, and the fixes were committed before any run. "
+    "The baseline is v3 scored once with the code at tag v0.9.0 (sealed, totals only); the "
+    "release column is v3 scored once with this code. Candidate findings (a finite set of "
+    "possible algorithms, ADR-0022) count as findings: a wrong candidate is a false positive."
 )
 HOLDOUT_WITHHELD = ("misses", "false_positives", "risk_mismatches", "label_policy_drift")
 README = ROOT / "README.md"
@@ -109,10 +125,74 @@ def _split(res: dict[str, Any]) -> list[str]:
     return rows
 
 
-def _v2_section(res: dict[str, Any]) -> list[str]:
+def _vs(before: dict[str, Any] | None, after: dict[str, Any], key: str) -> str:
+    b = _pct(before.get(key)) if before else "n/a"
+    return f"{b} | {_pct(after.get(key))}"
+
+
+def _v3_section(res: dict[str, Any], base: dict[str, Any] | None) -> list[str]:
     o, c = res["overall"], res["corpus"]
+    bo = base["overall"] if base else None
+    rows = [
+        "#### Holdout v3 (headline): real open-source code, `benchmarks/holdout-v3/`",
+        "",
+        f"{c['items']} projects, {c['labels']} labels, {c['files']} files. "
+        "Baseline = the same set scored with the v0.9.0 code (sealed, `holdout-v3-baseline.json`).",
+        "",
+        "| | v0.9.0 baseline | this release |",
+        "|---|---:|---:|",
+        f"| Precision | {_vs(bo, o, 'precision')} |",
+        f"| Recall | {_vs(bo, o, 'recall')} |",
+        f"| F1 | {_vs(bo, o, 'f1')} |",
+        "| TP / FP / FN | "
+        + (f"{bo['tp']} / {bo['fp']} / {bo['fn']}" if bo else "n/a")
+        + f" | {o['tp']} / {o['fp']} / {o['fn']} |",
+        "",
+        "Recall by how the algorithm is chosen:",
+        "",
+        "| Labels | v0.9.0 baseline | this release |",
+        "|---|---:|---:|",
+    ]
+    names = {"static": "statically resolvable", "dynamic": "run-time-chosen (`dynamic`)"}
+    for key in ("static", "dynamic"):
+        b = base["per_resolution"][key] if base else None
+        rows.append(f"| {names[key]} | {_vs(b, res['per_resolution'][key], 'recall')} |")
+    rows += ["", "| Detector | Precision (base / now) | Recall (base / now) |", "|---|---:|---:|"]
+    for det, m in sorted(res["per_detector"].items()):
+        b = base["per_detector"].get(det) if base else None
+        rows.append(
+            f"| {det} | {_vs(b, m, 'precision').replace(' | ', ' / ')} "
+            f"| {_vs(b, m, 'recall').replace(' | ', ' / ')} |"
+        )
+    rows += [
+        "",
+        "Recall by hard-case tag, this release (labels can carry several tags):",
+        "",
+        "| Tag | TP | FN | Recall |",
+        "|---|---:|---:|---:|",
+        *(
+            f"| `{k}` | {v['tp']} | {v['fn']} | {_pct(v['recall'])} |"
+            for k, v in sorted(res.get("per_tag", {}).items())
+        ),
+        "",
+        f"Clean-file false positives: {res['clean_file_false_positives']}.",
+        "",
+        HOLDOUT_V3_CAVEAT,
+        "",
+    ]
+    return rows
+
+
+def _v2_section(res: dict[str, Any], headline: bool = True) -> list[str]:
+    o, c = res["overall"], res["corpus"]
+    title = (
+        "#### Holdout v2 (headline): real open-source code, `benchmarks/holdout-v2/`"
+        if headline
+        else "#### Dev set 2 (formerly holdout v2; its misses guided Phase 9), "
+        "`benchmarks/holdout-v2/`"
+    )
     return [
-        "#### Holdout v2 (headline): real open-source code, `benchmarks/holdout-v2/`",
+        title,
         "",
         f"**Overall: precision {_pct(o['precision'])}, recall {_pct(o['recall'])}, "
         f"F1 {_pct(o['f1'])}** ({c['items']} projects, {c['labels']} labels). Split by how "
@@ -130,7 +210,7 @@ def _v2_section(res: dict[str, Any]) -> list[str]:
         ),
         "",
         *_section("Holdout v2 detail", res)[2:],
-        HOLDOUT_V2_CAVEAT,
+        HOLDOUT_V2_CAVEAT if headline else "Dev set: optimistic once its misses guide fixes.",
         "",
     ]
 
@@ -139,12 +219,19 @@ def readme_block(
     holdout: dict[str, Any] | None,
     dev: dict[str, Any] | None,
     holdout_v2: dict[str, Any] | None = None,
+    holdout_v3: dict[str, Any] | None = None,
+    baseline_v3: dict[str, Any] | None = None,
 ) -> str:
     lines = [START, "Generated by `make holdout` / `make benchmark`; do not edit by hand.", ""]
+    if holdout_v3 is not None:
+        lines += _v3_section(holdout_v3, baseline_v3)
     if holdout_v2 is not None:
-        lines += _v2_section(holdout_v2)
+        lines += _v2_section(holdout_v2, headline=holdout_v3 is None)
     if holdout is not None:
-        title = "Holdout v1: `benchmarks/holdout/`" if holdout_v2 else "Held-out set (headline)"
+        if holdout_v3 is not None:
+            title = "Holdout v1 (now a dev set): `benchmarks/holdout/`"
+        else:
+            title = "Holdout v1: `benchmarks/holdout/`" if holdout_v2 else "Held-out set (headline)"
         lines += _section(title, holdout)
         lines += [HOLDOUT_CAVEAT, ""]
     if dev is not None:
@@ -165,7 +252,11 @@ def update_readme() -> None:
     before, rest = text.split(START, 1)
     _, after = rest.split(END, 1)
     block = readme_block(
-        _load(SETS["holdout"][1]), _load(SETS["dev"][1]), _load(SETS["holdout-v2"][1])
+        _load(SETS["holdout"][1]),
+        _load(SETS["dev"][1]),
+        _load(SETS["holdout-v2"][1]),
+        _load(SETS["holdout-v3"][1]),
+        _load(BASELINE_V3),
     )
     README.write_text(before + block + after, encoding="utf-8")
 
@@ -176,8 +267,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--set", choices=sorted(SETS), help="score this set")
     args = parser.parse_args(argv)
     name = args.set or ("holdout" if args.holdout else "dev")
-    if name == "holdout-v2":
-        fetch = subprocess.run([sys.executable, str(ROOT / "scripts" / "fetch_holdout_v2.py")])
+    if name in REAL_CODE:
+        fetch = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "fetch_holdout_v2.py"), "--set", name]
+        )
         if fetch.returncode != 0:
             return fetch.returncode  # never score unverified third-party files
     corpus, out = SETS[name]

@@ -390,3 +390,15 @@ def test_holdout_v3_baseline_is_sealed_totals_only() -> None:
     }
     assert set(doc) <= allowed  # no misses / false_positives / per-item / per-label data
     assert set(doc["corpus"]) == {"items", "labels", "files"}
+
+
+def test_holdout_v3_results_hold_aggregates_only() -> None:
+    path = BENCH / "holdout-v3-results.json"
+    if not path.exists():
+        pytest.skip("v3 not scored yet")
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    assert doc["set"] == "holdout-v3"
+    for key in ("misses", "false_positives", "risk_mismatches", "label_policy_drift"):
+        assert key not in doc, key  # no label-level data (ADR-0020)
+    for item in doc.get("items", {}).values():
+        assert set(item) <= {"labels", "findings", "overall", "per_detector"}

@@ -28,6 +28,8 @@ MSTART, MEND = "<!-- metrics:start -->", "<!-- metrics:end -->"
 BENCHMARK = ROOT / "benchmarks" / "results.json"
 HOLDOUT = ROOT / "benchmarks" / "holdout-results.json"
 HOLDOUT_V2 = ROOT / "benchmarks" / "holdout-v2-results.json"
+HOLDOUT_V3 = ROOT / "benchmarks" / "holdout-v3-results.json"
+HOLDOUT_V3_BASELINE = ROOT / "benchmarks" / "holdout-v3-baseline.json"
 LAB = ROOT / "lab" / "results.json"
 
 
@@ -98,7 +100,15 @@ def _run_benchmark() -> dict[str, object]:
     subprocess.run(
         [sys.executable, "scripts/benchmark.py", "--set", "holdout-v2"], cwd=ROOT, check=True
     )
+    subprocess.run(
+        [sys.executable, "scripts/benchmark.py", "--set", "holdout-v3"], cwd=ROOT, check=True
+    )
+    baseline = json.loads(HOLDOUT_V3_BASELINE.read_text(encoding="utf-8"))
     return {
+        "holdout_v3": _summary(HOLDOUT_V3),
+        "holdout_v3_baseline": {
+            k: baseline[k] for k in ("ref", "overall", "per_resolution", "per_detector")
+        },
         "holdout_v2": _summary(HOLDOUT_V2),
         "holdout": _summary(HOLDOUT),
         "dev": _summary(BENCHMARK),
