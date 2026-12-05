@@ -33,7 +33,7 @@ labels:
   rule_id: ecdh
   risk: QUANTUM_VULNERABLE
   anchor: EECDH+CHACHA20
-  note: EECDH keyword (ephemeral ECDH) in EECDH+CHACHA20
+  note: EECDH keyword, Kx=ECDH (ephemeral ECDH) in EECDH+CHACHA20
 - id: nginx-h5bp-04
   detector: config
   file: h5bp/tls/policy_strict.conf
@@ -41,7 +41,24 @@ labels:
   rule_id: chacha20-poly1305
   risk: PQC_SAFE
   anchor: CHACHA20
-  note: CHACHA20 keyword
+  note: 'OpenSSL 3.5.9 expansion of EECDH+CHACHA20: 2 TLS 1.2 suites (CHACHA20/POLY1305(256))'
+  key_size: 256
+- id: nginx-h5bp-17
+  detector: config
+  file: h5bp/tls/policy_strict.conf
+  line: 44
+  rule_id: ecdsa
+  risk: QUANTUM_VULNERABLE
+  anchor: EECDH+CHACHA20
+  note: 'OpenSSL 3.5.9 expansion of EECDH+CHACHA20: 2 TLS 1.2 suites (Au=ECDSA)'
+- id: nginx-h5bp-18
+  detector: config
+  file: h5bp/tls/policy_strict.conf
+  line: 44
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: EECDH+CHACHA20
+  note: 'OpenSSL 3.5.9 expansion of EECDH+CHACHA20: 2 TLS 1.2 suites (Au=RSA)'
 - id: nginx-h5bp-05
   detector: config
   file: h5bp/tls/policy_strict.conf
@@ -49,15 +66,70 @@ labels:
   rule_id: ecdh
   risk: QUANTUM_VULNERABLE
   anchor: EECDH+AES
-  note: EECDH keyword in EECDH+AES
+  note: EECDH keyword, Kx=ECDH in EECDH+AES
 - id: nginx-h5bp-06
   detector: config
   file: h5bp/tls/policy_strict.conf
   line: 44
   rule_id: aes
-  risk: UNKNOWN
+  risk: PQC_SAFE
   anchor: EECDH+AES
-  note: 'AES keyword expands to AES-128 and AES-256 suites: no single key size'
+  note: 'OpenSSL 3.5.9 expansion of EECDH+AES: 16 TLS 1.2 suites (AES-256 GCM/CCM/CCM8/CBC)'
+  key_size: 256
+- id: nginx-h5bp-19
+  detector: config
+  file: h5bp/tls/policy_strict.conf
+  line: 44
+  rule_id: aes
+  key_size: 128
+  risk: QUANTUM_WEAKENED
+  anchor: EECDH+AES
+  note: 'OpenSSL 3.5.9 expansion of EECDH+AES: 16 TLS 1.2 suites (AES-128 GCM/CCM/CCM8/CBC)'
+- id: nginx-h5bp-20
+  detector: config
+  file: h5bp/tls/policy_strict.conf
+  line: 44
+  rule_id: ecdsa
+  risk: QUANTUM_VULNERABLE
+  anchor: EECDH+AES
+  note: 'OpenSSL 3.5.9 expansion of EECDH+AES: 16 TLS 1.2 suites (Au=ECDSA)'
+- id: nginx-h5bp-21
+  detector: config
+  file: h5bp/tls/policy_strict.conf
+  line: 44
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: EECDH+AES
+  note: 'OpenSSL 3.5.9 expansion of EECDH+AES: 16 TLS 1.2 suites (Au=RSA)'
+- id: nginx-h5bp-22
+  detector: config
+  file: h5bp/tls/policy_strict.conf
+  line: 44
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: EECDH+AES
+  note: 'OpenSSL 3.5.9 expansion of EECDH+AES: 16 TLS 1.2 suites (Mac=SHA1 (CBC suites))'
+- id: nginx-h5bp-23
+  detector: config
+  file: h5bp/tls/policy_strict.conf
+  line: 44
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: EECDH+AES
+  note: 'OpenSSL 3.5.9 expansion of EECDH+AES: 16 TLS 1.2 suites (Mac=SHA256 (AES128-SHA256
+    CBC suites))'
+- id: nginx-h5bp-24
+  detector: config
+  file: h5bp/tls/policy_strict.conf
+  line: 44
+  rule_id: sha384
+  usage: mac
+  risk: PQC_SAFE
+  anchor: EECDH+AES
+  note: 'OpenSSL 3.5.9 expansion of EECDH+AES: 16 TLS 1.2 suites (Mac=SHA384 (AES256-SHA384
+    CBC suites))'
 - id: nginx-h5bp-07
   detector: config
   file: h5bp/tls/policy_strict.conf
@@ -80,7 +152,7 @@ labels:
   rule_id: ecdh
   risk: QUANTUM_VULNERABLE
   anchor: EECDH+CHACHA20
-  note: EECDH keyword in EECDH+CHACHA20
+  note: EECDH keyword, Kx=ECDH in EECDH+CHACHA20
 - id: nginx-h5bp-10
   detector: config
   file: h5bp/tls/policy_balanced.conf
@@ -88,6 +160,24 @@ labels:
   rule_id: chacha20-poly1305
   risk: PQC_SAFE
   anchor: CHACHA20
+  key_size: 256
+  note: 'OpenSSL 3.5.9 expansion of EECDH+CHACHA20: 2 TLS 1.2 suites (CHACHA20/POLY1305(256))'
+- id: nginx-h5bp-25
+  detector: config
+  file: h5bp/tls/policy_balanced.conf
+  line: 17
+  rule_id: ecdsa
+  risk: QUANTUM_VULNERABLE
+  anchor: EECDH+CHACHA20
+  note: 'OpenSSL 3.5.9 expansion of EECDH+CHACHA20: 2 TLS 1.2 suites (Au=ECDSA)'
+- id: nginx-h5bp-26
+  detector: config
+  file: h5bp/tls/policy_balanced.conf
+  line: 17
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: EECDH+CHACHA20
+  note: 'OpenSSL 3.5.9 expansion of EECDH+CHACHA20: 2 TLS 1.2 suites (Au=RSA)'
 - id: nginx-h5bp-11
   detector: config
   file: h5bp/tls/policy_balanced.conf
@@ -95,15 +185,70 @@ labels:
   rule_id: ecdh
   risk: QUANTUM_VULNERABLE
   anchor: EECDH+AES
-  note: EECDH keyword in EECDH+AES
+  note: EECDH keyword, Kx=ECDH in EECDH+AES
 - id: nginx-h5bp-12
   detector: config
   file: h5bp/tls/policy_balanced.conf
   line: 17
   rule_id: aes
-  risk: UNKNOWN
+  risk: PQC_SAFE
   anchor: EECDH+AES
-  note: 'AES keyword: AES-128 and AES-256 suites'
+  note: 'OpenSSL 3.5.9 expansion of EECDH+AES: 16 TLS 1.2 suites (AES-256 GCM/CCM/CCM8/CBC)'
+  key_size: 256
+- id: nginx-h5bp-27
+  detector: config
+  file: h5bp/tls/policy_balanced.conf
+  line: 17
+  rule_id: aes
+  key_size: 128
+  risk: QUANTUM_WEAKENED
+  anchor: EECDH+AES
+  note: 'OpenSSL 3.5.9 expansion of EECDH+AES: 16 TLS 1.2 suites (AES-128 GCM/CCM/CCM8/CBC)'
+- id: nginx-h5bp-28
+  detector: config
+  file: h5bp/tls/policy_balanced.conf
+  line: 17
+  rule_id: ecdsa
+  risk: QUANTUM_VULNERABLE
+  anchor: EECDH+AES
+  note: 'OpenSSL 3.5.9 expansion of EECDH+AES: 16 TLS 1.2 suites (Au=ECDSA)'
+- id: nginx-h5bp-29
+  detector: config
+  file: h5bp/tls/policy_balanced.conf
+  line: 17
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: EECDH+AES
+  note: 'OpenSSL 3.5.9 expansion of EECDH+AES: 16 TLS 1.2 suites (Au=RSA)'
+- id: nginx-h5bp-30
+  detector: config
+  file: h5bp/tls/policy_balanced.conf
+  line: 17
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: EECDH+AES
+  note: 'OpenSSL 3.5.9 expansion of EECDH+AES: 16 TLS 1.2 suites (Mac=SHA1 (CBC suites))'
+- id: nginx-h5bp-31
+  detector: config
+  file: h5bp/tls/policy_balanced.conf
+  line: 17
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: EECDH+AES
+  note: 'OpenSSL 3.5.9 expansion of EECDH+AES: 16 TLS 1.2 suites (Mac=SHA256 (AES128-SHA256
+    CBC suites))'
+- id: nginx-h5bp-32
+  detector: config
+  file: h5bp/tls/policy_balanced.conf
+  line: 17
+  rule_id: sha384
+  usage: mac
+  risk: PQC_SAFE
+  anchor: EECDH+AES
+  note: 'OpenSSL 3.5.9 expansion of EECDH+AES: 16 TLS 1.2 suites (Mac=SHA384 (AES256-SHA384
+    CBC suites))'
 - id: nginx-h5bp-13
   detector: config
   file: h5bp/tls/policy_balanced.conf

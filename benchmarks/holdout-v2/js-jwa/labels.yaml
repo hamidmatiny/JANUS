@@ -260,12 +260,6 @@ labels:
   anchor: createVerify('RSA-SHA' + bits
   tags:
   - dynamic
-- id: js-jwa-26
-  detector: deps
-  file: package.json
-  line: 16
-  package: ecdsa-sig-formatter
-  anchor: ecdsa-sig-formatter
 - id: js-jwa-27
   detector: deps
   file: package.json
@@ -274,3 +268,5 @@ labels:
   anchor: jwk-to-pem
   tags:
   - dev-dependency
+  note: builds and validates an EC key pair with the elliptic library (curve arithmetic),
+    then encodes PEM

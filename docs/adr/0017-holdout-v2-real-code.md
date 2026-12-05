@@ -78,8 +78,22 @@ Additional conventions:
 - Imports, type assertions and wrapper calls that neither name nor invoke a primitive get no
   label.
 - Constant-time comparisons and random-number calls get no label.
-- devDependencies or test dependencies that exist for cryptography are labelled and tagged
+- **Dependencies** are labelled only when the package performs or provides cryptography
+  itself. A package that only reshapes bytes or encodings gets no label: for example,
+  `ecdsa-sig-formatter` (DER ↔ JOSE signature bytes) and `buffer-equal-constant-time`.
+  devDependencies or test dependencies that meet this bar are labelled and tagged
   `dev-dependency`.
+- **Keyword-style cipher strings** (OpenSSL cipher-list keywords such as `EECDH+AES`) are
+  labelled with their expansion, not their surface tokens. Labels describe ground truth, not
+  what a tool can see.
+  - The expansion is taken from `openssl ciphers -v '<keyword>'` on the pinned **OpenSSL
+    3.5.9** image (ADR-0015, `alpine/openssl@sha256:2d53620f…aa8215a`), keeping only TLS 1.2
+    suites; `ssl_ciphers` does not control TLS 1.3 suites.
+  - Each keyword token gets one label per distinct algorithm across its suites: key exchange,
+    authentication, bulk cipher with key size, and the HMAC for non-AEAD suites.
+  - `EECDH+CHACHA20` expands to 2 suites: ECDH; ECDSA and RSA; ChaCha20-Poly1305 (256).
+  - `EECDH+AES` expands to 16 suites: ECDH; ECDSA and RSA; AES-128 and AES-256; HMAC-SHA-1,
+    HMAC-SHA-256 and HMAC-SHA-384 for the CBC suites.
 - Each v2 label carries an `anchor`: a code fragment that must appear on one of its lines.
   `test_holdout_v2_line_numbers_when_fetched` re-verifies every anchor against the fetched,
   SHA-verified files. This keeps the labels checkable without committing the third-party
@@ -91,6 +105,15 @@ key sizes were read from them at the pinned commit and recorded in label notes:
 - RSA-4096, from the 512-byte modulus.
 
 **Size at commit time:** 7 items and 194 labels, plus 16 clean files.
+
+**After the user's sample review (17/20 approved):** 209 labels. The fixes were made in their
+own commit, before any JANUS run on v2:
+- 1 dependency label removed (`ecdsa-sig-formatter`);
+- 16 cipher-expansion labels added;
+- 4 changed (ChaCha20 gains its 256-bit key; AES becomes 256, with AES-128 added).
+
+Sample item #10 (CryptoHelper `Signature.getInstance`) already had ECDSA labels at all three
+sites that ECDSAAlgorithm reaches, so it needed no change.
 
 ### Independence process
 
