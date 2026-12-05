@@ -1,16 +1,16 @@
 {
-  "generated_at": "2026-12-05T12:43:25+00:00",
-  "git_commit": "423dddd",
+  "generated_at": "2026-12-05T15:16:49+00:00",
+  "git_commit": "d6b761e",
   "janus_version": "0.1.0",
   "python": "3.12.12",
   "tests": {
-    "total": 663,
-    "passed": 639,
+    "total": 676,
+    "passed": 652,
     "failed": 0,
     "skipped": 24,
     "pytest_exit_code": 0
   },
-  "coverage_percent_branch_and_line": 95.05,
+  "coverage_percent_branch_and_line": 95.1,
   "rules": {
     "version": "2026.12.4",
     "algorithm_entries": 69
@@ -20,6 +20,75 @@
     "crypto_libraries": 58
   },
   "benchmark": {
+    "holdout_v2": {
+      "source": "benchmarks/holdout-v2-results.json",
+      "corpus": {
+        "path": "holdout-v2",
+        "items": 7,
+        "labels": 209,
+        "files": 49,
+        "label_policy_versions": [
+          "2026.12.4"
+        ]
+      },
+      "overall": {
+        "tp": 25,
+        "fp": 20,
+        "fn": 184,
+        "precision": 0.5556,
+        "recall": 0.1196,
+        "f1": 0.1969
+      },
+      "per_detector": {
+        "config": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 24,
+          "precision": 1.0,
+          "recall": 0.25,
+          "f1": 0.4
+        },
+        "deps": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.6667,
+          "f1": 0.8
+        },
+        "source": {
+          "tp": 15,
+          "fp": 20,
+          "fn": 159,
+          "precision": 0.4286,
+          "recall": 0.0862,
+          "f1": 0.1435
+        }
+      },
+      "per_resolution": {
+        "static": {
+          "tp": 22,
+          "fn": 105,
+          "recall": 0.1732,
+          "precision": null,
+          "f1": null
+        },
+        "dynamic": {
+          "tp": 3,
+          "fn": 79,
+          "recall": 0.0366,
+          "precision": null,
+          "f1": null
+        }
+      },
+      "key_size_accuracy": {
+        "correct": 6,
+        "total": 9,
+        "accuracy": 0.6667
+      },
+      "clean_file_false_positives": 0,
+      "misses": 184
+    },
     "holdout": {
       "source": "benchmarks/holdout-results.json",
       "corpus": {
@@ -88,6 +157,22 @@
           "precision": 0.9535,
           "recall": 0.7885,
           "f1": 0.8632
+        }
+      },
+      "per_resolution": {
+        "static": {
+          "tp": 95,
+          "fn": 16,
+          "recall": 0.8559,
+          "precision": null,
+          "f1": null
+        },
+        "dynamic": {
+          "tp": 13,
+          "fn": 1,
+          "recall": 0.9286,
+          "precision": null,
+          "f1": null
         }
       },
       "key_size_accuracy": {
@@ -166,6 +251,22 @@
           "precision": 0.9322,
           "recall": 0.8594,
           "f1": 0.8943
+        }
+      },
+      "per_resolution": {
+        "static": {
+          "tp": 119,
+          "fn": 8,
+          "recall": 0.937,
+          "precision": null,
+          "f1": null
+        },
+        "dynamic": {
+          "tp": 14,
+          "fn": 1,
+          "recall": 0.9333,
+          "precision": null,
+          "f1": null
         }
       },
       "key_size_accuracy": {
