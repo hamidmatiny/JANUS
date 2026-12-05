@@ -1,7 +1,7 @@
 {
   "set": "holdout",
-  "generated_at": "2026-12-05T18:42:07+00:00",
-  "git_commit": "4fac1a7",
+  "generated_at": "2026-12-05T18:43:34+00:00",
+  "git_commit": "a639da1",
   "janus_version": "0.9.0",
   "schema_version": 1,
   "rules_version": "2026.12.4",
