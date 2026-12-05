@@ -107,6 +107,18 @@ file level when the function assigns none.
 - CBOM: `evidence_kind=candidate` in the occurrence context.
 - Plan: `needs_review`, with the reason "candidate algorithm (one of n)".
 
+**Fix 7 as built** (JavaScript only; dev2 precision was 0.9913 after the other fixes):
+- `'lit' + x` is enumerated when every combination is known and there are at most 16 of them.
+  If every combination gives the same string, the result is exact.
+- `x` gets a finite domain from:
+  - a regex capture group made only of literal alternatives (`m[2]` with
+    `m = s.match(/...(256|384|512).../)`);
+  - or a function parameter whose every in-file call passes a known argument, either directly
+    (`f(x)`) or through an object literal of function references (`T[k](x)`).
+- **One unknown caller makes the whole domain unknown,** and the site stays unresolved.
+- **Algorithms repeated across alternatives** (`'RSA-SHA' + bits` gives RSA three times) are
+  reported once.
+
 **When no finite set is found,** the site stays unresolved (fix 2).
 
 **Scope rule (no benchmark keys).** Analysis is per file and language-level only. No rule names

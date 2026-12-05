@@ -446,6 +446,27 @@ M = [
         "                pass",
         ["tests/test_go_tables.py::test_literal_hash_new_call_is_one_finding"],
     ),
+    (
+        "M55 source: regex capture group not used as a domain",
+        "src/janus/detectors/source/detector.py",
+        "        options = _capture_group(pattern, n)",
+        "        options: list[str] = []",
+        ["tests/test_js_concatenation.py::test_regex_group_through_an_object_table_of_functions"],
+    ),
+    (
+        "M56 source: unknown caller argument ignored when building a domain",
+        "src/janus/detectors/source/detector.py",
+        '        if not vals or any(v.kind not in (*_NAMED, "multi") for v in vals):',
+        '        vals = [v for v in vals if v.kind in (*_NAMED, "multi")]\n        if not vals:',
+        ["tests/test_js_concatenation.py::test_one_unknown_caller_makes_the_domain_unknown"],
+    ),
+    (
+        "M57 source: algorithm repeated once per concatenation alternative",
+        "src/janus/detectors/source/detector.py",
+        "                names = list(dict.fromkeys(names))",
+        "                names = list(names)",
+        ["tests/test_js_concatenation.py::test_regex_group_through_an_object_table_of_functions"],
+    ),
 ]
 
 

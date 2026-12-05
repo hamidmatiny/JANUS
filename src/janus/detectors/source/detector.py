@@ -219,6 +219,9 @@ class _FileAnalysis:
         self.embedded: dict[str, list[str]] = {}
         self.literals: list[Node] = []
         self.typed_vars: dict[int, dict[str, str]] = {}
+        # JS finite domains (ADR-0022 fix 7): functions, object tables of function refs, calls
+        self.functions: dict[str, tuple[Node, list[str]]] = {}
+        self._domain_guard: set[tuple[str, int]] = set()
         self.fixed: dict[str, Val] = {}
         self.calls: list[Node] = []
         self.refs: list[Node] = []
@@ -249,6 +252,14 @@ class _FileAnalysis:
             self._index_consts(node)
             if self.lang == "go":
                 self._index_go_tables(node)
+            elif self.lang == "javascript" and t == "function_declaration":
+                fname, params = (
+                    node.child_by_field_name("name"),
+                    node.child_by_field_name("parameters"),
+                )
+                if fname is not None and params is not None:
+                    names = [_text(c) for c in params.named_children if c.type == "identifier"]
+                    self.functions[_text(fname)] = (node, names)
             stack.extend(reversed(node.children))
         self.calls.sort(key=lambda n: n.start_byte)
         self.refs.sort(key=lambda n: n.start_byte)
@@ -586,6 +597,10 @@ class _FileAnalysis:
             if len(self.assigns.get(name, [])) > 1:
                 # assigned only in other functions, more than once: not this variable
                 return Val("symbol" if self.lang == "c" else "ident", name)
+            if self.lang == "javascript" and name not in self.assigns:
+                domain = self._param_domain(node, name, depth)
+                if domain is not None:
+                    return domain
             target = self.consts.get(name)
             if target is not None and target is not node:
                 resolved = self.value(target, depth + 1)
@@ -608,6 +623,10 @@ class _FileAnalysis:
         table = self._table_value(node, depth)
         if table is not None:
             return table
+        if self.lang == "javascript":
+            js = self._js_finite(node, depth)
+            if js is not None:
+                return js
         if t in (
             "attribute",
             "member_expression",
@@ -663,6 +682,94 @@ class _FileAnalysis:
         if not branches:
             return None
         return _merge_values([self.value(b, depth + 1) for b in branches])
+
+    # ------------------------------------------------------------------ JS finite domains
+
+    def _js_finite(self, node: Node, depth: int) -> Val | None:
+        """ADR-0022 fix 7: ``'sha' + bits`` where ``bits`` has a finite set of values in this
+        file (a regex group of literal alternatives, or every in-file call's argument)."""
+        t = node.type
+        if t == "binary_expression" and _text(node.child_by_field_name("operator")) == "+":
+            left, right = node.child_by_field_name("left"), node.child_by_field_name("right")
+            if left is None or right is None:
+                return None
+            lv, rv = self.value(left, depth + 1), self.value(right, depth + 1)
+            la, ra = _choices(lv), _choices(rv)
+            if not la or not ra or len(la) * len(ra) > 16:
+                return None
+            joined = list(dict.fromkeys(Val("str", a + b) for a in la for b in ra))
+            if len(joined) == 1:  # every combination is the same string: exact
+                return joined[0]
+            return Val("multi", alts=tuple(joined), via="concatenation")
+        if t == "subscript_expression":
+            return self._regex_group(node, depth)
+        return None
+
+    def _regex_group(self, node: Node, depth: int) -> Val | None:
+        """``m[2]`` with ``m = s.match(/...(256|384|512).../)``: the group's literal options."""
+        obj, idx = node.child_by_field_name("object"), node.child_by_field_name("index")
+        if obj is None or idx is None or obj.type != "identifier":
+            return None
+        n = _parse_int(_text(idx))
+        target = self.consts.get(_text(obj))
+        if n is None or target is None or target.type != "call_expression":
+            return None
+        if not self.callee_text(target).endswith(".match"):
+            return None
+        pos, _ = self.args(target)
+        if not pos or pos[0].type != "regex":
+            return None
+        pattern = _text(pos[0].child_by_field_name("pattern"))
+        options = _capture_group(pattern, n)
+        if not options:
+            return None
+        return Val("multi", alts=tuple(Val("str", o) for o in options), via="concatenation")
+
+    def _param_domain(self, node: Node, name: str, depth: int) -> Val | None:
+        """A parameter's values: the argument every in-file call passes for it, directly
+        (``f(x)``) or through an object table of function references (``T[k](x)``)."""
+        cur = node.parent
+        while cur is not None and cur.type != "function_declaration":
+            cur = cur.parent
+        if cur is None:
+            return None
+        fname = _text(cur.child_by_field_name("name"))
+        params = self.functions.get(fname, (cur, []))[1]
+        if name not in params:
+            return None
+        key = (fname, params.index(name))
+        if key in self._domain_guard or depth > 6:
+            return None
+        self._domain_guard.add(key)
+        try:
+            vals: list[Val] = []
+            for call in self.calls:
+                if call.type != "call_expression" or fname not in self._call_targets(call):
+                    continue
+                pos, _ = self.args(call)
+                if key[1] >= len(pos):
+                    return None
+                vals.append(self.value(pos[key[1]], depth + 1))
+        finally:
+            self._domain_guard.discard(key)
+        if not vals or any(v.kind not in (*_NAMED, "multi") for v in vals):
+            return None
+        merged = _merge_values(vals)
+        return merged if merged.kind != "other" else None
+
+    def _call_targets(self, call: Node) -> list[str]:
+        fn = call.child_by_field_name("function")
+        if fn is None:
+            return []
+        if fn.type == "identifier":
+            return [_text(fn)]
+        if fn.type == "subscript_expression":
+            table = fn.child_by_field_name("object")
+            obj = self.consts.get(_text(table)) if table is not None else None
+            if obj is not None and obj.type == "object":
+                pairs = [p for p in _children(obj) if p.type == "pair"]
+                return [_text(p.child_by_field_name("value")) for p in pairs]
+        return []
 
     def _byte_len(self, node: Node, depth: int) -> int | None:
         if node.type == "array_creation_expression":
@@ -787,6 +894,7 @@ class _FileAnalysis:
                 for a in alts:
                     text = a.text if a.kind != "int" else str(a.num)
                     names += _apply_transforms(text, rule.name.transform, symbol=a.kind == "symbol")
+                names = list(dict.fromkeys(names))  # 'RSA-SHA'+bits: RSA once, not per bits
             elif v is None or v.kind not in ("str", "symbol", "int") or self._local_symbol(v):
                 yield self._unresolved(call, fqn, rel)
                 return
@@ -971,6 +1079,29 @@ class _FileAnalysis:
                     if ks is not None:
                         return ks
         return None
+
+
+def _choices(v: Val) -> list[str]:
+    """String forms of a value or of each alternative of a multi value."""
+    vals = v.alts if v.kind == "multi" else (v,)
+    out = [x.text if x.kind == "str" else str(x.num) if x.kind == "int" else None for x in vals]
+    return [o for o in out if o is not None] if all(o is not None for o in out) else []
+
+
+def _capture_group(pattern: str, n: int) -> list[str]:
+    """Literal alternatives of capture group ``n`` (``(256|384|512)``), else []."""
+    starts = [i for i, ch in enumerate(pattern) if ch == "(" and (i == 0 or pattern[i - 1] != "\\")
+              and not pattern.startswith("(?", i)]  # fmt: skip
+    if n < 1 or n > len(starts):
+        return []
+    i, depth = starts[n - 1] + 1, 1
+    j = i
+    while j < len(pattern) and depth:
+        depth += {"(": 1, ")": -1}.get(pattern[j], 0)
+        j += 1
+    body = pattern[i : j - 1]
+    options = body.split("|")
+    return options if all(re.fullmatch(r"[A-Za-z0-9_-]+", o) for o in options) else []
 
 
 _RESOLVED = ("str", "symbol", "int", "bytes")  # bytes: key material length
