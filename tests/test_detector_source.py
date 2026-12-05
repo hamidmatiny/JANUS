@@ -69,18 +69,52 @@ def _scan(tmp_path: Path, name: str, code: str) -> list[tuple[str | None, int | 
     return out
 
 
-def test_dynamic_algorithm_name_is_reported_as_unknown(tmp_path: Path) -> None:
+def test_dynamic_algorithm_name_is_an_unresolved_site(tmp_path: Path) -> None:
+    """ADR-0022: a crypto call with an unknown algorithm is listed for review, not a finding."""
     f = tmp_path / "dyn.py"
     f.write_text("import hashlib\nalg = pick()\nhashlib.new(alg)\n", encoding="utf-8")
     [o] = list(DET.detect(f, "dyn.py"))
-    assert o.crypto.name.endswith("(<dynamic>)")
-    assert o.confidence == 0.5
+    assert o.unresolved
+    assert o.crypto.properties["api"] == "hashlib.new"
+    assert o.confidence == 0.0
     assert default_classifier().classify_asset(o.crypto).quantum_risk is QuantumRisk.UNKNOWN
+
+
+@pytest.mark.parametrize(
+    ("name", "code"),
+    [
+        (
+            "self.py",
+            "import hmac\nclass S:\n    def f(self, k):\n"
+            "        return hmac.new(k, b'', self.digest_method)\n",
+        ),
+        (
+            "field.go",
+            'package p\nimport "crypto/hmac"\n'
+            "func f(m *M, k []byte) { _ = hmac.New(m.Hash.New, k) }\n",
+        ),
+        (
+            "this.js",
+            "const c = require('crypto');\n"
+            "class S { f(k) { return c.createHmac(this.alg, k); } }\n",
+        ),
+    ],
+)
+def test_attribute_of_a_local_object_is_unresolved(tmp_path: Path, name: str, code: str) -> None:
+    [o] = list(DET.detect(_write(tmp_path, name, code), name))
+    assert o.unresolved
+
+
+def test_library_attribute_is_still_resolved(tmp_path: Path) -> None:
+    code = "import hmac, hashlib\nhmac.new(b'k', b'm', hashlib.sha256)\n"
+    [o] = list(DET.detect(_write(tmp_path, "lib.py", code), "lib.py"))
+    assert not o.unresolved
+    assert o.crypto.name == "sha256"
 
 
 def test_fstring_argument_is_dynamic(tmp_path: Path) -> None:
     assert _scan(tmp_path, "f.py", 'import hashlib\nx = "1"\nhashlib.new(f"sha{x}")\n') == [
-        (None, None, 0.5)
+        (None, None, 0.0)
     ]
 
 
@@ -157,7 +191,7 @@ def test_ignored_generic_values(tmp_path: Path) -> None:
             "Concat.java",
             "import javax.crypto.Cipher;\nclass A { void f(String m) throws Exception {\n"
             'Cipher.getInstance("AES/" + m); } }\n',
-            [(None, None, 0.5)],
+            [(None, None, 0.0)],
         ),
         (
             "def.c",

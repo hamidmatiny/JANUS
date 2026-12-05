@@ -8,7 +8,15 @@ from pathlib import Path
 
 from janus import __version__
 from janus.core.classifier import Classifier, default_classifier
-from janus.core.models import Asset, AssetKind, Finding, ScanError, ScanResult, finding_id
+from janus.core.models import (
+    Asset,
+    AssetKind,
+    Finding,
+    ScanError,
+    ScanResult,
+    UnresolvedSite,
+    finding_id,
+)
 from janus.detectors.base import Detector, Observation, PartialDetection
 from janus.detectors.binary.detector import BinaryAnalyzer, BinaryDetector
 from janus.detectors.certs.detector import CertificateDetector
@@ -156,6 +164,7 @@ def merge(a: ScanResult, b: ScanResult) -> ScanResult:
             "assets": sorted(assets.values(), key=lambda x: x.id),
             "findings": _ordered([*a.findings, *b.findings]),
             "errors": [*a.errors, *b.errors],
+            "unresolved": [*a.unresolved, *b.unresolved],
         }
     )
 
@@ -180,6 +189,7 @@ def scan(
     assets: dict[str, Asset] = {}
     findings: dict[str, Finding] = {}
     errors: list[ScanError] = []
+    unresolved: dict[tuple[str, str, int | None, str], UnresolvedSite] = {}
 
     for path in iter_files(target, DEFAULT_EXCLUDES | exclude, exclude_paths):
         rel = path.relative_to(root).as_posix()
@@ -196,6 +206,17 @@ def scan(
                     ScanError(detector=det.name, path=rel, message=f"{type(exc).__name__}: {exc}")
                 )
                 continue
+            for o in observations:
+                if o.unresolved:
+                    site = UnresolvedSite(
+                        detector=det.name,
+                        path=rel,
+                        line=o.location.line,
+                        api=o.crypto.properties.get("api", o.crypto.name),
+                        evidence=o.evidence,
+                    )
+                    unresolved.setdefault((det.name, rel, site.line, site.api), site)
+            observations = [o for o in observations if not o.unresolved]
             if not observations:
                 continue
             asset_id = f"{det.asset_kind.value}:{target.name}"
@@ -216,4 +237,5 @@ def scan(
         assets=sorted(assets.values(), key=lambda a: a.id),
         findings=_ordered(findings.values()),
         errors=errors,
+        unresolved=sorted(unresolved.values(), key=lambda u: (u.path, u.line or 0, u.api)),
     )

@@ -78,7 +78,8 @@ def render_markdown(result: ScanResult) -> str:
         ),
         f"- **JANUS:** {result.janus_version} · **rules:** {result.rules_version}",
         f"- **Findings:** {len(findings)} · **linked crypto libraries:** {len(linked)} "
-        f"· **scan errors:** {len(result.errors)}",
+        f"· **scan errors:** {len(result.errors)} "
+        f"· **unresolved crypto calls:** {len(result.unresolved)}",
         "",
         "## Summary by quantum risk",
         "",
@@ -154,6 +155,23 @@ def render_markdown(result: ScanResult) -> str:
             f"| `{_cell(f.location.path)}` | {_cell(f.crypto_asset.library)} "
             f"| `{_cell(f.crypto_asset.name)}` |"
             for f in linked
+        ]
+
+    if result.unresolved:
+        out += [
+            "",
+            "## Needs review: crypto calls with an unresolved algorithm",
+            "",
+            "A recognised crypto API is called, but its algorithm is chosen at run time or "
+            "outside this file. These are not counted as findings (ADR-0022).",
+            "",
+            "| Location | API | Evidence |",
+            "|---|---|---|",
+        ]
+        out += [
+            f"| `{_cell(u.path)}{':' + str(u.line) if u.line else ''}` | `{_cell(u.api)}` "
+            f"| `{_cell(u.evidence)}` |"
+            for u in result.unresolved
         ]
 
     if result.errors:

@@ -63,6 +63,9 @@ def _relative_uri(path: str) -> str | None:
     return p.as_posix()
 
 
+UNRESOLVED_RULE = "JANUS.unresolved-algorithm"
+
+
 def _rule_id(f: Finding) -> str:
     return f"JANUS.{f.classification.rule_id or 'unmatched'}"
 
@@ -117,6 +120,40 @@ def to_sarif(result: ScanResult) -> Json:
                     "detector": f.detector,
                     "rules_version": c.rules_version,
                 },
+            }
+        )
+    for u in result.unresolved:  # ADR-0022: listed for review, never an algorithm finding
+        uri = _relative_uri(u.path.partition(INNER_SEP)[0])
+        if uri is None:
+            continue
+        rules.setdefault(
+            UNRESOLVED_RULE,
+            {
+                "id": UNRESOLVED_RULE,
+                "name": "unresolved_algorithm",
+                "shortDescription": {"text": "Crypto API call with an unresolved algorithm"},
+                "help": {
+                    "text": "The algorithm is chosen at run time or outside this file: "
+                    "review which algorithms reach this call."
+                },
+                "properties": {"tags": ["cryptography", "post-quantum", "needs-review"]},
+            },
+        )
+        loc: Json = {
+            "physicalLocation": {"artifactLocation": {"uri": uri, "uriBaseId": "%SRCROOT%"}}
+        }
+        if u.line:
+            loc["physicalLocation"]["region"] = {"startLine": u.line}
+        results.append(
+            {
+                "ruleId": UNRESOLVED_RULE,
+                "level": "note",
+                "message": {
+                    "text": f"Needs review: {u.api} is called with an algorithm JANUS "
+                    "could not resolve statically."
+                },
+                "locations": [loc],
+                "properties": {"detector": u.detector, "api": u.api},
             }
         )
     doc: Json = {

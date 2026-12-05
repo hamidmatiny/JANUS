@@ -100,5 +100,6 @@ def render_html(result: ScanResult, *, as_of: date, assets: AssetsFile | None = 
             asset_findings=asset_findings,
             linked=plan.linked_libraries,
             errors=result.errors,
+            unresolved=result.unresolved,
         )
     )

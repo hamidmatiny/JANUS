@@ -376,6 +376,27 @@ M = [
         "    if not all(p in aliases for p in parts):\n        return frozenset(suites)",
         ["tests/test_names.py::test_cipher_keywords_expand_per_token_and_honour_exclusions"],
     ),
+    (
+        "M45 engine: unresolved sites counted as findings",
+        "src/janus/engine.py",
+        "            observations = [o for o in observations if not o.unresolved]",
+        "            observations = list(observations)",
+        ["tests/test_unresolved.py::test_unresolved_call_is_a_site_not_a_finding"],
+    ),
+    (
+        "M46 sarif: unresolved sites dropped from SARIF",
+        "src/janus/report/sarif.py",
+        "    for u in result.unresolved:  # ADR-0022",
+        "    for u in []:  # ADR-0022",
+        ["tests/test_unresolved.py::test_every_report_lists_unresolved_sites"],
+    ),
+    (
+        "M47 source: local-object attribute treated as an algorithm name",
+        "src/janus/detectors/source/detector.py",
+        "        return head not in self.imports and not self.resolve(v.text)",
+        "        return False",
+        ["tests/test_detector_source.py::test_attribute_of_a_local_object_is_unresolved"],
+    ),
 ]
 
 

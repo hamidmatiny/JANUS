@@ -12,7 +12,7 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt, computed_field, model_validator
 
-SCAN_RESULT_SCHEMA_VERSION = 1
+SCAN_RESULT_SCHEMA_VERSION = 2  # 2: `unresolved` sites (ADR-0022)
 
 
 class QuantumRisk(StrEnum):
@@ -249,6 +249,17 @@ class ScanError(_Model):
     path: str | None = None
 
 
+class UnresolvedSite(_Model):
+    """A recognised crypto API call whose algorithm could not be resolved statically
+    (ADR-0022). Listed for review; never a finding or an inventory asset."""
+
+    detector: str
+    path: str
+    line: PositiveInt | None = None
+    api: str
+    evidence: str | None = Field(default=None, max_length=500)
+
+
 class ScanResult(_Model):
     """Everything one ``janus scan`` produced."""
 
@@ -262,6 +273,7 @@ class ScanResult(_Model):
     assets: list[Asset] = Field(default_factory=list)
     findings: list[Finding] = Field(default_factory=list)
     errors: list[ScanError] = Field(default_factory=list)
+    unresolved: list[UnresolvedSite] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _check_references(self) -> Self:

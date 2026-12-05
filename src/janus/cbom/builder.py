@@ -281,7 +281,14 @@ class _Builder:
                         "scan_result_schema": str(SCAN_RESULT_SCHEMA_VERSION),
                         "generator_version": __version__,
                     }
-                ),
+                )
+                + [  # ADR-0022: crypto calls whose algorithm JANUS could not name
+                    {
+                        "name": "janus:unresolved",
+                        "value": f"{u.path}:{u.line or ''} {u.api}",
+                    }
+                    for u in r.unresolved
+                ],
             },
             "components": list(self.components.values()),
             "dependencies": [{"ref": src, "dependsOn": dsts} for src, dsts in self.depends.items()],

@@ -92,6 +92,14 @@ rules {{ rules_version }} · risk model {{ risk_model_version }} · migration ma
 {% endfor %}</tbody></table>
 {% endif %}
 
+{% if unresolved %}
+<h2 id="unresolved">Needs review: crypto calls with an unresolved algorithm</h2>
+<p>A recognised crypto API is called, but its algorithm is chosen at run time or outside this file. These are not counted as findings.</p>
+<table><thead><tr><th>Location</th><th>API</th><th>Evidence</th></tr></thead><tbody>
+{% for u in unresolved %}<tr><td><code>{{ u.path }}{% if u.line %}:{{ u.line }}{% endif %}</code></td><td><code>{{ u.api }}</code></td><td><code>{{ u.evidence or "" }}</code></td></tr>
+{% endfor %}</tbody></table>
+{% endif %}
+
 {% if errors %}
 <h2 id="errors">Scan errors</h2>
 <table><thead><tr><th>Detector</th><th>Path</th><th>Message</th></tr></thead><tbody>

@@ -590,9 +590,9 @@ class _FileAnalysis:
         elif rule.name is not None:
             self._consume(rule.name, pos, kw)
             v = self._spec_value(rule.name, call, fqn, pos, kw)
-            if v is None or v.kind not in ("str", "symbol", "int"):
-                dynamic = True
-                names = [_Name(f"{fqn}(<dynamic>)")]
+            if v is None or v.kind not in ("str", "symbol", "int") or self._local_symbol(v):
+                yield self._unresolved(call, fqn, rel)
+                return
             else:
                 text = v.text if v.kind != "int" else str(v.num)
                 names = _apply_transforms(text, rule.name.transform, symbol=v.kind == "symbol")
@@ -632,6 +632,30 @@ class _FileAnalysis:
                 evidence=evidence(line),
                 confidence=0.5 if dynamic else 1.0,
             )
+
+    def _local_symbol(self, v: Val) -> bool:
+        """An attribute of a local object (``self.digest_method``, ``m.Hash.New``) or the
+        result of a local function (``pick()``): a run-time value, not a library constant.
+        C symbols are macros and Java class constants need not be imported, so both keep
+        their previous handling."""
+        if v.kind != "symbol" or self.lang not in ("python", "go", "javascript"):
+            return False
+        head = re.split(r"\.|::", v.text, maxsplit=1)[0]
+        return head not in self.imports and not self.resolve(v.text)
+
+    def _unresolved(self, call: Node, fqn: str, rel: str) -> Observation:
+        row, col = call.start_point
+        line = self.lines[row] if row < len(self.lines) else ""
+        return Observation(
+            crypto=CryptoAsset(
+                name=f"{fqn}(<unresolved>)",
+                properties={"api": fqn, "language": self.dialect},
+            ),
+            location=Location(path=rel, line=row + 1, column=col + 1),
+            evidence=evidence(line),
+            confidence=0.0,
+            unresolved=True,
+        )
 
     def _consume(self, spec: ArgSpec, pos: list[Node], kw: dict[str, Node]) -> None:
         node: Node | None = None

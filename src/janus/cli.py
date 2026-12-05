@@ -122,6 +122,11 @@ def _print_table(result: ScanResult, console: Console) -> None:
             libs.add_row(f.location.path or "", f.crypto_asset.library or "", f.crypto_asset.name)
         console.print(libs)
         console.print(f"{len(linked)} linked crypto libraries (reported separately, not usage)")
+    if result.unresolved:
+        console.print(
+            f"{len(result.unresolved)} crypto call(s) with an unresolved algorithm "
+            "(needs review; not counted as findings): see `janus report -f md`"
+        )
     for err in result.errors:
         console.print(f"[yellow]warning[/]: {err.detector} {err.path}: {err.message}")
 

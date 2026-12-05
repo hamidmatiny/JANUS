@@ -20,6 +20,8 @@ class Observation:
     location: Location
     evidence: str | None = None
     confidence: float = 1.0
+    # True: a crypto API was seen but its algorithm is not statically known (ADR-0022)
+    unresolved: bool = False
 
 
 class PartialDetection(Exception):  # noqa: N818 - it is a result carrier, not only an error
