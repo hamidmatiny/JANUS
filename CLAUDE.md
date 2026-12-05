@@ -114,8 +114,10 @@ uv run janus scan ./tests/fixtures/source
 ## Release rules (ADR-0018)
 - `action.yml` is composite: third-party actions pinned by full commit SHA (listed in the ADR),
   inputs reach shell only via `env:`, JANUS runs from the action checkout with `uv run --locked`.
-- Container image: digest-pinned bases, non-root (uid 10001), no Docker socket, never pushed.
-- Never publish to PyPI or any registry, never create a GitHub Release or a tag without the
+- Container image: digest-pinned bases, non-root (uid 10001), no Docker socket. Only
+  `.github/workflows/release.yml` (tags `v*`) pushes it, to ghcr.io/hamidmatiny/janus, with
+  SBOM + provenance attestation; actions pinned by SHA in ADR-0019.
+- Never publish to PyPI, never push images by hand, never create a GitHub Release or a tag without the
   user's explicit approval. README numbers come only from generated blocks (`make metrics`).
 
 ## Phase status

@@ -72,7 +72,10 @@ a stable label. **1.0.0 is gated on an accuracy round measured on a new, indepen
   - a composite GitHub Action (`action.yml`) that scans, writes SARIF and uploads to code
     scanning, with an optional `fail-on` gate; its dependencies are pinned by SHA and this
     repository dogfoods it;
-  - a container image built from digest-pinned bases, running as a non-root user and offline;
+  - a container image built from digest-pinned bases, running as a non-root user and offline,
+    published as `ghcr.io/hamidmatiny/janus` (linux/amd64 and linux/arm64) with an SBOM and a
+    signed build-provenance attestation
+    ([ADR-0019](docs/adr/0019-container-publishing-and-github-release.md));
   - `janus scan --exclude PATH` and `janus scan --fail-on CLASSES`.
 - **Quality gates:**
   - `make mutation`, where every safety-relevant test must fail when its check is broken;

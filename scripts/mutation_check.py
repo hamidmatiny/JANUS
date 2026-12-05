@@ -298,6 +298,22 @@ M = [
         "USER root",
         ["tests/test_container_image.py::test_runtime_stage_is_non_root_and_runs_janus"],
     ),
+    (
+        "M36 release: build-push pinned by tag",
+        ".github/workflows/release.yml",
+        "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+        "docker/build-push-action@v7",
+        [
+            "tests/test_release_workflow.py::test_every_action_is_pinned_by_full_commit_sha_listed_in_the_adr"
+        ],
+    ),
+    (
+        "M37 release: pushes on branches, not only tags",
+        ".github/workflows/release.yml",
+        'tags: ["v*"]',
+        'tags: ["v*"]\n    branches: [main]',
+        ["tests/test_release_workflow.py::test_runs_only_on_version_tags"],
+    ),
 ]
 
 

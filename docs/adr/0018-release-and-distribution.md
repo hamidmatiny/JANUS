@@ -1,6 +1,7 @@
 # ADR-0018: Release and distribution (GitHub Action, container image, v0.9.0)
 
-- Status: accepted
+- Status: accepted; image publishing and the GitHub Release amended by
+  [ADR-0019](0019-container-publishing-and-github-release.md)
 - Date: 2026-12-05
 
 ## Context

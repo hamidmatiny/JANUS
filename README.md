@@ -32,13 +32,19 @@ JANUS is not published to PyPI.
 ### Container image
 
 ```bash
-docker build -t janus .              # base images pinned by digest; never pushed to a registry
+docker pull ghcr.io/hamidmatiny/janus:0.9.0    # linux/amd64 + linux/arm64, SBOM + provenance attached
+gh attestation verify oci://ghcr.io/hamidmatiny/janus:0.9.0 --owner hamidmatiny
+docker build -t janus .              # or build it yourself; base images pinned by digest
 docker run --rm --read-only --network none -v "$PWD:/scan:ro" janus scan /scan
 docker run --rm --read-only --network none -v "$PWD:/scan:ro" janus report /scan -f sarif > janus.sarif
 ```
 
 The image runs as a non-root user (uid 10001). It needs no network and works with a
 read-only root and a read-only mount ([ADR-0018](docs/adr/0018-release-and-distribution.md)).
+Release tags build it for linux/amd64 and linux/arm64, push it to GHCR with a BuildKit SBOM, and
+attest its build provenance ([ADR-0019](docs/adr/0019-container-publishing-and-github-release.md)).
+The `docker run` lines use the locally built `janus` tag; with the pulled image, write
+`ghcr.io/hamidmatiny/janus:0.9.0` instead.
 
 **TLS probing and firmware extraction are not available inside the image.** Both start their
 own pinned containers, which would require the Docker socket inside the scanner, and that is

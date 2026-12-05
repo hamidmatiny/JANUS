@@ -1,5 +1,5 @@
 # JANUS container image (ADR-0018). Base and uv pinned by digest; dependencies from uv.lock.
-# Never pushed to a registry. Build:  docker build -t janus .
+# Release tags push it to ghcr.io/hamidmatiny/janus (ADR-0019). Build:  docker build -t janus .
 # Run:    docker run --rm --read-only --network none -v "$PWD:/scan:ro" janus scan /scan
 # TLS probing and firmware extraction need the host's Docker and are NOT supported in here
 # (mounting the Docker socket would give the scanner root on the host); use the host CLI.
