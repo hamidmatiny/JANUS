@@ -1,0 +1,373 @@
+# HOLDOUT v3 ground truth (ADR-0020, rules of ADR-0017), written from the fetched
+# code and algorithms.yaml BEFORE JANUS ran on any v3 file. Files: sources.yaml.
+schema_version: 1
+item: java-commons-codec
+policy_version: 2026.12.4
+description: 'Apache Commons Codec digest package: JCA algorithm-name tables, MD5-crypt,
+  SHA-crypt, traditional DES crypt.'
+clean_files:
+- pom.xml
+- src/main/java/org/apache/commons/codec/digest/Crc16.java
+- src/main/java/org/apache/commons/codec/digest/MurmurHash2.java
+labels:
+- id: java-commons-codec-01
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/MessageDigestAlgorithms.java
+  line: 53
+  rule_id: md2
+  risk: BROKEN_CLASSICAL
+  anchor: '"MD2"'
+  tags:
+  - constant
+- id: java-commons-codec-02
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/MessageDigestAlgorithms.java
+  line: 58
+  rule_id: md5
+  risk: BROKEN_CLASSICAL
+  anchor: '"MD5"'
+  tags:
+  - constant
+- id: java-commons-codec-03
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/MessageDigestAlgorithms.java
+  line: 63
+  rule_id: sha1
+  risk: BROKEN_CLASSICAL
+  anchor: '"SHA-1"'
+  tags:
+  - constant
+- id: java-commons-codec-04
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/MessageDigestAlgorithms.java
+  line: 73
+  rule_id: sha224
+  risk: QUANTUM_WEAKENED
+  anchor: '"SHA-224"'
+  tags:
+  - constant
+- id: java-commons-codec-05
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/MessageDigestAlgorithms.java
+  line: 78
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: '"SHA-256"'
+  tags:
+  - constant
+- id: java-commons-codec-06
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/MessageDigestAlgorithms.java
+  line: 83
+  rule_id: sha384
+  risk: PQC_SAFE
+  anchor: '"SHA-384"'
+  tags:
+  - constant
+- id: java-commons-codec-07
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/MessageDigestAlgorithms.java
+  line: 88
+  rule_id: sha512
+  risk: PQC_SAFE
+  anchor: '"SHA-512"'
+  tags:
+  - constant
+- id: java-commons-codec-08
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/MessageDigestAlgorithms.java
+  line: 98
+  rule_id: sha512-t
+  risk: QUANTUM_WEAKENED
+  anchor: '"SHA-512/224"'
+  tags:
+  - constant
+- id: java-commons-codec-09
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/MessageDigestAlgorithms.java
+  line: 108
+  rule_id: sha512-t
+  risk: QUANTUM_WEAKENED
+  anchor: '"SHA-512/256"'
+  tags:
+  - constant
+- id: java-commons-codec-10
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/MessageDigestAlgorithms.java
+  line: 118
+  rule_id: sha3-224
+  risk: QUANTUM_WEAKENED
+  anchor: '"SHA3-224"'
+  tags:
+  - constant
+- id: java-commons-codec-11
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/MessageDigestAlgorithms.java
+  line: 128
+  rule_id: sha3-256
+  risk: QUANTUM_WEAKENED
+  anchor: '"SHA3-256"'
+  tags:
+  - constant
+- id: java-commons-codec-12
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/MessageDigestAlgorithms.java
+  line: 138
+  rule_id: sha3-384
+  risk: PQC_SAFE
+  anchor: '"SHA3-384"'
+  tags:
+  - constant
+- id: java-commons-codec-13
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/MessageDigestAlgorithms.java
+  line: 148
+  rule_id: sha3-512
+  risk: PQC_SAFE
+  anchor: '"SHA3-512"'
+  tags:
+  - constant
+- id: java-commons-codec-14
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/MessageDigestAlgorithms.java
+  line: 162
+  rule_id: shake128
+  risk: QUANTUM_WEAKENED
+  anchor: '"SHAKE128-256"'
+  tags:
+  - constant
+- id: java-commons-codec-15
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/MessageDigestAlgorithms.java
+  line: 176
+  rule_id: shake256
+  risk: PQC_SAFE
+  anchor: '"SHAKE256-512"'
+  tags:
+  - constant
+- id: java-commons-codec-16
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/HmacAlgorithms.java
+  line: 42
+  rule_id: md5
+  usage: mac
+  risk: BROKEN_CLASSICAL
+  anchor: '"HmacMD5"'
+  tags:
+  - constant
+- id: java-commons-codec-17
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/HmacAlgorithms.java
+  line: 50
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: '"HmacSHA1"'
+  tags:
+  - constant
+- id: java-commons-codec-18
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/HmacAlgorithms.java
+  line: 60
+  rule_id: sha224
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: '"HmacSHA224"'
+  tags:
+  - constant
+- id: java-commons-codec-19
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/HmacAlgorithms.java
+  line: 68
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: '"HmacSHA256"'
+  tags:
+  - constant
+- id: java-commons-codec-20
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/HmacAlgorithms.java
+  line: 76
+  rule_id: sha384
+  usage: mac
+  risk: PQC_SAFE
+  anchor: '"HmacSHA384"'
+  tags:
+  - constant
+- id: java-commons-codec-21
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/HmacAlgorithms.java
+  line: 84
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: '"HmacSHA512"'
+  tags:
+  - constant
+- id: java-commons-codec-22
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/Md5Crypt.java
+  line: 58
+  rule_id: md5
+  usage: kdf
+  risk: BROKEN_CLASSICAL
+  anchor: '"$apr1$"'
+  tags:
+  - constant
+  note: Apache MD5-crypt prefix
+- id: java-commons-codec-23
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/Md5Crypt.java
+  line: 64
+  rule_id: md5
+  usage: kdf
+  risk: BROKEN_CLASSICAL
+  anchor: '"$1$"'
+  tags:
+  - constant
+  note: MD5-crypt prefix
+- id: java-commons-codec-24
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/Md5Crypt.java
+  line: 259
+  rule_id: md5
+  usage: kdf
+  risk: BROKEN_CLASSICAL
+  anchor: DigestUtils.getMd5Digest()
+  tags:
+  - cross-function
+- id: java-commons-codec-25
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/Md5Crypt.java
+  line: 275
+  rule_id: md5
+  usage: kdf
+  risk: BROKEN_CLASSICAL
+  anchor: DigestUtils.getMd5Digest()
+  tags:
+  - cross-function
+- id: java-commons-codec-26
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/Md5Crypt.java
+  line: 312
+  rule_id: md5
+  usage: kdf
+  risk: BROKEN_CLASSICAL
+  anchor: DigestUtils.getMd5Digest()
+  tags:
+  - cross-function
+- id: java-commons-codec-27
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java
+  line: 80
+  rule_id: sha256
+  usage: kdf
+  risk: QUANTUM_WEAKENED
+  anchor: '"$5$"'
+  tags:
+  - constant
+  note: SHA-256-crypt prefix
+- id: java-commons-codec-28
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java
+  line: 86
+  rule_id: sha512
+  usage: kdf
+  risk: PQC_SAFE
+  anchor: '"$6$"'
+  tags:
+  - constant
+  note: SHA-512-crypt prefix
+- id: java-commons-codec-29
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java
+  line: 162
+  rule_id: sha256
+  usage: kdf
+  risk: QUANTUM_WEAKENED
+  anchor: MessageDigestAlgorithms.SHA_256
+  tags:
+  - constant
+- id: java-commons-codec-30
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java
+  line: 184
+  rule_id: sha256
+  usage: kdf
+  risk: QUANTUM_WEAKENED
+  anchor: MessageDigestAlgorithms.SHA_256
+  tags:
+  - constant
+- id: java-commons-codec-31
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java
+  line: 632
+  rule_id: sha512
+  usage: kdf
+  risk: PQC_SAFE
+  anchor: MessageDigestAlgorithms.SHA_512
+  tags:
+  - constant
+- id: java-commons-codec-32
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java
+  line: 654
+  rule_id: sha512
+  usage: kdf
+  risk: PQC_SAFE
+  anchor: MessageDigestAlgorithms.SHA_512
+  tags:
+  - constant
+- id: java-commons-codec-33
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java
+  line: 244
+  rule_id: sha256
+  usage: kdf
+  risk: QUANTUM_WEAKENED
+  anchor: DigestUtils.getDigest(algorithm)
+  tags:
+  - dynamic
+  - cross-function
+- id: java-commons-codec-34
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java
+  line: 244
+  rule_id: sha512
+  usage: kdf
+  risk: PQC_SAFE
+  anchor: DigestUtils.getDigest(algorithm)
+  tags:
+  - dynamic
+  - cross-function
+- id: java-commons-codec-35
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java
+  line: 272
+  rule_id: sha256
+  usage: kdf
+  risk: QUANTUM_WEAKENED
+  anchor: DigestUtils.getDigest(algorithm)
+  tags:
+  - dynamic
+  - cross-function
+- id: java-commons-codec-36
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java
+  line: 272
+  rule_id: sha512
+  usage: kdf
+  risk: PQC_SAFE
+  anchor: DigestUtils.getDigest(algorithm)
+  tags:
+  - dynamic
+  - cross-function
+- id: java-commons-codec-37
+  detector: source
+  file: src/main/java/org/apache/commons/codec/digest/UnixCrypt.java
+  line: 269
+  rule_id: des
+  risk: BROKEN_CLASSICAL
+  anchor: desSetKey(key)
+  note: in-house DES key schedule (traditional crypt(3))

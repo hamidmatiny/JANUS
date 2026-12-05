@@ -1,0 +1,12 @@
+# Pinned third-party input for holdout v3 (ADR-0020). Fetched, never committed.
+schema_version: 1
+item: conf-certbot
+repository: https://github.com/certbot/certbot
+repo: certbot/certbot
+commit: 20544631bbcb6c1b76fc2673877a5bc3efa11809
+license: Apache-2.0
+files:
+- path: certbot/src/certbot/_internal/plugins/nginx/tls_configs/options-ssl-nginx.conf
+  sha256: 62567f8b39ad38ab981caf140451c321b01a1e3f1f5708252ffdf962234d3f08
+- path: certbot/src/certbot/_internal/plugins/apache/tls_configs/current-options-ssl-apache.conf
+  sha256: 3d8480fd56a70dbb969347a675c0aa8de8e82a7157d30afed321526ef5d0da80

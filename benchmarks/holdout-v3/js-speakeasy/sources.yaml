@@ -1,0 +1,12 @@
+# Pinned third-party input for holdout v3 (ADR-0020). Fetched, never committed.
+schema_version: 1
+item: js-speakeasy
+repository: https://github.com/speakeasyjs/speakeasy
+repo: speakeasyjs/speakeasy
+commit: cff2bb42cde5e74c43493a8f26b20e52960df531
+license: MIT
+files:
+- path: index.js
+  sha256: 1f429a7e87d65f1eb9e6a7b99f6264fe63a13ce77583111d6665e7f0beb188da
+- path: package.json
+  sha256: ffc687a924ff7ed6689726a52cc73f866c67bd6429e86f596ced992bfd40d320

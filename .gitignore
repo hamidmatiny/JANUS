@@ -25,3 +25,6 @@ benchmarks/holdout/bin-holdout/artifacts/
 /benchmarks/holdout-v2/*/*
 !/benchmarks/holdout-v2/*/labels.yaml
 !/benchmarks/holdout-v2/*/sources.yaml
+/benchmarks/holdout-v3/*/*
+!/benchmarks/holdout-v3/*/labels.yaml
+!/benchmarks/holdout-v3/*/sources.yaml

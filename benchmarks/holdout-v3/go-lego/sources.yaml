@@ -1,0 +1,18 @@
+# Pinned third-party input for holdout v3 (ADR-0020). Fetched, never committed.
+schema_version: 1
+item: go-lego
+repository: https://github.com/go-acme/lego
+repo: go-acme/lego
+commit: 1da5445c9067473639e14d4540ee7f44c0840509
+license: MIT
+files:
+- path: certcrypto/crypto.go
+  sha256: b7b340266df0c5a1f58f72878c5489b8c29a8a1145e0b0d0b3aa036607dff5f4
+- path: acme/api/internal/secure/jws.go
+  sha256: dbd0e47973609948bce0f5a2e69a871e343dae0682f162b8468b582d727b90d0
+- path: challenge/tlsalpn01/tls_alpn_challenge.go
+  sha256: 3933e29a8b756e99542dc87f6af592f0df3858fc01546563d723ac9deb0f0951
+- path: challenge/dns01/dns_challenge.go
+  sha256: 1b2e57b6ae138754d210734574e946bb6feff84bed7cacba799b763674e19eb2
+- path: registration/user.go
+  sha256: 8b123150e895cd03ccc83f6391f0a2921740d81b81f86da52cf42737c6ec5eec

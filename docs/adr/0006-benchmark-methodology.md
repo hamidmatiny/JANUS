@@ -168,7 +168,7 @@ dev set, and a new holdout must be committed before the next fix.
   | `dev2` | `benchmarks/holdout-v2/` | holdout v2 (real open-source code) |
 
   Their results files may list every miss and false positive.
-- **Holdout v3** (ADR-0020, `benchmarks/holdout-v3/`) is the **only** headline set. It
+- **Holdout v3** ([ADR-0021](0021-holdout-v3-real-code.md), `benchmarks/holdout-v3/`) is the **only** headline set. It
   follows ADR-0017's rules:
   - real permissively licensed code, at pinned commits, fetched and SHA-256-verified;
   - only `sources.yaml` and `labels.yaml` are committed;

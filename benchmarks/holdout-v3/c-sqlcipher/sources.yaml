@@ -1,0 +1,16 @@
+# Pinned third-party input for holdout v3 (ADR-0020). Fetched, never committed.
+schema_version: 1
+item: c-sqlcipher
+repository: https://github.com/sqlcipher/sqlcipher
+repo: sqlcipher/sqlcipher
+commit: 367f8d64f4252a7c1dd478a56ebe4b31c66b1867
+license: BSD-3-Clause
+files:
+- path: src/crypto_openssl.c
+  sha256: 9830118eae153c3f59decd2fecb9c240026f0f678f2718c9537977b914901cea
+- path: src/crypto_libtomcrypt.c
+  sha256: 389c700c0d47bb3a2b79c278893a65f9dbdda329d1ad209932f36c81455af899
+- path: src/crypto_cc.c
+  sha256: 1aafa83a3f427d851dcf1a385bce2fbcd54ade9fd3d0bd6d280e979e94e00e17
+- path: src/sqlcipher.h
+  sha256: 0cf24d0aab3e6c2f4adc2292c627602e86f4c5f9a34785943469947adcf9ac09

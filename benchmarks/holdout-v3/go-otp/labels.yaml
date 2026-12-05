@@ -1,0 +1,276 @@
+# HOLDOUT v3 ground truth (ADR-0020, rules of ADR-0017), written from the fetched
+# code and algorithms.yaml BEFORE JANUS ran on any v3 file. Files: sources.yaml.
+schema_version: 1
+item: go-otp
+policy_version: 2026.12.4
+description: 'pquerna/otp: HOTP/TOTP; HMAC hash chosen through an Algorithm enum (SHA-1
+  default).'
+clean_files:
+- go.mod
+- doc.go
+- internal/encode.go
+labels:
+- id: go-otp-01
+  detector: source
+  file: otp.go
+  line:
+  - 170
+  - 171
+  rule_id: md5
+  usage: mac
+  risk: BROKEN_CLASSICAL
+  anchor: 'case "md5":'
+  tags:
+  - constant
+- id: go-otp-02
+  detector: source
+  file: otp.go
+  line:
+  - 172
+  - 173
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: 'case "sha256":'
+  tags:
+  - constant
+- id: go-otp-03
+  detector: source
+  file: otp.go
+  line:
+  - 174
+  - 175
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: 'case "sha512":'
+  tags:
+  - constant
+- id: go-otp-04
+  detector: source
+  file: otp.go
+  line: 177
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: return AlgorithmSHA1
+  tags:
+  - constant
+  - implicit-default
+  note: default when the otpauth URL has no algorithm
+- id: go-otp-05
+  detector: source
+  file: otp.go
+  line: 207
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: AlgorithmSHA1 Algorithm = iota
+  tags:
+  - constant
+- id: go-otp-06
+  detector: source
+  file: otp.go
+  line: 208
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: AlgorithmSHA256
+  tags:
+  - constant
+- id: go-otp-07
+  detector: source
+  file: otp.go
+  line: 209
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: AlgorithmSHA512
+  tags:
+  - constant
+- id: go-otp-08
+  detector: source
+  file: otp.go
+  line: 210
+  rule_id: md5
+  usage: mac
+  risk: BROKEN_CLASSICAL
+  anchor: AlgorithmMD5
+  tags:
+  - constant
+- id: go-otp-09
+  detector: source
+  file: otp.go
+  line:
+  - 215
+  - 216
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: return "SHA1"
+  tags:
+  - constant
+- id: go-otp-10
+  detector: source
+  file: otp.go
+  line:
+  - 217
+  - 218
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: return "SHA256"
+  tags:
+  - constant
+- id: go-otp-11
+  detector: source
+  file: otp.go
+  line:
+  - 219
+  - 220
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: return "SHA512"
+  tags:
+  - constant
+- id: go-otp-12
+  detector: source
+  file: otp.go
+  line:
+  - 221
+  - 222
+  rule_id: md5
+  usage: mac
+  risk: BROKEN_CLASSICAL
+  anchor: return "MD5"
+  tags:
+  - constant
+- id: go-otp-13
+  detector: source
+  file: otp.go
+  line:
+  - 229
+  - 230
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: sha1.New()
+- id: go-otp-14
+  detector: source
+  file: otp.go
+  line:
+  - 231
+  - 232
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: sha256.New()
+- id: go-otp-15
+  detector: source
+  file: otp.go
+  line:
+  - 233
+  - 234
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: sha512.New()
+- id: go-otp-16
+  detector: source
+  file: otp.go
+  line:
+  - 235
+  - 236
+  rule_id: md5
+  usage: mac
+  risk: BROKEN_CLASSICAL
+  anchor: md5.New()
+- id: go-otp-17
+  detector: source
+  file: hotp/hotp.go
+  line: 48
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: otp.AlgorithmSHA1
+  tags:
+  - constant
+- id: go-otp-18
+  detector: source
+  file: hotp/hotp.go
+  line: 70
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: otp.AlgorithmSHA1
+  tags:
+  - constant
+- id: go-otp-19
+  detector: source
+  file: hotp/hotp.go
+  line: 98
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: hmac.New(opts.Algorithm.Hash
+  tags:
+  - dynamic
+  - cross-function
+  note: Algorithm.Hash() in otp.go returns SHA-1/256/512 or MD5
+- id: go-otp-20
+  detector: source
+  file: hotp/hotp.go
+  line: 98
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: hmac.New(opts.Algorithm.Hash
+  tags:
+  - dynamic
+  - cross-function
+  note: Algorithm.Hash() in otp.go returns SHA-1/256/512 or MD5
+- id: go-otp-21
+  detector: source
+  file: hotp/hotp.go
+  line: 98
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: hmac.New(opts.Algorithm.Hash
+  tags:
+  - dynamic
+  - cross-function
+  note: Algorithm.Hash() in otp.go returns SHA-1/256/512 or MD5
+- id: go-otp-22
+  detector: source
+  file: hotp/hotp.go
+  line: 98
+  rule_id: md5
+  usage: mac
+  risk: BROKEN_CLASSICAL
+  anchor: hmac.New(opts.Algorithm.Hash
+  tags:
+  - dynamic
+  - cross-function
+  note: Algorithm.Hash() in otp.go returns SHA-1/256/512 or MD5
+- id: go-otp-23
+  detector: source
+  file: totp/totp.go
+  line: 46
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: otp.AlgorithmSHA1
+  tags:
+  - constant
+- id: go-otp-24
+  detector: source
+  file: totp/totp.go
+  line: 60
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: otp.AlgorithmSHA1
+  tags:
+  - constant

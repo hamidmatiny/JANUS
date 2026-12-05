@@ -1,0 +1,580 @@
+# HOLDOUT v3 ground truth (ADR-0020, rules of ADR-0017), written from the fetched
+# code and algorithms.yaml BEFORE JANUS ran on any v3 file. Files: sources.yaml.
+schema_version: 1
+item: py-oauthlib
+policy_version: 2026.12.4
+description: 'oauthlib: OAuth 1 HMAC/RSA signature methods (hash tables, PyJWT RSAAlgorithm),
+  OAuth 2 MAC tokens, RS256 signed tokens.'
+clean_files:
+- oauthlib/oauth2/rfc6749/errors.py
+- oauthlib/oauth1/rfc5849/utils.py
+labels:
+- id: py-oauthlib-01
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 410
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: '''SHA-1'': hashlib.sha1'
+  tags:
+  - constant
+- id: py-oauthlib-02
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 411
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: '''SHA-256'': hashlib.sha256'
+  tags:
+  - constant
+- id: py-oauthlib-03
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 412
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: '''SHA-512'': hashlib.sha512'
+  tags:
+  - constant
+- id: py-oauthlib-04
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 421
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: hmac.new(key_utf8, text_utf8, hash_alg)
+  tags:
+  - dynamic
+  - cross-function
+- id: py-oauthlib-05
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 421
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: hmac.new(key_utf8, text_utf8, hash_alg)
+  tags:
+  - dynamic
+  - cross-function
+- id: py-oauthlib-06
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 421
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: hmac.new(key_utf8, text_utf8, hash_alg)
+  tags:
+  - dynamic
+  - cross-function
+- id: py-oauthlib-07
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 465
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: _sign_hmac('SHA-1'
+- id: py-oauthlib-08
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 470
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: _verify_hmac('SHA-1'
+- id: py-oauthlib-09
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 494
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: _sign_hmac('SHA-1'
+- id: py-oauthlib-10
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 501
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: _sign_hmac('SHA-256'
+- id: py-oauthlib-11
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 506
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: _verify_hmac('SHA-256'
+- id: py-oauthlib-12
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 532
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: _sign_hmac('SHA-256'
+- id: py-oauthlib-13
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 540
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: _sign_hmac('SHA-512'
+- id: py-oauthlib-14
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 547
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: _verify_hmac('SHA-512'
+- id: py-oauthlib-15
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 573
+  rule_id: sha1
+  risk: BROKEN_CLASSICAL
+  anchor: jwt_algorithms.hashes.SHA1
+  tags:
+  - constant
+- id: py-oauthlib-16
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 574
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: jwt_algorithms.hashes.SHA256
+  tags:
+  - constant
+- id: py-oauthlib-17
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 575
+  rule_id: sha512
+  risk: PQC_SAFE
+  anchor: jwt_algorithms.hashes.SHA512
+  tags:
+  - constant
+- id: py-oauthlib-18
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 577
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: jwt_algorithms.RSAAlgorithm(
+- id: py-oauthlib-19
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 595
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: alg.prepare_key(keystr)
+  tags:
+  - cross-function
+  note: PEM RSA key loaded by PyJWT RSAAlgorithm
+- id: py-oauthlib-20
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 647
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: alg.sign(m, key)
+  tags:
+  - cross-function
+- id: py-oauthlib-21
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 647
+  rule_id: sha1
+  risk: BROKEN_CLASSICAL
+  anchor: alg.sign(m, key)
+  tags:
+  - dynamic
+  - cross-function
+- id: py-oauthlib-22
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 647
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: alg.sign(m, key)
+  tags:
+  - dynamic
+  - cross-function
+- id: py-oauthlib-23
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 647
+  rule_id: sha512
+  risk: PQC_SAFE
+  anchor: alg.sign(m, key)
+  tags:
+  - dynamic
+  - cross-function
+- id: py-oauthlib-24
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 715
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: alg.verify(
+  tags:
+  - cross-function
+- id: py-oauthlib-25
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 715
+  rule_id: sha1
+  risk: BROKEN_CLASSICAL
+  anchor: alg.verify(
+  tags:
+  - dynamic
+  - cross-function
+- id: py-oauthlib-26
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 715
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: alg.verify(
+  tags:
+  - dynamic
+  - cross-function
+- id: py-oauthlib-27
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 715
+  rule_id: sha512
+  risk: PQC_SAFE
+  anchor: alg.verify(
+  tags:
+  - dynamic
+  - cross-function
+- id: py-oauthlib-28
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 751
+  rule_id: sha1
+  risk: BROKEN_CLASSICAL
+  anchor: _sign_rsa('SHA-1'
+- id: py-oauthlib-29
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 755
+  rule_id: sha1
+  risk: BROKEN_CLASSICAL
+  anchor: _verify_rsa('SHA-1'
+- id: py-oauthlib-30
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 775
+  rule_id: sha1
+  risk: BROKEN_CLASSICAL
+  anchor: _sign_rsa('SHA-1'
+- id: py-oauthlib-31
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 781
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: _sign_rsa('SHA-256'
+- id: py-oauthlib-32
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 785
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: _verify_rsa('SHA-256'
+- id: py-oauthlib-33
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 791
+  rule_id: sha512
+  risk: PQC_SAFE
+  anchor: _sign_rsa('SHA-512'
+- id: py-oauthlib-34
+  detector: source
+  file: oauthlib/oauth1/rfc5849/signature.py
+  line: 795
+  rule_id: sha512
+  risk: PQC_SAFE
+  anchor: _verify_rsa('SHA-512'
+- id: py-oauthlib-35
+  detector: source
+  file: oauthlib/oauth1/rfc5849/__init__.py
+  line: 46
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: '"HMAC-SHA1"'
+  tags:
+  - constant
+- id: py-oauthlib-36
+  detector: source
+  file: oauthlib/oauth1/rfc5849/__init__.py
+  line: 47
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: '"HMAC-SHA256"'
+  tags:
+  - constant
+- id: py-oauthlib-37
+  detector: source
+  file: oauthlib/oauth1/rfc5849/__init__.py
+  line: 48
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: '"HMAC-SHA512"'
+  tags:
+  - constant
+- id: py-oauthlib-38
+  detector: source
+  file: oauthlib/oauth1/rfc5849/__init__.py
+  line: 49
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: SIGNATURE_HMAC = SIGNATURE_HMAC_SHA1
+  tags:
+  - constant
+- id: py-oauthlib-39
+  detector: source
+  file: oauthlib/oauth1/rfc5849/__init__.py
+  line: 51
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: '"RSA-SHA1"'
+  tags:
+  - constant
+- id: py-oauthlib-40
+  detector: source
+  file: oauthlib/oauth1/rfc5849/__init__.py
+  line: 51
+  rule_id: sha1
+  risk: BROKEN_CLASSICAL
+  anchor: '"RSA-SHA1"'
+  tags:
+  - constant
+- id: py-oauthlib-41
+  detector: source
+  file: oauthlib/oauth1/rfc5849/__init__.py
+  line: 52
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: '"RSA-SHA256"'
+  tags:
+  - constant
+- id: py-oauthlib-42
+  detector: source
+  file: oauthlib/oauth1/rfc5849/__init__.py
+  line: 52
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: '"RSA-SHA256"'
+  tags:
+  - constant
+- id: py-oauthlib-43
+  detector: source
+  file: oauthlib/oauth1/rfc5849/__init__.py
+  line: 53
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: '"RSA-SHA512"'
+  tags:
+  - constant
+- id: py-oauthlib-44
+  detector: source
+  file: oauthlib/oauth1/rfc5849/__init__.py
+  line: 53
+  rule_id: sha512
+  risk: PQC_SAFE
+  anchor: '"RSA-SHA512"'
+  tags:
+  - constant
+- id: py-oauthlib-45
+  detector: source
+  file: oauthlib/oauth1/rfc5849/__init__.py
+  line: 54
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: SIGNATURE_RSA = SIGNATURE_RSA_SHA1
+  tags:
+  - constant
+- id: py-oauthlib-46
+  detector: source
+  file: oauthlib/oauth1/rfc5849/__init__.py
+  line: 54
+  rule_id: sha1
+  risk: BROKEN_CLASSICAL
+  anchor: SIGNATURE_RSA = SIGNATURE_RSA_SHA1
+  tags:
+  - constant
+- id: py-oauthlib-47
+  detector: source
+  file: oauthlib/oauth1/rfc5849/__init__.py
+  line: 97
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: signature_method=SIGNATURE_HMAC_SHA1
+  tags:
+  - constant
+  - implicit-default
+- id: py-oauthlib-48
+  detector: source
+  file: oauthlib/oauth1/rfc5849/__init__.py
+  line: 224
+  rule_id: sha1
+  risk: BROKEN_CLASSICAL
+  anchor: hashlib.sha1(request.body
+  note: oauth_body_hash
+- id: py-oauthlib-49
+  detector: source
+  file: oauthlib/oauth2/rfc6749/tokens.py
+  line: 72
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: hash_algorithm='hmac-sha-1'
+  tags:
+  - implicit-default
+- id: py-oauthlib-50
+  detector: source
+  file: oauthlib/oauth2/rfc6749/tokens.py
+  line:
+  - 113
+  - 114
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: '''hmac-sha-1'''
+- id: py-oauthlib-51
+  detector: source
+  file: oauthlib/oauth2/rfc6749/tokens.py
+  line:
+  - 115
+  - 116
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: '''hmac-sha-256'''
+- id: py-oauthlib-52
+  detector: source
+  file: oauthlib/oauth2/rfc6749/tokens.py
+  line: 134
+  rule_id: sha1
+  risk: BROKEN_CLASSICAL
+  anchor: h(body).digest()
+  tags:
+  - dynamic
+  - cross-statement
+  note: body hash with the MAC's hash (lines 113-116)
+- id: py-oauthlib-53
+  detector: source
+  file: oauthlib/oauth2/rfc6749/tokens.py
+  line: 134
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: h(body).digest()
+  tags:
+  - dynamic
+  - cross-statement
+  note: body hash with the MAC's hash (lines 113-116)
+- id: py-oauthlib-54
+  detector: source
+  file: oauthlib/oauth2/rfc6749/tokens.py
+  line: 157
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: hmac.new(key, base_string
+  tags:
+  - dynamic
+  - cross-statement
+- id: py-oauthlib-55
+  detector: source
+  file: oauthlib/oauth2/rfc6749/tokens.py
+  line: 157
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: hmac.new(key, base_string
+  tags:
+  - dynamic
+  - cross-statement
+- id: py-oauthlib-56
+  detector: source
+  file: oauthlib/common.py
+  line: 95
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: hashlib.sha256).hexdigest()
+- id: py-oauthlib-57
+  detector: source
+  file: oauthlib/common.py
+  line: 277
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: '''RS256'''
+- id: py-oauthlib-58
+  detector: source
+  file: oauthlib/common.py
+  line: 277
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: '''RS256'''
+- id: py-oauthlib-59
+  detector: source
+  file: oauthlib/common.py
+  line: 286
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: algorithms=['RS256']
+- id: py-oauthlib-60
+  detector: source
+  file: oauthlib/common.py
+  line: 286
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: algorithms=['RS256']
+- id: py-oauthlib-61
+  detector: source
+  file: oauthlib/common.py
+  line: 336
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: hashlib.sha256(a)
+- id: py-oauthlib-62
+  detector: source
+  file: oauthlib/common.py
+  line: 337
+  rule_id: sha256
+  risk: QUANTUM_WEAKENED
+  anchor: hashlib.sha256(b)
+- id: py-oauthlib-63
+  detector: deps
+  file: pyproject.toml
+  line:
+  - 39
+  - 40
+  package: cryptography
+  anchor: cryptography>=3.0.0
+  note: optional extras 'rsa' and 'signedtoken'
+- id: py-oauthlib-64
+  detector: deps
+  file: pyproject.toml
+  line: 40
+  package: pyjwt
+  anchor: pyjwt>=2.0.0
+  note: optional extra 'signedtoken'

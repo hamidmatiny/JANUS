@@ -1,0 +1,197 @@
+# HOLDOUT v3 ground truth (ADR-0020, rules of ADR-0017), written from the fetched
+# code and algorithms.yaml BEFORE JANUS ran on any v3 file. Files: sources.yaml.
+schema_version: 1
+item: conf-certbot
+policy_version: 2026.12.4
+description: 'Certbot nginx and Apache TLS option files: explicit TLS 1.2 suite lists,
+  protocols, Apache curves.'
+clean_files: []
+labels:
+- id: conf-certbot-01
+  detector: config
+  file: certbot/src/certbot/_internal/plugins/nginx/tls_configs/options-ssl-nginx.conf
+  line: 11
+  rule_id: tls1.2
+  risk: UNKNOWN
+  anchor: TLSv1.2
+- id: conf-certbot-02
+  detector: config
+  file: certbot/src/certbot/_internal/plugins/nginx/tls_configs/options-ssl-nginx.conf
+  line: 11
+  rule_id: tls1.3
+  risk: UNKNOWN
+  anchor: TLSv1.3
+- id: conf-certbot-03
+  detector: config
+  file: certbot/src/certbot/_internal/plugins/nginx/tls_configs/options-ssl-nginx.conf
+  line: 14
+  rule_id: ecdh
+  risk: QUANTUM_VULNERABLE
+  anchor: ECDHE-ECDSA-AES128-GCM-SHA256
+  note: 'OpenSSL 3.5.9 `openssl ciphers -v` of the explicit suite list (TLS 1.2 suites):
+    Kx=ECDH'
+- id: conf-certbot-04
+  detector: config
+  file: certbot/src/certbot/_internal/plugins/nginx/tls_configs/options-ssl-nginx.conf
+  line: 14
+  rule_id: dh
+  risk: QUANTUM_VULNERABLE
+  anchor: ECDHE-ECDSA-AES128-GCM-SHA256
+  note: 'OpenSSL 3.5.9 `openssl ciphers -v` of the explicit suite list (TLS 1.2 suites):
+    Kx=DH (DHE-RSA-*)'
+- id: conf-certbot-05
+  detector: config
+  file: certbot/src/certbot/_internal/plugins/nginx/tls_configs/options-ssl-nginx.conf
+  line: 14
+  rule_id: ecdsa
+  risk: QUANTUM_VULNERABLE
+  anchor: ECDHE-ECDSA-AES128-GCM-SHA256
+  note: 'OpenSSL 3.5.9 `openssl ciphers -v` of the explicit suite list (TLS 1.2 suites):
+    Au=ECDSA'
+- id: conf-certbot-06
+  detector: config
+  file: certbot/src/certbot/_internal/plugins/nginx/tls_configs/options-ssl-nginx.conf
+  line: 14
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: ECDHE-ECDSA-AES128-GCM-SHA256
+  note: 'OpenSSL 3.5.9 `openssl ciphers -v` of the explicit suite list (TLS 1.2 suites):
+    Au=RSA'
+- id: conf-certbot-07
+  detector: config
+  file: certbot/src/certbot/_internal/plugins/nginx/tls_configs/options-ssl-nginx.conf
+  line: 14
+  rule_id: aes
+  key_size: 128
+  risk: QUANTUM_WEAKENED
+  anchor: ECDHE-ECDSA-AES128-GCM-SHA256
+  note: 'OpenSSL 3.5.9 `openssl ciphers -v` of the explicit suite list (TLS 1.2 suites):
+    AESGCM(128)'
+- id: conf-certbot-08
+  detector: config
+  file: certbot/src/certbot/_internal/plugins/nginx/tls_configs/options-ssl-nginx.conf
+  line: 14
+  rule_id: aes
+  key_size: 256
+  risk: PQC_SAFE
+  anchor: ECDHE-ECDSA-AES128-GCM-SHA256
+  note: 'OpenSSL 3.5.9 `openssl ciphers -v` of the explicit suite list (TLS 1.2 suites):
+    AESGCM(256)'
+- id: conf-certbot-09
+  detector: config
+  file: certbot/src/certbot/_internal/plugins/nginx/tls_configs/options-ssl-nginx.conf
+  line: 14
+  rule_id: chacha20-poly1305
+  key_size: 256
+  risk: PQC_SAFE
+  anchor: ECDHE-ECDSA-AES128-GCM-SHA256
+  note: 'OpenSSL 3.5.9 `openssl ciphers -v` of the explicit suite list (TLS 1.2 suites):
+    CHACHA20/POLY1305(256)'
+- id: conf-certbot-10
+  detector: config
+  file: certbot/src/certbot/_internal/plugins/apache/tls_configs/current-options-ssl-apache.conf
+  line: 10
+  rule_id: tls1.2
+  risk: UNKNOWN
+  anchor: all -SSLv2 -SSLv3 -TLSv1 -TLSv1.1
+  note: '''all'' minus the listed protocols leaves TLS 1.2 and TLS 1.3'
+- id: conf-certbot-11
+  detector: config
+  file: certbot/src/certbot/_internal/plugins/apache/tls_configs/current-options-ssl-apache.conf
+  line: 10
+  rule_id: tls1.3
+  risk: UNKNOWN
+  anchor: all -SSLv2 -SSLv3 -TLSv1 -TLSv1.1
+  note: '''all'' minus the listed protocols leaves TLS 1.2 and TLS 1.3'
+- id: conf-certbot-12
+  detector: config
+  file: certbot/src/certbot/_internal/plugins/apache/tls_configs/current-options-ssl-apache.conf
+  line: 11
+  rule_id: xdh
+  usage: key-agree
+  risk: QUANTUM_VULNERABLE
+  anchor: X25519
+- id: conf-certbot-13
+  detector: config
+  file: certbot/src/certbot/_internal/plugins/apache/tls_configs/current-options-ssl-apache.conf
+  line: 11
+  rule_id: ecdh
+  key_size: 256
+  usage: key-agree
+  risk: QUANTUM_VULNERABLE
+  anchor: prime256v1
+- id: conf-certbot-14
+  detector: config
+  file: certbot/src/certbot/_internal/plugins/apache/tls_configs/current-options-ssl-apache.conf
+  line: 11
+  rule_id: ecdh
+  key_size: 384
+  usage: key-agree
+  risk: QUANTUM_VULNERABLE
+  anchor: secp384r1
+- id: conf-certbot-15
+  detector: config
+  file: certbot/src/certbot/_internal/plugins/apache/tls_configs/current-options-ssl-apache.conf
+  line: 12
+  rule_id: ecdh
+  risk: QUANTUM_VULNERABLE
+  anchor: ECDHE-ECDSA-AES128-GCM-SHA256
+  note: 'OpenSSL 3.5.9 `openssl ciphers -v` of the explicit suite list (TLS 1.2 suites):
+    Kx=ECDH'
+- id: conf-certbot-16
+  detector: config
+  file: certbot/src/certbot/_internal/plugins/apache/tls_configs/current-options-ssl-apache.conf
+  line: 12
+  rule_id: dh
+  risk: QUANTUM_VULNERABLE
+  anchor: ECDHE-ECDSA-AES128-GCM-SHA256
+  note: 'OpenSSL 3.5.9 `openssl ciphers -v` of the explicit suite list (TLS 1.2 suites):
+    Kx=DH (DHE-RSA-*)'
+- id: conf-certbot-17
+  detector: config
+  file: certbot/src/certbot/_internal/plugins/apache/tls_configs/current-options-ssl-apache.conf
+  line: 12
+  rule_id: ecdsa
+  risk: QUANTUM_VULNERABLE
+  anchor: ECDHE-ECDSA-AES128-GCM-SHA256
+  note: 'OpenSSL 3.5.9 `openssl ciphers -v` of the explicit suite list (TLS 1.2 suites):
+    Au=ECDSA'
+- id: conf-certbot-18
+  detector: config
+  file: certbot/src/certbot/_internal/plugins/apache/tls_configs/current-options-ssl-apache.conf
+  line: 12
+  rule_id: rsa
+  risk: QUANTUM_VULNERABLE
+  anchor: ECDHE-ECDSA-AES128-GCM-SHA256
+  note: 'OpenSSL 3.5.9 `openssl ciphers -v` of the explicit suite list (TLS 1.2 suites):
+    Au=RSA'
+- id: conf-certbot-19
+  detector: config
+  file: certbot/src/certbot/_internal/plugins/apache/tls_configs/current-options-ssl-apache.conf
+  line: 12
+  rule_id: aes
+  key_size: 128
+  risk: QUANTUM_WEAKENED
+  anchor: ECDHE-ECDSA-AES128-GCM-SHA256
+  note: 'OpenSSL 3.5.9 `openssl ciphers -v` of the explicit suite list (TLS 1.2 suites):
+    AESGCM(128)'
+- id: conf-certbot-20
+  detector: config
+  file: certbot/src/certbot/_internal/plugins/apache/tls_configs/current-options-ssl-apache.conf
+  line: 12
+  rule_id: aes
+  key_size: 256
+  risk: PQC_SAFE
+  anchor: ECDHE-ECDSA-AES128-GCM-SHA256
+  note: 'OpenSSL 3.5.9 `openssl ciphers -v` of the explicit suite list (TLS 1.2 suites):
+    AESGCM(256)'
+- id: conf-certbot-21
+  detector: config
+  file: certbot/src/certbot/_internal/plugins/apache/tls_configs/current-options-ssl-apache.conf
+  line: 12
+  rule_id: chacha20-poly1305
+  key_size: 256
+  risk: PQC_SAFE
+  anchor: ECDHE-ECDSA-AES128-GCM-SHA256
+  note: 'OpenSSL 3.5.9 `openssl ciphers -v` of the explicit suite list (TLS 1.2 suites):
+    CHACHA20/POLY1305(256)'

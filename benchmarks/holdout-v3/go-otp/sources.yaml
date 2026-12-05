@@ -1,0 +1,20 @@
+# Pinned third-party input for holdout v3 (ADR-0020). Fetched, never committed.
+schema_version: 1
+item: go-otp
+repository: https://github.com/pquerna/otp
+repo: pquerna/otp
+commit: 617f8d5f3f518bae0f5c3ec14a17ca19f2a6f870
+license: Apache-2.0
+files:
+- path: otp.go
+  sha256: 92168aad366a8a192778c11dfa9324599759a4871bcc119a0e9698d41c1b2484
+- path: hotp/hotp.go
+  sha256: 30aa985adfa35a2945fe0263a015c3d170f52a8330e69cf5e962c835f442db2d
+- path: totp/totp.go
+  sha256: 800d1a8bfcd784a76a8237a06a991f35998efdd5c8b091a0c5790d3a8ef69c46
+- path: go.mod
+  sha256: b51ce08b68e09865ba30891031499605ca37921a36840e8fd323d2b1bf102eef
+- path: doc.go
+  sha256: 6313931af098c971db57203760e205d15ee124fef568dcbdc74a62f5b20765ec
+- path: internal/encode.go
+  sha256: fb0d8e39a318e51e422c73cb6534c6182d63c5f3f31b74eaf401f41708d58063

@@ -1,0 +1,26 @@
+# Pinned third-party input for holdout v3 (ADR-0020). Fetched, never committed.
+schema_version: 1
+item: py-oauthlib
+repository: https://github.com/oauthlib/oauthlib
+repo: oauthlib/oauthlib
+commit: 179287a5f9067aac7b1c0d71c4c5e083ccbf58f2
+license: BSD-3-Clause
+files:
+- path: oauthlib/oauth1/rfc5849/signature.py
+  sha256: 68753b15a81b83b9e0cabd5f194dd0cbb69b13845317128c9f0b66e18a8b0966
+- path: oauthlib/oauth1/rfc5849/__init__.py
+  sha256: 5731a64b50522c616dd5b619061299ac8b044ca265dd2c12b5c13cac357dc0b3
+- path: oauthlib/oauth1/rfc5849/endpoints/base.py
+  sha256: e34f1ea069dc60b0c690f09eb12f8c497613df79013a6689ae7640a709dbc72e
+- path: oauthlib/oauth2/rfc6749/tokens.py
+  sha256: 1ab451482fa5dff69f4d623fb1f2a817d6ceaed7605b534c170f69f87c1cb5b5
+- path: oauthlib/common.py
+  sha256: 0ed93a55486815a035dee91cd263312047c4765ea1852ff8f0e7d5f6e82c35b0
+- path: oauthlib/openid/connect/core/tokens.py
+  sha256: 9b29c2adadd71f0bff3099adde9058c8768053eccffde2d76c6775a3790daaa0
+- path: pyproject.toml
+  sha256: f25fab4b7f7a5da4a277ccadb788f25d6ec139d1d396f774b5045f0ace9edbcf
+- path: oauthlib/oauth2/rfc6749/errors.py
+  sha256: 076f34eece6be06d1d69d9a852d5fc0b6764fc61692ce4335ea5c156f4ea9653
+- path: oauthlib/oauth1/rfc5849/utils.py
+  sha256: 9eff7430cd38fe03c74b48532e01b2a04d3bfe07e319c28d39eb5ec331f63953

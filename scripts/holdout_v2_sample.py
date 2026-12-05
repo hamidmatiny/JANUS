@@ -1,6 +1,6 @@
-"""Seeded random sample of holdout v2 labels for independent review (ADR-0017).
+"""Seeded random sample of real-code holdout labels for independent review (ADR-0017).
 
-    python scripts/holdout_v2_sample.py [--n 20] [--seed 20261205]
+    python scripts/holdout_v2_sample.py [--set holdout-v3] [--n 20] [--seed 20261205]
 
 Prints file, line(s), the code on those lines (from the fetched, SHA-verified files) and the
 label. The seed and n are recorded with the review so the sample can be redrawn exactly.
@@ -12,25 +12,27 @@ from pathlib import Path
 
 from janus.benchmark import load_labels
 
-V2 = Path(__file__).resolve().parent.parent / "benchmarks" / "holdout-v2"
+BENCH = Path(__file__).resolve().parent.parent / "benchmarks"
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--n", type=int, default=20)
     ap.add_argument("--seed", type=int, default=20261205)
+    ap.add_argument("--set", choices=("holdout-v2", "holdout-v3"), default="holdout-v2")
     args = ap.parse_args()
+    base = BENCH / args.set
     pool = [
         (p.parent.name, lb)
-        for p in sorted(V2.glob("*/labels.yaml"))
+        for p in sorted(base.glob("*/labels.yaml"))
         for lb in load_labels(p).labels
     ]
     rng = random.Random(args.seed)  # noqa: S311 - reproducible sampling, not cryptography
     pick = sorted(rng.sample(range(len(pool)), args.n))
-    print(f"seed {args.seed}, {args.n} of {len(pool)} labels\n")
+    print(f"{args.set}: seed {args.seed}, {args.n} of {len(pool)} labels\n")
     for i, idx in enumerate(pick, 1):
         item, lb = pool[idx]
-        lines = (V2 / item / lb.file).read_text(encoding="utf-8").splitlines()
+        lines = (base / item / lb.file).read_text(encoding="utf-8").splitlines()
         what = lb.rule_id or lb.name or f"package {lb.package}"
         fields = (
             ("key_size", lb.key_size),

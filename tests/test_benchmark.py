@@ -262,16 +262,24 @@ def test_binary_labels_cover_the_requested_build_variety() -> None:
 # ------------------------------------------------------------------ holdout v2 (ADR-0017)
 
 HOLDOUT_V2 = BENCH / "holdout-v2"
+HOLDOUT_V3 = BENCH / "holdout-v3"
 _PERMISSIVE = {"MIT", "BSD-3-Clause", "Apache-2.0"}
+# real-code sets (ADR-0017 rules): directory, the ADR listing their pins
+REAL_SETS = {
+    "holdout-v2": (HOLDOUT_V2, "0017-holdout-v2-real-code.md"),
+    "holdout-v3": (HOLDOUT_V3, "0021-holdout-v3-real-code.md"),
+}
 
 
-def _v2_items() -> list[Path]:
-    return sorted(p.parent for p in HOLDOUT_V2.glob("*/labels.yaml"))
+def _v2_items(base: Path = HOLDOUT_V2) -> list[Path]:
+    return sorted(p.parent for p in base.glob("*/labels.yaml"))
 
 
-def test_holdout_v2_sources_are_pinned_licensed_and_in_the_adr() -> None:
-    adr = (ROOT / "docs" / "adr" / "0017-holdout-v2-real-code.md").read_text(encoding="utf-8")
-    items = _v2_items()
+@pytest.mark.parametrize("name", sorted(REAL_SETS))
+def test_holdout_v2_sources_are_pinned_licensed_and_in_the_adr(name: str) -> None:
+    base, adr_name = REAL_SETS[name]
+    adr = (ROOT / "docs" / "adr" / adr_name).read_text(encoding="utf-8")
+    items = _v2_items(base)
     assert 5 <= len(items) <= 8
     for item in items:
         src = yaml.safe_load((item / "sources.yaml").read_text(encoding="utf-8"))
@@ -283,10 +291,11 @@ def test_holdout_v2_sources_are_pinned_licensed_and_in_the_adr() -> None:
         assert all(re.fullmatch(r"[0-9a-f]{64}", f["sha256"]) for f in src["files"]), item.name
 
 
-def test_holdout_v2_labels_follow_the_policy_and_the_manifest() -> None:
+@pytest.mark.parametrize("name", sorted(REAL_SETS))
+def test_holdout_v2_labels_follow_the_policy_and_the_manifest(name: str) -> None:
     clf = default_classifier()
     total = 0
-    for item in _v2_items():
+    for item in _v2_items(REAL_SETS[name][0]):
         doc = load_labels(item / "labels.yaml")
         manifest = {f["path"] for f in yaml.safe_load((item / "sources.yaml").read_text())["files"]}
         assert doc.item == item.name
@@ -307,11 +316,12 @@ def test_holdout_v2_labels_follow_the_policy_and_the_manifest() -> None:
     assert total >= 150
 
 
-def test_holdout_v2_line_numbers_when_fetched() -> None:
-    items = _v2_items()
+@pytest.mark.parametrize("name", sorted(REAL_SETS))
+def test_holdout_v2_line_numbers_when_fetched(name: str) -> None:
+    items = _v2_items(REAL_SETS[name][0])
     if not all((i / f["path"]).is_file() for i in items
                for f in yaml.safe_load((i / "sources.yaml").read_text())["files"]):  # fmt: skip
-        pytest.skip("run `make holdout-v2-fetch` to check v2 line numbers")
+        pytest.skip(f"run `make {name}-fetch` to check {name} line numbers")
     for item in items:
         for lb in load_labels(item / "labels.yaml").labels:
             lines = (item / lb.file).read_text(encoding="utf-8").splitlines()
@@ -342,3 +352,15 @@ def test_static_dynamic_split_and_recall_only_subsets(tmp_path: Path) -> None:
     # a false positive matches no label, so subsets never report a (fake 100 %) precision
     assert all(v["precision"] is None and v["f1"] is None for v in res["per_tag"].values())
     assert res["per_tag"]["dynamic"]["recall"] == 0.5
+
+
+def test_holdout_v3_shares_no_project_with_v2() -> None:
+    def repos(base: Path) -> set[str]:
+        return {
+            yaml.safe_load((i / "sources.yaml").read_text(encoding="utf-8"))["repo"].lower()
+            for i in _v2_items(base)
+        }
+
+    v2, v3 = repos(HOLDOUT_V2), repos(HOLDOUT_V3)
+    assert len(v3) >= 6
+    assert not v2 & v3

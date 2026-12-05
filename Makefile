@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help install lint format typecheck test ci binaries binaries-manifest benchmark holdout holdout-v2 holdout-v2-fetch holdout-v2-sample lab-bench screenshots image mutation metrics clean
+.PHONY: help install lint format typecheck test ci binaries binaries-manifest benchmark holdout holdout-v2 holdout-v2-fetch holdout-v2-sample holdout-v3-fetch holdout-v3-sample lab-bench screenshots image mutation metrics clean
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
@@ -56,6 +56,12 @@ holdout-v2-fetch: ## Fetch holdout v2 third-party files at pinned commits, verif
 
 holdout-v2-sample: holdout-v2-fetch ## Seeded random sample of v2 labels for independent review
 	uv run python scripts/holdout_v2_sample.py
+
+holdout-v3-fetch: ## Fetch holdout v3 files at pinned commits, verify SHA-256 (ADR-0020)
+	uv run python scripts/fetch_holdout_v2.py --set holdout-v3
+
+holdout-v3-sample: holdout-v3-fetch ## Seeded random sample of v3 labels for review (Stop 1)
+	uv run python scripts/holdout_v2_sample.py --set holdout-v3
 
 lab-bench: ## PQC lab benchmarks on this machine (native image only) -> lab/results.json + README
 	uv run python scripts/lab_bench.py

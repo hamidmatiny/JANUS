@@ -1,0 +1,607 @@
+# HOLDOUT v3 ground truth (ADR-0020, rules of ADR-0017), written from the fetched
+# code and algorithms.yaml BEFORE JANUS ran on any v3 file. Files: sources.yaml.
+schema_version: 1
+item: c-sqlcipher
+policy_version: 2026.12.4
+description: 'SQLCipher crypto providers (OpenSSL 3 EVP_MAC, libtomcrypt, CommonCrypto):
+  AES-256-CBC, HMAC and PBKDF2 with SHA-1/256/512 chosen at run time.'
+clean_files: []
+labels:
+- id: c-sqlcipher-01
+  detector: source
+  file: src/crypto_openssl.c
+  line: 83
+  rule_id: aes
+  key_size: 256
+  risk: PQC_SAFE
+  anchor: EVP_aes_256_cbc()
+- id: c-sqlcipher-02
+  detector: source
+  file: src/crypto_openssl.c
+  line: 178
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: '"sha1", 4'
+  tags:
+  - constant
+- id: c-sqlcipher-03
+  detector: source
+  file: src/crypto_openssl.c
+  line: 179
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: '"sha256", 6'
+  tags:
+  - constant
+- id: c-sqlcipher-04
+  detector: source
+  file: src/crypto_openssl.c
+  line: 180
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: '"sha512", 6'
+  tags:
+  - constant
+- id: c-sqlcipher-05
+  detector: source
+  file: src/crypto_openssl.c
+  line: 184
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: EVP_MAC_fetch(NULL, "HMAC", NULL)
+  tags:
+  - dynamic
+  - cross-function
+  note: digest bound at EVP_MAC_init by the algorithm switch (199-214)
+- id: c-sqlcipher-06
+  detector: source
+  file: src/crypto_openssl.c
+  line: 184
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: EVP_MAC_fetch(NULL, "HMAC", NULL)
+  tags:
+  - dynamic
+  - cross-function
+  note: digest bound at EVP_MAC_init by the algorithm switch (199-214)
+- id: c-sqlcipher-07
+  detector: source
+  file: src/crypto_openssl.c
+  line: 184
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: EVP_MAC_fetch(NULL, "HMAC", NULL)
+  tags:
+  - dynamic
+  - cross-function
+  note: digest bound at EVP_MAC_init by the algorithm switch (199-214)
+- id: c-sqlcipher-08
+  detector: source
+  file: src/crypto_openssl.c
+  line: 275
+  name: pbkdf2
+  risk: UNKNOWN
+  anchor: PKCS5_PBKDF2_HMAC
+  tags:
+  - no-rule
+- id: c-sqlcipher-09
+  detector: source
+  file: src/crypto_openssl.c
+  line: 275
+  rule_id: sha1
+  usage: kdf
+  risk: QUANTUM_WEAKENED
+  anchor: EVP_sha1()
+- id: c-sqlcipher-10
+  detector: source
+  file: src/crypto_openssl.c
+  line: 282
+  name: pbkdf2
+  risk: UNKNOWN
+  anchor: PKCS5_PBKDF2_HMAC
+  tags:
+  - no-rule
+- id: c-sqlcipher-11
+  detector: source
+  file: src/crypto_openssl.c
+  line: 282
+  rule_id: sha256
+  usage: kdf
+  risk: QUANTUM_WEAKENED
+  anchor: EVP_sha256()
+- id: c-sqlcipher-12
+  detector: source
+  file: src/crypto_openssl.c
+  line: 289
+  name: pbkdf2
+  risk: UNKNOWN
+  anchor: PKCS5_PBKDF2_HMAC
+  tags:
+  - no-rule
+- id: c-sqlcipher-13
+  detector: source
+  file: src/crypto_openssl.c
+  line: 289
+  rule_id: sha512
+  usage: kdf
+  risk: PQC_SAFE
+  anchor: EVP_sha512()
+- id: c-sqlcipher-14
+  detector: source
+  file: src/crypto_openssl.c
+  line: 322
+  rule_id: aes
+  key_size: 256
+  risk: PQC_SAFE
+  anchor: OPENSSL_CIPHER
+  tags:
+  - constant
+  - cross-statement
+  note: macro defined at line 83
+- id: c-sqlcipher-15
+  detector: source
+  file: src/crypto_libtomcrypt.c
+  line: 43
+  rule_id: aes
+  key_size: 256
+  risk: PQC_SAFE
+  anchor: '#define LTC_CIPHER "aes"'
+  tags:
+  - constant
+  note: 256-bit keys (max_key_length, line 345)
+- id: c-sqlcipher-16
+  detector: source
+  file: src/crypto_libtomcrypt.c
+  line: 89
+  rule_id: aes
+  key_size: 256
+  risk: PQC_SAFE
+  anchor: register_cipher(&aes_desc)
+- id: c-sqlcipher-17
+  detector: source
+  file: src/crypto_libtomcrypt.c
+  line: 94
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: register_hash(&sha512_desc)
+  note: registered for HMAC and PBKDF2
+- id: c-sqlcipher-18
+  detector: source
+  file: src/crypto_libtomcrypt.c
+  line: 99
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: register_hash(&sha256_desc)
+  note: registered for HMAC and PBKDF2
+- id: c-sqlcipher-19
+  detector: source
+  file: src/crypto_libtomcrypt.c
+  line: 104
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: register_hash(&sha1_desc)
+  note: registered for HMAC and PBKDF2
+- id: c-sqlcipher-20
+  detector: source
+  file: src/crypto_libtomcrypt.c
+  line: 207
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: find_hash("sha1")
+- id: c-sqlcipher-21
+  detector: source
+  file: src/crypto_libtomcrypt.c
+  line: 210
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: find_hash("sha256")
+- id: c-sqlcipher-22
+  detector: source
+  file: src/crypto_libtomcrypt.c
+  line: 213
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: find_hash("sha512")
+- id: c-sqlcipher-23
+  detector: source
+  file: src/crypto_libtomcrypt.c
+  line: 227
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: hmac_init(&hmac, hash_idx
+  tags:
+  - dynamic
+  - cross-statement
+- id: c-sqlcipher-24
+  detector: source
+  file: src/crypto_libtomcrypt.c
+  line: 227
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: hmac_init(&hmac, hash_idx
+  tags:
+  - dynamic
+  - cross-statement
+- id: c-sqlcipher-25
+  detector: source
+  file: src/crypto_libtomcrypt.c
+  line: 227
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: hmac_init(&hmac, hash_idx
+  tags:
+  - dynamic
+  - cross-statement
+- id: c-sqlcipher-26
+  detector: source
+  file: src/crypto_libtomcrypt.c
+  line: 267
+  rule_id: sha1
+  usage: kdf
+  risk: QUANTUM_WEAKENED
+  anchor: find_hash("sha1")
+- id: c-sqlcipher-27
+  detector: source
+  file: src/crypto_libtomcrypt.c
+  line: 270
+  rule_id: sha256
+  usage: kdf
+  risk: QUANTUM_WEAKENED
+  anchor: find_hash("sha256")
+- id: c-sqlcipher-28
+  detector: source
+  file: src/crypto_libtomcrypt.c
+  line: 273
+  rule_id: sha512
+  usage: kdf
+  risk: PQC_SAFE
+  anchor: find_hash("sha512")
+- id: c-sqlcipher-29
+  detector: source
+  file: src/crypto_libtomcrypt.c
+  line: 285
+  name: pbkdf2
+  risk: UNKNOWN
+  anchor: pkcs_5_alg2(
+  tags:
+  - no-rule
+  note: 'PKCS #5 v2 algorithm 2 = PBKDF2'
+- id: c-sqlcipher-30
+  detector: source
+  file: src/crypto_libtomcrypt.c
+  line: 285
+  rule_id: sha1
+  usage: kdf
+  risk: QUANTUM_WEAKENED
+  anchor: pkcs_5_alg2(
+  tags:
+  - dynamic
+  - cross-statement
+- id: c-sqlcipher-31
+  detector: source
+  file: src/crypto_libtomcrypt.c
+  line: 285
+  rule_id: sha256
+  usage: kdf
+  risk: QUANTUM_WEAKENED
+  anchor: pkcs_5_alg2(
+  tags:
+  - dynamic
+  - cross-statement
+- id: c-sqlcipher-32
+  detector: source
+  file: src/crypto_libtomcrypt.c
+  line: 285
+  rule_id: sha512
+  usage: kdf
+  risk: PQC_SAFE
+  anchor: pkcs_5_alg2(
+  tags:
+  - dynamic
+  - cross-statement
+- id: c-sqlcipher-33
+  detector: source
+  file: src/crypto_libtomcrypt.c
+  line: 294
+  rule_id: aes
+  key_size: 256
+  risk: PQC_SAFE
+  anchor: '"aes-256-cbc"'
+- id: c-sqlcipher-34
+  detector: source
+  file: src/crypto_libtomcrypt.c
+  line: 311
+  rule_id: aes
+  key_size: 256
+  risk: PQC_SAFE
+  anchor: cbc_start(cipher_idx
+  tags:
+  - constant
+  - cross-statement
+- id: c-sqlcipher-35
+  detector: source
+  file: src/crypto_cc.c
+  line: 93
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: kCCHmacAlgSHA1
+- id: c-sqlcipher-36
+  detector: source
+  file: src/crypto_cc.c
+  line: 96
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: kCCHmacAlgSHA256
+- id: c-sqlcipher-37
+  detector: source
+  file: src/crypto_cc.c
+  line: 99
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: kCCHmacAlgSHA512
+- id: c-sqlcipher-38
+  detector: source
+  file: src/crypto_cc.c
+  line: 119
+  name: pbkdf2
+  risk: UNKNOWN
+  anchor: kCCPBKDF2
+  tags:
+  - no-rule
+- id: c-sqlcipher-39
+  detector: source
+  file: src/crypto_cc.c
+  line: 119
+  rule_id: sha1
+  usage: kdf
+  risk: QUANTUM_WEAKENED
+  anchor: kCCPRFHmacAlgSHA1
+- id: c-sqlcipher-40
+  detector: source
+  file: src/crypto_cc.c
+  line: 122
+  name: pbkdf2
+  risk: UNKNOWN
+  anchor: kCCPBKDF2
+  tags:
+  - no-rule
+- id: c-sqlcipher-41
+  detector: source
+  file: src/crypto_cc.c
+  line: 122
+  rule_id: sha256
+  usage: kdf
+  risk: QUANTUM_WEAKENED
+  anchor: kCCPRFHmacAlgSHA256
+- id: c-sqlcipher-42
+  detector: source
+  file: src/crypto_cc.c
+  line: 125
+  name: pbkdf2
+  risk: UNKNOWN
+  anchor: kCCPBKDF2
+  tags:
+  - no-rule
+- id: c-sqlcipher-43
+  detector: source
+  file: src/crypto_cc.c
+  line: 125
+  rule_id: sha512
+  usage: kdf
+  risk: PQC_SAFE
+  anchor: kCCPRFHmacAlgSHA512
+- id: c-sqlcipher-44
+  detector: source
+  file: src/crypto_cc.c
+  line: 144
+  rule_id: aes
+  key_size: 256
+  risk: PQC_SAFE
+  anchor: kCCAlgorithmAES128
+  note: kCCAlgorithmAES128 is CommonCrypto's AES constant; key is kCCKeySizeAES256
+- id: c-sqlcipher-45
+  detector: source
+  file: src/crypto_cc.c
+  line: 157
+  rule_id: aes
+  key_size: 256
+  risk: PQC_SAFE
+  anchor: '"aes-256-cbc"'
+- id: c-sqlcipher-46
+  detector: source
+  file: src/sqlcipher.h
+  line: 44
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: SQLCIPHER_HMAC_SHA1 0
+  tags:
+  - constant
+- id: c-sqlcipher-47
+  detector: source
+  file: src/sqlcipher.h
+  line: 45
+  rule_id: sha1
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: '"HMAC_SHA1"'
+  tags:
+  - constant
+- id: c-sqlcipher-48
+  detector: source
+  file: src/sqlcipher.h
+  line: 46
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: SQLCIPHER_HMAC_SHA256 1
+  tags:
+  - constant
+- id: c-sqlcipher-49
+  detector: source
+  file: src/sqlcipher.h
+  line: 47
+  rule_id: sha256
+  usage: mac
+  risk: QUANTUM_WEAKENED
+  anchor: '"HMAC_SHA256"'
+  tags:
+  - constant
+- id: c-sqlcipher-50
+  detector: source
+  file: src/sqlcipher.h
+  line: 48
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: SQLCIPHER_HMAC_SHA512 2
+  tags:
+  - constant
+- id: c-sqlcipher-51
+  detector: source
+  file: src/sqlcipher.h
+  line: 49
+  rule_id: sha512
+  usage: mac
+  risk: PQC_SAFE
+  anchor: '"HMAC_SHA512"'
+  tags:
+  - constant
+- id: c-sqlcipher-52
+  detector: source
+  file: src/sqlcipher.h
+  line: 52
+  name: pbkdf2
+  risk: UNKNOWN
+  anchor: SQLCIPHER_PBKDF2_HMAC_SHA1 0
+  tags:
+  - constant
+  - no-rule
+- id: c-sqlcipher-53
+  detector: source
+  file: src/sqlcipher.h
+  line: 52
+  rule_id: sha1
+  usage: kdf
+  risk: QUANTUM_WEAKENED
+  anchor: SQLCIPHER_PBKDF2_HMAC_SHA1 0
+  tags:
+  - constant
+- id: c-sqlcipher-54
+  detector: source
+  file: src/sqlcipher.h
+  line: 53
+  name: pbkdf2
+  risk: UNKNOWN
+  anchor: '"PBKDF2_HMAC_SHA1"'
+  tags:
+  - constant
+  - no-rule
+- id: c-sqlcipher-55
+  detector: source
+  file: src/sqlcipher.h
+  line: 53
+  rule_id: sha1
+  usage: kdf
+  risk: QUANTUM_WEAKENED
+  anchor: '"PBKDF2_HMAC_SHA1"'
+  tags:
+  - constant
+- id: c-sqlcipher-56
+  detector: source
+  file: src/sqlcipher.h
+  line: 54
+  name: pbkdf2
+  risk: UNKNOWN
+  anchor: SQLCIPHER_PBKDF2_HMAC_SHA256 1
+  tags:
+  - constant
+  - no-rule
+- id: c-sqlcipher-57
+  detector: source
+  file: src/sqlcipher.h
+  line: 54
+  rule_id: sha256
+  usage: kdf
+  risk: QUANTUM_WEAKENED
+  anchor: SQLCIPHER_PBKDF2_HMAC_SHA256 1
+  tags:
+  - constant
+- id: c-sqlcipher-58
+  detector: source
+  file: src/sqlcipher.h
+  line: 55
+  name: pbkdf2
+  risk: UNKNOWN
+  anchor: '"PBKDF2_HMAC_SHA256"'
+  tags:
+  - constant
+  - no-rule
+- id: c-sqlcipher-59
+  detector: source
+  file: src/sqlcipher.h
+  line: 55
+  rule_id: sha256
+  usage: kdf
+  risk: QUANTUM_WEAKENED
+  anchor: '"PBKDF2_HMAC_SHA256"'
+  tags:
+  - constant
+- id: c-sqlcipher-60
+  detector: source
+  file: src/sqlcipher.h
+  line: 56
+  name: pbkdf2
+  risk: UNKNOWN
+  anchor: SQLCIPHER_PBKDF2_HMAC_SHA512 2
+  tags:
+  - constant
+  - no-rule
+- id: c-sqlcipher-61
+  detector: source
+  file: src/sqlcipher.h
+  line: 56
+  rule_id: sha512
+  usage: kdf
+  risk: PQC_SAFE
+  anchor: SQLCIPHER_PBKDF2_HMAC_SHA512 2
+  tags:
+  - constant
+- id: c-sqlcipher-62
+  detector: source
+  file: src/sqlcipher.h
+  line: 57
+  name: pbkdf2
+  risk: UNKNOWN
+  anchor: '"PBKDF2_HMAC_SHA512"'
+  tags:
+  - constant
+  - no-rule
+- id: c-sqlcipher-63
+  detector: source
+  file: src/sqlcipher.h
+  line: 57
+  rule_id: sha512
+  usage: kdf
+  risk: PQC_SAFE
+  anchor: '"PBKDF2_HMAC_SHA512"'
+  tags:
+  - constant

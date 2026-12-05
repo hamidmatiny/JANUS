@@ -1,0 +1,26 @@
+# Pinned third-party input for holdout v3 (ADR-0020). Fetched, never committed.
+schema_version: 1
+item: java-commons-codec
+repository: https://github.com/apache/commons-codec
+repo: apache/commons-codec
+commit: ae4d4f39a817fe4c14fae28f32b62d8d1f0a96d9
+license: Apache-2.0
+files:
+- path: src/main/java/org/apache/commons/codec/digest/MessageDigestAlgorithms.java
+  sha256: a8be02eefa62d53d0e02bb060490b5c9602a6ea08c7d7b7b131d9d0afacc5c18
+- path: src/main/java/org/apache/commons/codec/digest/HmacAlgorithms.java
+  sha256: 6b98ced611af4cacda3010627f4cdd898b5164dc78f7d88462de6a0bc95e0359
+- path: src/main/java/org/apache/commons/codec/digest/Md5Crypt.java
+  sha256: fa779456b25d2d36a6c464e200e106c2fa8e94a45dc608844ceb04407ea90747
+- path: src/main/java/org/apache/commons/codec/digest/Sha2Crypt.java
+  sha256: fdc864ce1f4de05ec4b1f3288657fc989a874a1c1e2c376c452b687df418b00d
+- path: src/main/java/org/apache/commons/codec/digest/UnixCrypt.java
+  sha256: 558349526021cc51646a3a5f8386df7245107f91ca86ddde8e42452f1bb2506b
+- path: src/main/java/org/apache/commons/codec/digest/Crypt.java
+  sha256: 37a61414108294d85b828c932e72d3f89e7492cae4bda653e18acd05435be9ac
+- path: pom.xml
+  sha256: 48a2fd5a7dbde870eec0eb4087ab12e5103d2a11952febe8d0acf8dbdfc45852
+- path: src/main/java/org/apache/commons/codec/digest/Crc16.java
+  sha256: da4abe9e6befdb680ca8a3158201ecaa19e6fbc9fe7d4ba8b7807294f7c1d631
+- path: src/main/java/org/apache/commons/codec/digest/MurmurHash2.java
+  sha256: 83ca0829f551c916f709c06091c9f4e307632994c46f96f70b8eedec7b2cc542

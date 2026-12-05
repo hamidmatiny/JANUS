@@ -1,7 +1,9 @@
-"""Fetch holdout v2 files at their pinned commits and verify SHA-256 (ADR-0017).
+"""Fetch real-code benchmark files at their pinned commits and verify SHA-256 (ADR-0017).
 
-python scripts/fetch_holdout_v2.py          # fetch + verify (refuses any mismatch)
-python scripts/fetch_holdout_v2.py --pin    # first time only: record missing SHA-256s
+python scripts/fetch_holdout_v2.py [--set holdout-v3]   # fetch + verify (refuses any mismatch)
+python scripts/fetch_holdout_v2.py --pin [--set ...]    # first time only: record missing SHA-256s
+
+Sets: holdout-v2 (dev2 since ADR-0006 amendment 2) and holdout-v3 (ADR-0020).
 """
 
 import argparse
@@ -15,6 +17,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 V2 = ROOT / "benchmarks" / "holdout-v2"
+V3 = ROOT / "benchmarks" / "holdout-v3"
+SETS = ("holdout-v2", "holdout-v3")
 _COMMIT = re.compile(r"^[0-9a-f]{40}$")
 _REPO = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 _PATH = re.compile(r"^(?!/)(?!.*\.\.)[A-Za-z0-9_./-]+$")
@@ -44,9 +48,10 @@ def _remove_extraneous(item: Path, manifest: set[str]) -> None:
             p.rmdir()
 
 
-def fetch(pin: bool = False) -> int:
+def fetch(pin: bool = False, name: str = "holdout-v2") -> int:
     bad = 0
-    for manifest in sorted(V2.glob("*/sources.yaml")):
+    base = V3 if name == "holdout-v3" else V2
+    for manifest in sorted(base.glob("*/sources.yaml")):
         raw = manifest.read_text(encoding="utf-8")
         doc = yaml.safe_load(raw)
         repo, commit = doc["repo"], doc["commit"]
@@ -74,11 +79,13 @@ def fetch(pin: bool = False) -> int:
         if changed:
             header = raw.split("\n", 1)[0] + "\n"
             manifest.write_text(header + yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
-        print(f"{doc['item']:16} {len(doc['files']):3} files  {repo}@{commit[:12]}")
+        print(f"{doc['item']:20} {len(doc['files']):3} files  {repo}@{commit[:12]}")
     return 1 if bad else 0
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--pin", action="store_true")
-    sys.exit(fetch(ap.parse_args().pin))
+    ap.add_argument("--set", choices=SETS, default="holdout-v2")
+    args = ap.parse_args()
+    sys.exit(fetch(args.pin, args.set))
