@@ -482,6 +482,13 @@ M = [
         ["tests/test_benchmark_readme.py::test_v3_is_the_headline_with_the_baseline_beside_it"],
     ),
     (
+        "M63 ci: lab/ scanned by the dogfood job",
+        ".github/workflows/ci.yml",
+        "            tests\n            lab\n",
+        "            tests\n",
+        ["tests/test_action.py::test_dogfood_excludes_trees_that_use_crypto_on_purpose"],
+    ),
+    (
         "M60 source: a project function's result named as the algorithm",
         "src/janus/detectors/source/detector.py",
         "                if self._api_call(callee):",

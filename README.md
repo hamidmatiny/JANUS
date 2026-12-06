@@ -18,7 +18,7 @@ aligned to the US Department of War PQC deadlines and **NSA CNSA 2.0**.
 ### Command line
 
 ```bash
-uv tool install git+https://github.com/hamidmatiny/JANUS@v0.10.0  # needs uv and Python 3.12
+uv tool install git+https://github.com/hamidmatiny/JANUS@v0.10.1  # needs uv and Python 3.12
 janus scan ./my-repo                                     # table of findings
 janus scan ./my-repo --exclude vendor --fail-on BROKEN_CLASSICAL   # CI gate (exit 1)
 janus report ./my-repo -f html -o report.html            # self-contained HTML report
@@ -32,8 +32,8 @@ JANUS is not published to PyPI.
 ### Container image
 
 ```bash
-docker pull ghcr.io/hamidmatiny/janus:0.10.0   # linux/amd64 + linux/arm64, SBOM + provenance attached
-gh attestation verify oci://ghcr.io/hamidmatiny/janus:0.10.0 --owner hamidmatiny
+docker pull ghcr.io/hamidmatiny/janus:0.10.1   # linux/amd64 + linux/arm64, SBOM + provenance attached
+gh attestation verify oci://ghcr.io/hamidmatiny/janus:0.10.1 --owner hamidmatiny
 docker build -t janus .              # or build it yourself; base images pinned by digest
 docker run --rm --read-only --network none -v "$PWD:/scan:ro" janus scan /scan
 docker run --rm --read-only --network none -v "$PWD:/scan:ro" janus report /scan -f sarif > janus.sarif
@@ -44,7 +44,7 @@ read-only root and a read-only mount ([ADR-0018](docs/adr/0018-release-and-distr
 Release tags build it for linux/amd64 and linux/arm64, push it to GHCR with a BuildKit SBOM, and
 attest its build provenance ([ADR-0019](docs/adr/0019-container-publishing-and-github-release.md)).
 The `docker run` lines use the locally built `janus` tag; with the pulled image, write
-`ghcr.io/hamidmatiny/janus:0.10.0` instead.
+`ghcr.io/hamidmatiny/janus:0.10.1` instead.
 
 **TLS probing and firmware extraction are not available inside the image.** Both start their
 own pinned containers, which would require the Docker socket inside the scanner, and that is
@@ -58,7 +58,7 @@ permissions:
   security-events: write          # SARIF upload (code scanning is free for public repositories)
 steps:
   - uses: actions/checkout@v7
-  - uses: hamidmatiny/JANUS@v0.10.0  # or, better, the full commit SHA of v0.10.0
+  - uses: hamidmatiny/JANUS@v0.10.1  # or, better, the full commit SHA of v0.10.1
     with:
       exclude: |                  # paths relative to `path` (default: the repository root)
         tests/fixtures

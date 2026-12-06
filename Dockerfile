@@ -21,7 +21,7 @@ LABEL org.opencontainers.image.title="JANUS" \
       org.opencontainers.image.description="Defensive cryptographic inventory and PQC migration planner" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.source="https://github.com/hamidmatiny/JANUS" \
-      org.opencontainers.image.version="0.10.0"
+      org.opencontainers.image.version="0.10.1"
 COPY --from=build /opt/janus /opt/janus
 RUN groupadd --system --gid 10001 janus \
  && useradd --system --uid 10001 --gid janus --no-create-home --shell /usr/sbin/nologin janus

@@ -1,0 +1,23 @@
+# Dependabot (weekly). Every action reference in .github/workflows and action.yml is pinned by
+# full commit SHA with a version comment; tests/test_supply_chain.py fails CI if any update
+# replaces a SHA with a tag. Python dependencies are locked in uv.lock (ADR-0018).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "ci"
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: uv
+    directory: "/"
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "deps"
+    groups:
+      python:
+        patterns: ["*"]

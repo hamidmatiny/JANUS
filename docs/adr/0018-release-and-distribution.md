@@ -74,9 +74,27 @@ allowlist, and stay explicit CLI features. The action does not expose them.
 - `janus scan --fail-on CLASSES`. Exit 1 when any finding's risk class is in the list. An
   unknown class name is a usage error (exit 2).
 
-**Dogfooding.** A `dogfood` CI job runs `uses: ./` on this repository. It excludes the
-planted fixtures and the benchmark corpora, uploads the SARIF under category
-`janus-dogfood`, and uses `fail-on: ""` (informational).
+**Dogfooding.** A `dogfood` CI job runs `uses: ./` on this repository. It uploads the SARIF
+under category `janus-dogfood` and uses `fail-on: ""` (informational).
+
+It excludes three trees that use cryptography on purpose:
+- `tests/`: planted fixtures and generated test certificates;
+- `lab/`: the PQC lab harness, which generates RSA, ECDSA, ML-DSA and SLH-DSA keys to measure
+  them;
+- `benchmarks/`: the labelled corpora.
+
+Scanning them reports intended crypto as alerts and buries real findings. *(Amended in 0.10.1:
+before that release only `tests/fixtures` and `benchmarks` were excluded.)*
+
+**SHA-256 inside `src/`** is used only for identifiers and integrity pins:
+- stable finding IDs (`core/models.py`, `finding_id`);
+- CBOM `bom-ref` short IDs (`cbom/builder.py`);
+- unresolved-site fingerprints (`report/sarif.py`);
+- pins on the vendored CycloneDX and SARIF schemas (`cbom/validate.py`, `report/sarif.py`).
+
+These are not migrated. Changing the hash would change every finding ID, which `janus diff`
+and code scanning rely on, and the schema pins are part of ADR-0007 and ADR-0013. Their
+code-scanning alerts are dismissed as "won't fix", with this reason.
 
 ### Container image (`Dockerfile`)
 

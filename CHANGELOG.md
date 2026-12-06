@@ -10,6 +10,34 @@ separately, by CalVer: a policy change can alter results without a JANUS version
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-06
+
+Patch release. Detection scores are unchanged on every benchmark set.
+
+### Fixed
+
+- **A project function's result is no longer reported as an algorithm.** For example,
+  `EVP_DigestSignInit_ex(ctx, NULL, digest_for(alg), ...)` produced a finding named
+  `digest_for`. A call's result now names an algorithm only when the call is a recognised API
+  object; otherwise the call is listed as an unresolved review item. This affected C and Java.
+- **SARIF:** the shared `JANUS.unmatched` rule took its description from the first
+  unclassified finding, which mislabelled unrelated alerts (for example, dependency findings
+  appeared as "digest_for"). It now describes the class. Unresolved-site notes now carry a
+  stable fingerprint.
+
+### Changed
+
+- **The dogfood scan excludes `tests/` and `lab/`**, as well as `benchmarks/`, because they
+  use cryptography on purpose (ADR-0018). The SHA-256 uses in `src/` (finding IDs, CBOM
+  references, schema pins) are documented as identifiers, not migration targets.
+- **Every action reference in `ci.yml` is pinned by full commit SHA,** like `release.yml` and
+  `action.yml`. A test enforces this for all workflows.
+
+### Added
+
+- **`SECURITY.md`:** supported versions, private vulnerability reporting and response times.
+- **`.github/dependabot.yml`:** weekly updates for GitHub Actions and uv.
+
 ## [0.10.0] - 2026-12-05
 
 Phase 9 accuracy round ([ADR-0020](docs/adr/0020-release-gate-1.0.0.md),
@@ -120,6 +148,7 @@ See the README's [Limitations](README.md#limitations): JANUS is not FIPS-validat
 certified compliance tool. Holdout v2 recall shows the main detection gaps: algorithms chosen
 at run time, algorithms named in data, library defaults and wrappers.
 
-[Unreleased]: https://github.com/hamidmatiny/JANUS/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/hamidmatiny/JANUS/compare/v0.10.1...HEAD
+[0.10.1]: https://github.com/hamidmatiny/JANUS/releases/tag/v0.10.1
 [0.10.0]: https://github.com/hamidmatiny/JANUS/releases/tag/v0.10.0
 [0.9.0]: https://github.com/hamidmatiny/JANUS/releases/tag/v0.9.0

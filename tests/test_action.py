@@ -52,3 +52,13 @@ def test_runs_the_locked_project_from_the_action_checkout() -> None:
     scan = next(s for s in _steps() if s.get("id") == "scan")
     assert '--project "$JANUS_ACTION_PATH" --locked --no-dev' in scan["run"]
     assert scan["env"]["JANUS_ACTION_PATH"] == "${{ github.action_path }}"
+
+
+def test_dogfood_excludes_trees_that_use_crypto_on_purpose() -> None:
+    """ADR-0018: tests/, lab/ and benchmarks/ hold intended crypto; dogfooding them buries
+    real findings under deliberate ones."""
+    ci = yaml.safe_load((ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
+    [step] = [s for s in ci["jobs"]["dogfood"]["steps"] if s.get("uses") == "./"]
+    assert set(step["with"]["exclude"].split()) == {"tests", "lab", "benchmarks"}
+    assert "`lab/`" in ADR
+    assert '"won\'t fix"' in ADR
