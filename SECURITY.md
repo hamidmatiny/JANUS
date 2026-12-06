@@ -37,6 +37,17 @@ JANUS is maintained by volunteers, on a best-effort basis:
   disclosure date, normally within 90 days of the report.
 - **Credit** in the advisory and the CHANGELOG, unless you ask not to be named.
 
+## Benchmark manifests are not dependencies
+
+Manifests under `benchmarks/` pin old library versions on purpose:
+- `package.json`, `requirements.txt`, `pom.xml` and `go.mod` files;
+- they are **scan inputs** that measure JANUS's dependency detector.
+
+They are never installed, built or shipped, and nothing in JANUS imports them. Dependabot
+alerts raised from these manifests are not vulnerabilities in JANUS, and they are dismissed or
+auto-triaged as such. JANUS's own dependencies are `pyproject.toml` and `uv.lock` at the
+repository root.
+
 ## Scope
 
 In scope: the JANUS code in this repository, its container image

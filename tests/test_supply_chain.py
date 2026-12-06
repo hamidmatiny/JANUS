@@ -34,3 +34,4 @@ def test_security_policy_points_to_private_reporting() -> None:
     assert "private vulnerability reporting" in text
     assert "security/advisories/new" in text
     assert "within 7 days" in text
+    assert "## Benchmark manifests are not dependencies" in text
