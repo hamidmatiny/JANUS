@@ -474,6 +474,13 @@ M = [
         '    return f"{_pct(after.get(key))} | {b}"',
         ["tests/test_benchmark_readme.py::test_v3_is_the_headline_with_the_baseline_beside_it"],
     ),
+    (
+        "M59 readme: generalisation sentence dropped",
+        "scripts/benchmark.py",
+        "    if not (base and dev2_before and dev2_after):\n        return []",
+        "    if True:\n        return []",
+        ["tests/test_benchmark_readme.py::test_v3_is_the_headline_with_the_baseline_beside_it"],
+    ),
 ]
 
 

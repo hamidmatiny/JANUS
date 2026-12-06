@@ -135,6 +135,6 @@ uv run janus scan ./tests/fixtures/source
 - [x] Phase 6: TLS scanner, SARIF, HTML report, history/diff (verified 2026-12-04)
 - [x] Phase 7: PQC migration verification lab (verified 2026-12-05)
 - [x] Phase 8: packaging, GitHub Action, docs, v0.9.0 (verified 2026-12-05; tagged v0.9.0)
-- [ ] Phase 9: accuracy round toward 1.0.0 (ADR-0020)
+- [x] Phase 9: accuracy round toward 1.0.0; gate not met, released as 0.10.0 (verified 2026-12-05)
 
 1.0.0 is gated on an accuracy round measured on a new, independent holdout (not v2).

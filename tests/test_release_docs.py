@@ -29,7 +29,7 @@ def test_readme_has_the_required_release_sections() -> None:
         "Not FIPS-validated",
         "not a certified compliance tool",
         "blind spots",
-        "Holdout v2",
+        "Holdout v3",
     ):
         assert must in limitations, must
 

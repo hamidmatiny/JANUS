@@ -72,7 +72,11 @@ def test_v3_is_the_headline_with_the_baseline_beside_it() -> None:
         },
         "per_detector": {"source": _counts(20, 20, 80)},
     }
-    block = m.readme_block(_res(6, 110), _res(7, 125), _res(7, 209, per_resolution=split), v3, base)
+    dev2_before = _res(7, 209)
+    dev2_before["overall"] = _counts(10, 10, 90)
+    block = m.readme_block(
+        _res(6, 110), _res(7, 125), _res(7, 209, per_resolution=split), v3, base, dev2_before
+    )
     h3 = block.index("Holdout v3 (headline)")
     d2 = block.index("Dev set 2 (formerly holdout v2")
     v1 = block.index("Holdout v1 (now a dev set)")
@@ -84,6 +88,10 @@ def test_v3_is_the_headline_with_the_baseline_beside_it() -> None:
     assert "| TP / FP / FN | 20 / 20 / 80 | 60 / 10 / 40 |" in head
     assert "| run-time-chosen (`dynamic`) | 2.5% | 25.0% |" in head
     assert "Holdout v2 (headline)" not in block
+    assert (
+        "The Phase 9 fixes raised dev set 2 F1 from 16.7% to 70.6%, but holdout v3 F1 only "
+        "from 28.6% to 70.6%: they generalised poorly"
+    ) in head
 
 
 def test_without_v2_the_v1_holdout_stays_the_headline() -> None:

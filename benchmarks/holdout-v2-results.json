@@ -1,51 +1,52 @@
 {
   "set": "holdout-v2",
-  "generated_at": "2026-12-05T19:02:42+00:00",
-  "git_commit": "33c5479",
+  "generated_at": "2026-12-06T02:01:31+00:00",
+  "git_commit": "f99a0f2",
   "janus_version": "0.9.0",
   "schema_version": 1,
-  "rules_version": "2026.12.4",
+  "rules_version": "2026.12.5",
   "corpus": {
     "path": "holdout-v2",
     "items": 7,
     "labels": 209,
     "files": 49,
     "label_policy_versions": [
-      "2026.12.4"
+      "2026.12.4",
+      "2026.12.5"
     ]
   },
   "overall": {
-    "tp": 25,
-    "fp": 20,
-    "fn": 184,
-    "precision": 0.5556,
-    "recall": 0.1196,
-    "f1": 0.1969
+    "tp": 136,
+    "fp": 1,
+    "fn": 73,
+    "precision": 0.9927,
+    "recall": 0.6507,
+    "f1": 0.7861
   },
   "per_detector": {
     "config": {
-      "tp": 8,
+      "tp": 32,
       "fp": 0,
-      "fn": 24,
+      "fn": 0,
       "precision": 1.0,
-      "recall": 0.25,
-      "f1": 0.4
+      "recall": 1.0,
+      "f1": 1.0
     },
     "deps": {
-      "tp": 2,
+      "tp": 3,
       "fp": 0,
-      "fn": 1,
+      "fn": 0,
       "precision": 1.0,
-      "recall": 0.6667,
-      "f1": 0.8
+      "recall": 1.0,
+      "f1": 1.0
     },
     "source": {
-      "tp": 15,
-      "fp": 20,
-      "fn": 159,
-      "precision": 0.4286,
-      "recall": 0.0862,
-      "f1": 0.1435
+      "tp": 101,
+      "fp": 1,
+      "fn": 73,
+      "precision": 0.9902,
+      "recall": 0.5805,
+      "f1": 0.7319
     }
   },
   "per_risk_class": {
@@ -58,28 +59,28 @@
       "f1": null
     },
     "QUANTUM_VULNERABLE": {
-      "tp": 13,
+      "tp": 42,
       "fp": 1,
-      "fn": 63,
-      "precision": 0.9286,
-      "recall": 0.1711,
-      "f1": 0.2889
+      "fn": 34,
+      "precision": 0.9767,
+      "recall": 0.5526,
+      "f1": 0.7059
     },
     "QUANTUM_WEAKENED": {
-      "tp": 3,
+      "tp": 31,
       "fp": 0,
-      "fn": 43,
+      "fn": 15,
       "precision": 1.0,
-      "recall": 0.0652,
-      "f1": 0.1224
+      "recall": 0.6739,
+      "f1": 0.8052
     },
     "PQC_SAFE": {
-      "tp": 3,
+      "tp": 54,
       "fp": 0,
-      "fn": 70,
+      "fn": 21,
       "precision": 1.0,
-      "recall": 0.0411,
-      "f1": 0.0789
+      "recall": 0.72,
+      "f1": 0.8372
     },
     "HYBRID": {
       "tp": 0,
@@ -90,152 +91,152 @@
       "f1": null
     },
     "UNKNOWN": {
-      "tp": 3,
-      "fp": 19,
-      "fn": 7,
-      "precision": 0.1364,
-      "recall": 0.3,
-      "f1": 0.1875
+      "tp": 5,
+      "fp": 0,
+      "fn": 3,
+      "precision": 1.0,
+      "recall": 0.625,
+      "f1": 0.7692
     }
   },
   "per_kind": {
     "usage": {
-      "tp": 25,
-      "fp": 20,
-      "fn": 184,
-      "precision": 0.5556,
-      "recall": 0.1196,
-      "f1": 0.1969
+      "tp": 136,
+      "fp": 1,
+      "fn": 73,
+      "precision": 0.9927,
+      "recall": 0.6507,
+      "f1": 0.7861
     }
   },
   "per_tag": {
     "constant": {
-      "tp": 0,
-      "fn": 24,
-      "recall": 0.0,
+      "tp": 15,
+      "fn": 9,
+      "recall": 0.625,
       "precision": null,
       "f1": null
     },
     "cross-function": {
-      "tp": 2,
-      "fn": 27,
-      "recall": 0.069,
+      "tp": 4,
+      "fn": 25,
+      "recall": 0.1379,
       "precision": null,
       "f1": null
     },
     "cross-statement": {
-      "tp": 3,
-      "fn": 14,
-      "recall": 0.1765,
+      "tp": 7,
+      "fn": 10,
+      "recall": 0.4118,
       "precision": null,
       "f1": null
     },
     "dev-dependency": {
-      "tp": 2,
-      "fn": 1,
-      "recall": 0.6667,
+      "tp": 3,
+      "fn": 0,
+      "recall": 1.0,
       "precision": null,
       "f1": null
     },
     "dynamic": {
-      "tp": 3,
-      "fn": 79,
-      "recall": 0.0366,
+      "tp": 53,
+      "fn": 29,
+      "recall": 0.6463,
       "precision": null,
       "f1": null
     },
     "implicit-default": {
-      "tp": 0,
-      "fn": 8,
-      "recall": 0.0,
+      "tp": 1,
+      "fn": 7,
+      "recall": 0.125,
       "precision": null,
       "f1": null
     },
     "no-rule": {
-      "tp": 0,
-      "fn": 5,
-      "recall": 0.0,
+      "tp": 2,
+      "fn": 1,
+      "recall": 0.6667,
       "precision": null,
       "f1": null
     }
   },
   "per_resolution": {
     "static": {
-      "tp": 22,
-      "fn": 105,
-      "recall": 0.1732,
+      "tp": 83,
+      "fn": 44,
+      "recall": 0.6535,
       "precision": null,
       "f1": null
     },
     "dynamic": {
-      "tp": 3,
-      "fn": 79,
-      "recall": 0.0366,
+      "tp": 53,
+      "fn": 29,
+      "recall": 0.6463,
       "precision": null,
       "f1": null
     }
   },
   "key_size_accuracy": {
-    "correct": 6,
-    "total": 9,
-    "accuracy": 0.6667
+    "correct": 12,
+    "total": 20,
+    "accuracy": 0.6
   },
   "clean_file_false_positives": 0,
   "items": {
     "c-openssl-demos": {
       "labels": 26,
-      "findings": 10,
+      "findings": 22,
       "overall": {
-        "tp": 7,
-        "fp": 3,
-        "fn": 19,
-        "precision": 0.7,
-        "recall": 0.2692,
-        "f1": 0.3889
+        "tp": 21,
+        "fp": 1,
+        "fn": 5,
+        "precision": 0.9545,
+        "recall": 0.8077,
+        "f1": 0.875
       },
       "per_detector": {
         "source": {
-          "tp": 7,
-          "fp": 3,
-          "fn": 19,
-          "precision": 0.7,
-          "recall": 0.2692,
-          "f1": 0.3889
+          "tp": 21,
+          "fp": 1,
+          "fn": 5,
+          "precision": 0.9545,
+          "recall": 0.8077,
+          "f1": 0.875
         }
       }
     },
     "go-jwt": {
       "labels": 63,
-      "findings": 5,
+      "findings": 51,
       "overall": {
-        "tp": 3,
-        "fp": 2,
-        "fn": 60,
-        "precision": 0.6,
-        "recall": 0.0476,
-        "f1": 0.0882
+        "tp": 51,
+        "fp": 0,
+        "fn": 12,
+        "precision": 1.0,
+        "recall": 0.8095,
+        "f1": 0.8947
       },
       "per_detector": {
         "source": {
-          "tp": 3,
-          "fp": 2,
-          "fn": 60,
-          "precision": 0.6,
-          "recall": 0.0476,
-          "f1": 0.0882
+          "tp": 51,
+          "fp": 0,
+          "fn": 12,
+          "precision": 1.0,
+          "recall": 0.8095,
+          "f1": 0.8947
         }
       }
     },
     "java-jwt": {
       "labels": 46,
-      "findings": 8,
+      "findings": 1,
       "overall": {
         "tp": 1,
-        "fp": 7,
+        "fp": 0,
         "fn": 45,
-        "precision": 0.125,
+        "precision": 1.0,
         "recall": 0.0217,
-        "f1": 0.037
+        "f1": 0.0426
       },
       "per_detector": {
         "deps": {
@@ -248,9 +249,9 @@
         },
         "source": {
           "tp": 0,
-          "fp": 7,
+          "fp": 0,
           "fn": 45,
-          "precision": 0.0,
+          "precision": null,
           "recall": 0.0,
           "f1": null
         }
@@ -258,88 +259,14 @@
     },
     "js-jwa": {
       "labels": 26,
-      "findings": 5,
+      "findings": 23,
       "overall": {
-        "tp": 0,
-        "fp": 5,
-        "fn": 26,
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1": null
-      },
-      "per_detector": {
-        "deps": {
-          "tp": 0,
-          "fp": 0,
-          "fn": 1,
-          "precision": null,
-          "recall": 0.0,
-          "f1": null
-        },
-        "source": {
-          "tp": 0,
-          "fp": 5,
-          "fn": 25,
-          "precision": 0.0,
-          "recall": 0.0,
-          "f1": null
-        }
-      }
-    },
-    "nginx-h5bp": {
-      "labels": 32,
-      "findings": 8,
-      "overall": {
-        "tp": 8,
+        "tp": 23,
         "fp": 0,
-        "fn": 24,
+        "fn": 3,
         "precision": 1.0,
-        "recall": 0.25,
-        "f1": 0.4
-      },
-      "per_detector": {
-        "config": {
-          "tp": 8,
-          "fp": 0,
-          "fn": 24,
-          "precision": 1.0,
-          "recall": 0.25,
-          "f1": 0.4
-        }
-      }
-    },
-    "py-itsdangerous": {
-      "labels": 5,
-      "findings": 3,
-      "overall": {
-        "tp": 1,
-        "fp": 2,
-        "fn": 4,
-        "precision": 0.3333,
-        "recall": 0.2,
-        "f1": 0.25
-      },
-      "per_detector": {
-        "source": {
-          "tp": 1,
-          "fp": 2,
-          "fn": 4,
-          "precision": 0.3333,
-          "recall": 0.2,
-          "f1": 0.25
-        }
-      }
-    },
-    "py-werkzeug": {
-      "labels": 11,
-      "findings": 6,
-      "overall": {
-        "tp": 5,
-        "fp": 1,
-        "fn": 6,
-        "precision": 0.8333,
-        "recall": 0.4545,
-        "f1": 0.5882
+        "recall": 0.8846,
+        "f1": 0.9388
       },
       "per_detector": {
         "deps": {
@@ -351,17 +278,91 @@
           "f1": 1.0
         },
         "source": {
-          "tp": 4,
-          "fp": 1,
-          "fn": 6,
-          "precision": 0.8,
-          "recall": 0.4,
-          "f1": 0.5333
+          "tp": 22,
+          "fp": 0,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.88,
+          "f1": 0.9362
+        }
+      }
+    },
+    "nginx-h5bp": {
+      "labels": 32,
+      "findings": 32,
+      "overall": {
+        "tp": 32,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "per_detector": {
+        "config": {
+          "tp": 32,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      }
+    },
+    "py-itsdangerous": {
+      "labels": 5,
+      "findings": 1,
+      "overall": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.2,
+        "f1": 0.3333
+      },
+      "per_detector": {
+        "source": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 4,
+          "precision": 1.0,
+          "recall": 0.2,
+          "f1": 0.3333
+        }
+      }
+    },
+    "py-werkzeug": {
+      "labels": 11,
+      "findings": 7,
+      "overall": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.6364,
+        "f1": 0.7778
+      },
+      "per_detector": {
+        "deps": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "source": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 4,
+          "precision": 1.0,
+          "recall": 0.6,
+          "f1": 0.75
         }
       }
     }
   },
   "scan_errors": 0,
-  "misses_total": 184,
+  "misses_total": 73,
   "label_policy_drift_total": 0
 }

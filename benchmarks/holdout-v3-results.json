@@ -1,0 +1,344 @@
+{
+  "set": "holdout-v3",
+  "generated_at": "2026-12-06T02:00:06+00:00",
+  "git_commit": "f99a0f2",
+  "janus_version": "0.9.0",
+  "schema_version": 1,
+  "rules_version": "2026.12.5",
+  "corpus": {
+    "path": "holdout-v3",
+    "items": 7,
+    "labels": 191,
+    "files": 39,
+    "label_policy_versions": [
+      "2026.12.4"
+    ]
+  },
+  "overall": {
+    "tp": 47,
+    "fp": 43,
+    "fn": 144,
+    "precision": 0.5222,
+    "recall": 0.2461,
+    "f1": 0.3345
+  },
+  "per_detector": {
+    "config": {
+      "tp": 21,
+      "fp": 37,
+      "fn": 0,
+      "precision": 0.3621,
+      "recall": 1.0,
+      "f1": 0.5316
+    },
+    "deps": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "source": {
+      "tp": 24,
+      "fp": 6,
+      "fn": 144,
+      "precision": 0.8,
+      "recall": 0.1429,
+      "f1": 0.2424
+    }
+  },
+  "per_risk_class": {
+    "BROKEN_CLASSICAL": {
+      "tp": 2,
+      "fp": 2,
+      "fn": 15,
+      "precision": 0.5,
+      "recall": 0.1176,
+      "f1": 0.1905
+    },
+    "QUANTUM_VULNERABLE": {
+      "tp": 19,
+      "fp": 28,
+      "fn": 14,
+      "precision": 0.4043,
+      "recall": 0.5758,
+      "f1": 0.475
+    },
+    "QUANTUM_WEAKENED": {
+      "tp": 13,
+      "fp": 5,
+      "fn": 66,
+      "precision": 0.7222,
+      "recall": 0.1646,
+      "f1": 0.268
+    },
+    "PQC_SAFE": {
+      "tp": 6,
+      "fp": 8,
+      "fn": 43,
+      "precision": 0.4286,
+      "recall": 0.1224,
+      "f1": 0.1905
+    },
+    "HYBRID": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "UNKNOWN": {
+      "tp": 4,
+      "fp": 1,
+      "fn": 7,
+      "precision": 0.8,
+      "recall": 0.3636,
+      "f1": 0.5
+    }
+  },
+  "per_kind": {
+    "usage": {
+      "tp": 47,
+      "fp": 43,
+      "fn": 144,
+      "precision": 0.5222,
+      "recall": 0.2461,
+      "f1": 0.3345
+    }
+  },
+  "per_tag": {
+    "constant": {
+      "tp": 0,
+      "fn": 53,
+      "recall": 0.0,
+      "precision": null,
+      "f1": null
+    },
+    "cross-function": {
+      "tp": 0,
+      "fn": 39,
+      "recall": 0.0,
+      "precision": null,
+      "f1": null
+    },
+    "cross-statement": {
+      "tp": 2,
+      "fn": 16,
+      "recall": 0.1111,
+      "precision": null,
+      "f1": null
+    },
+    "dynamic": {
+      "tp": 2,
+      "fn": 55,
+      "recall": 0.0351,
+      "precision": null,
+      "f1": null
+    },
+    "implicit-default": {
+      "tp": 0,
+      "fn": 4,
+      "recall": 0.0,
+      "precision": null,
+      "f1": null
+    },
+    "no-rule": {
+      "tp": 0,
+      "fn": 7,
+      "recall": 0.0,
+      "precision": null,
+      "f1": null
+    }
+  },
+  "per_resolution": {
+    "static": {
+      "tp": 45,
+      "fn": 89,
+      "recall": 0.3358,
+      "precision": null,
+      "f1": null
+    },
+    "dynamic": {
+      "tp": 2,
+      "fn": 55,
+      "recall": 0.0351,
+      "precision": null,
+      "f1": null
+    }
+  },
+  "key_size_accuracy": {
+    "correct": 12,
+    "total": 14,
+    "accuracy": 0.8571
+  },
+  "clean_file_false_positives": 0,
+  "items": {
+    "c-sqlcipher": {
+      "labels": 43,
+      "findings": 6,
+      "overall": {
+        "tp": 3,
+        "fp": 3,
+        "fn": 40,
+        "precision": 0.5,
+        "recall": 0.0698,
+        "f1": 0.1224
+      },
+      "per_detector": {
+        "source": {
+          "tp": 3,
+          "fp": 3,
+          "fn": 40,
+          "precision": 0.5,
+          "recall": 0.0698,
+          "f1": 0.1224
+        }
+      }
+    },
+    "conf-certbot": {
+      "labels": 21,
+      "findings": 58,
+      "overall": {
+        "tp": 21,
+        "fp": 37,
+        "fn": 0,
+        "precision": 0.3621,
+        "recall": 1.0,
+        "f1": 0.5316
+      },
+      "per_detector": {
+        "config": {
+          "tp": 21,
+          "fp": 37,
+          "fn": 0,
+          "precision": 0.3621,
+          "recall": 1.0,
+          "f1": 0.5316
+        }
+      }
+    },
+    "go-lego": {
+      "labels": 31,
+      "findings": 13,
+      "overall": {
+        "tp": 11,
+        "fp": 2,
+        "fn": 20,
+        "precision": 0.8462,
+        "recall": 0.3548,
+        "f1": 0.5
+      },
+      "per_detector": {
+        "source": {
+          "tp": 11,
+          "fp": 2,
+          "fn": 20,
+          "precision": 0.8462,
+          "recall": 0.3548,
+          "f1": 0.5
+        }
+      }
+    },
+    "go-otp": {
+      "labels": 8,
+      "findings": 5,
+      "overall": {
+        "tp": 4,
+        "fp": 1,
+        "fn": 4,
+        "precision": 0.8,
+        "recall": 0.5,
+        "f1": 0.6154
+      },
+      "per_detector": {
+        "source": {
+          "tp": 4,
+          "fp": 1,
+          "fn": 4,
+          "precision": 0.8,
+          "recall": 0.5,
+          "f1": 0.6154
+        }
+      }
+    },
+    "java-commons-codec": {
+      "labels": 58,
+      "findings": 0,
+      "overall": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 58,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null
+      },
+      "per_detector": {
+        "source": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 58,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null
+        }
+      }
+    },
+    "js-speakeasy": {
+      "labels": 1,
+      "findings": 0,
+      "overall": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null
+      },
+      "per_detector": {
+        "source": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null
+        }
+      }
+    },
+    "py-oauthlib": {
+      "labels": 29,
+      "findings": 8,
+      "overall": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 21,
+        "precision": 1.0,
+        "recall": 0.2759,
+        "f1": 0.4324
+      },
+      "per_detector": {
+        "deps": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "source": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 21,
+          "precision": 1.0,
+          "recall": 0.2222,
+          "f1": 0.3636
+        }
+      }
+    }
+  },
+  "scan_errors": 0,
+  "misses_total": 144,
+  "label_policy_drift_total": 0
+}

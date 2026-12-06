@@ -10,6 +10,39 @@ separately, by CalVer: a policy change can alter results without a JANUS version
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-05
+
+Phase 9 accuracy round ([ADR-0020](docs/adr/0020-release-gate-1.0.0.md),
+[ADR-0021](docs/adr/0021-holdout-v3-real-code.md),
+[ADR-0022](docs/adr/0022-phase9-analysis-and-candidates.md)). Policy `2026.12.5`. The 1.0.0
+gate was **not met**: on the new holdout v3, recall and precision stayed far below the gate
+(see the README's Metrics), so this release is 0.10.0 as ADR-0020 prescribes. The fixes
+raised the dev sets much more than holdout v3.
+
+### Added
+
+- **Holdout v3:** 7 new real open-source projects, scored once with v0.9.0 (sealed baseline)
+  and once with this code. It is now the headline set; holdout v1 and holdout v2 ("dev set 2")
+  are dev sets (ADR-0006 amendment 2).
+- **Complete API families:** Go crypto/rsa, crypto/ecdsa, crypto/ed25519, crypto/mldsa and
+  crypto/x509 PKCS #1 / SEC 1 encodings; Go `crypto.Hash` constants used as values; Node
+  `crypto.sign`/`verify`/`scrypt`; Python `hashlib.scrypt`/`file_digest`; the OpenSSL 3
+  name-string APIs (fetch, raw keys, decoders, DigestSign/VerifyInit_ex, OSSL_PARAM digests).
+- **OpenSSL cipher-string family keywords** (`EECDH+AES`) are expanded with a table generated
+  from the pinned OpenSSL 3.5.9.
+- **Same-file analysis:** constant propagation, defaults, Go struct tables read through a
+  field, and finite string concatenation in JavaScript. Results that may be one of several
+  algorithms are **candidate** findings, shown as possible in every output.
+- **Policy 2026.12.5:** ARIA, SEED, LEA, Kuznyechik and Magma.
+- **`jwk-to-pem`** is recognised as a crypto library.
+
+### Changed
+
+- **ScanResult `schema_version` 2:** crypto calls whose algorithm cannot be resolved are now
+  `unresolved` review items (reported in Markdown, HTML, SARIF as notes, and CBOM metadata)
+  instead of placeholder findings named `<api>(<dynamic>)`. Version 1 files still load.
+
+
 ## [0.9.0] - 2026-12-05
 
 First public release, deliberately **not** 1.0. Policy `2026.12.4`. Every planned phase is
@@ -87,5 +120,6 @@ See the README's [Limitations](README.md#limitations): JANUS is not FIPS-validat
 certified compliance tool. Holdout v2 recall shows the main detection gaps: algorithms chosen
 at run time, algorithms named in data, library defaults and wrappers.
 
-[Unreleased]: https://github.com/hamidmatiny/JANUS/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/hamidmatiny/JANUS/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/hamidmatiny/JANUS/releases/tag/v0.10.0
 [0.9.0]: https://github.com/hamidmatiny/JANUS/releases/tag/v0.9.0
