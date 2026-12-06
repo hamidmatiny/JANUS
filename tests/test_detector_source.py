@@ -30,7 +30,10 @@ def test_usage_fixture_matches_markers_exactly(path: Path) -> None:
 
 @pytest.mark.parametrize("path", DECOYS, ids=_ids)
 def test_decoys_produce_zero_findings(path: Path) -> None:
-    assert list(DET.detect(path, path.name)) == []
+    """Decoys produce no finding. Crypto calls with a run-time algorithm may appear only as
+    unresolved review items (ADR-0022), never as an algorithm named after project code."""
+    findings = [o for o in DET.detect(path, path.name) if not o.unresolved]
+    assert [(o.location.line, o.crypto.name) for o in findings] == []
 
 
 def test_every_language_has_usage_and_decoy_fixture() -> None:

@@ -12,7 +12,7 @@ from jsonschema import Draft4Validator
 
 from janus import __version__
 from janus.core.evidence import is_candidate
-from janus.core.models import Finding, QuantumRisk, ScanResult
+from janus.core.models import Finding, QuantumRisk, ScanResult, UnresolvedSite
 from janus.risk.config import default_risk_model
 
 SARIF_SCHEMA_FILE = "sarif-schema-2.1.0.json"
@@ -67,6 +67,12 @@ def _relative_uri(path: str) -> str | None:
 UNRESOLVED_RULE = "JANUS.unresolved-algorithm"
 
 
+def _unresolved_id(u: UnresolvedSite) -> str:
+    """Stable id for an unresolved site, so code scanning tracks it across runs."""
+    key = "\x1f".join((u.detector, u.path, str(u.line or ""), u.api))
+    return hashlib.sha256(key.encode()).hexdigest()[:16]
+
+
 def _rule_id(f: Finding) -> str:
     return f"JANUS.{f.classification.rule_id or 'unmatched'}"
 
@@ -91,8 +97,12 @@ def to_sarif(result: ScanResult) -> Json:
             rules[rid] = {
                 "id": rid,
                 "name": (c.rule_id or "unmatched").replace("-", "_"),
+                # one rule serves every unclassified finding: describe the class, not
+                # whichever finding came first (the specific name is in each message)
                 "shortDescription": {
                     "text": f"{c.canonical_name}: quantum risk {c.quantum_risk.value}"
+                    if c.rule_id
+                    else "Cryptography with no classification rule: quantum risk UNKNOWN"
                 },
                 "help": {"text": c.replacement or "Review this cryptography for PQC migration."},
                 "properties": {
@@ -155,6 +165,7 @@ def to_sarif(result: ScanResult) -> Json:
                     "could not resolve statically."
                 },
                 "locations": [loc],
+                "partialFingerprints": {"janusUnresolvedId/v1": _unresolved_id(u)},
                 "properties": {"detector": u.detector, "api": u.api},
             }
         )

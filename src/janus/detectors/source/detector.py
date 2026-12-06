@@ -616,7 +616,12 @@ class _FileAnalysis:
             if n is not None:
                 return Val("bytes", num=n)
             if t in _ALL_CALLS:
-                return Val("symbol", self.callee_text(node))
+                callee = self.callee_text(node)
+                if self._api_call(callee):
+                    return Val("symbol", callee)
+                # a project function's result (digest_for(alg)) is a run-time value, never
+                # an algorithm named after the function
+                return Val("ident", callee)
         alts = self._default_branches(node, depth)
         if alts is not None:
             return alts
@@ -945,6 +950,14 @@ class _FileAnalysis:
                 evidence=evidence(line),
                 confidence=0.6 if candidate_of else (0.5 if dynamic else 1.0),
             )
+
+    def _api_call(self, callee: str) -> bool:
+        """A call whose result can name an algorithm: an imported library object
+        (``ec.SECP256R1()``, ``hashes.SHA256()``) or, in C, a function a source rule
+        recognises (``EVP_sha256()``). Project functions are neither."""
+        if self.lang == "c":
+            return self.rules.match("c", callee) is not None
+        return bool(self.resolve(callee))
 
     def _local_symbol(self, v: Val) -> bool:
         """An attribute of a local object (``self.digest_method``, ``m.Hash.New``) or the

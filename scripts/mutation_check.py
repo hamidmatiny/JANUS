@@ -481,6 +481,30 @@ M = [
         "    if True:\n        return []",
         ["tests/test_benchmark_readme.py::test_v3_is_the_headline_with_the_baseline_beside_it"],
     ),
+    (
+        "M60 source: a project function's result named as the algorithm",
+        "src/janus/detectors/source/detector.py",
+        "                if self._api_call(callee):",
+        "                if True:",
+        [
+            "tests/test_detector_source.py::test_decoys_produce_zero_findings"
+            "[source/c/project_function_decoy.c]"
+        ],
+    ),
+    (
+        "M61 sarif: unmatched rule described by the first finding's name",
+        "src/janus/report/sarif.py",
+        "                    if c.rule_id\n",
+        "                    if True\n",
+        ["tests/test_reports_phase6.py::test_unmatched_rule_description_is_not_a_finding_name"],
+    ),
+    (
+        "M62 sarif: unresolved notes lose their fingerprint",
+        "src/janus/report/sarif.py",
+        '                "partialFingerprints": {"janusUnresolvedId/v1": _unresolved_id(u)},\n',
+        "",
+        ["tests/test_reports_phase6.py::test_sarif_validates_and_uses_relative_paths"],
+    ),
 ]
 
 

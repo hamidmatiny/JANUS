@@ -25,7 +25,8 @@ def test_markdown_sections_and_counts() -> None:
     assert list(summary) == [r.value for r in RISK_ORDER]
     assert "2030-12-31" in md
     assert "2031-12-31" in md
-    rows = re.findall(r"^\| `[^`]+:\d+` \|", md, flags=re.MULTILINE)
+    findings_md = md.split("## Needs review", 1)[0]  # the review list has its own rows
+    rows = re.findall(r"^\| `[^`]+:\d+` \|", findings_md, flags=re.MULTILINE)
     assert len(rows) == len(result.findings)
     assert render(result, "markdown") == md
 

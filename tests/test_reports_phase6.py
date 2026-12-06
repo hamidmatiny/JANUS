@@ -16,7 +16,13 @@ from janus.core.models import ScanResult
 from janus.engine import scan
 from janus.report import render
 from janus.report.html import render_html
-from janus.report.sarif import SARIF_SCHEMA_SHA256, schema_sha256, to_sarif, validation_errors
+from janus.report.sarif import (
+    SARIF_SCHEMA_SHA256,
+    UNRESOLVED_RULE,
+    schema_sha256,
+    to_sarif,
+    validation_errors,
+)
 from tests.conftest import FIXTURES
 
 ADR = Path(__file__).parent.parent / "docs" / "adr" / "0013-sarif-and-html-reports.md"
@@ -53,7 +59,8 @@ def test_sarif_validates_and_uses_relative_paths(sub: str) -> None:
         assert not uri.startswith("/")
         assert ".." not in uri.split("/")
         assert "\\" not in uri
-        assert r["partialFingerprints"]["janusFindingId/v1"]
+        key = "janusUnresolvedId/v1" if r["ruleId"] == UNRESOLVED_RULE else "janusFindingId/v1"
+        assert r["partialFingerprints"][key]  # every result is tracked across runs
     rule_ids = {r["id"] for r in doc["runs"][0]["tool"]["driver"]["rules"]}
     assert {r["ruleId"] for r in results} <= rule_ids
 
@@ -222,3 +229,22 @@ def test_html_always_shows_both_deadlines_and_all_four_sections() -> None:
     assert "No plan items for this deadline." in html
     assert re.search(r"<details>\s*<summary>[^<]*findings, \d+ plan items", html)  # drill-down
     assert html.count('<tr><td class="BROKEN_CLASSICAL">') == 1  # summary row per class
+
+
+def test_unmatched_rule_description_is_not_a_finding_name(tmp_path: Path) -> None:
+    """One SARIF rule serves every unclassified finding; its description must describe the
+    class, not borrow the name of whichever finding came first."""
+    (tmp_path / "requirements.txt").write_text("cryptography==44.0\n", encoding="utf-8")
+    (tmp_path / "a.py").write_text(
+        "import hashlib\nhashlib.new('nonexistent-hash')\n", encoding="utf-8"
+    )
+    doc = to_sarif(scan(tmp_path))
+    [rule] = [r for r in doc["runs"][0]["tool"]["driver"]["rules"] if r["id"] == "JANUS.unmatched"]
+    assert rule["shortDescription"]["text"] == (
+        "Cryptography with no classification rule: quantum risk UNKNOWN"
+    )
+    texts = [
+        r["message"]["text"] for r in doc["runs"][0]["results"] if r["ruleId"] == "JANUS.unmatched"
+    ]
+    assert any("nonexistent" in m for m in texts)
+    assert any("cryptography" in m.lower() for m in texts)
