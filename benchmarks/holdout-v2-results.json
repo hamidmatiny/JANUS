@@ -1,8 +1,8 @@
 {
   "set": "holdout-v2",
-  "generated_at": "2026-12-06T02:01:31+00:00",
-  "git_commit": "f99a0f2",
-  "janus_version": "0.9.0",
+  "generated_at": "2026-12-06T02:06:03+00:00",
+  "git_commit": "d4daab2",
+  "janus_version": "0.10.0",
   "schema_version": 1,
   "rules_version": "2026.12.5",
   "corpus": {
