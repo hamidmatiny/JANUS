@@ -189,3 +189,24 @@ dev set, and a new holdout must be committed before the next fix.
 - The dev-set numbers, now including dev2, drift optimistic as fixes target them, and the
   README labels them as dev sets.
 - The v3 headline is the only estimate of generalisation for 1.0.0.
+
+## Amendment 3 (2026-12-06): holdout v3 becomes a dev set
+
+**Context.** Holdout v3 (ADR-0021) was scored twice, as ADR-0020 required: the sealed v0.9.0
+baseline and the Phase 9 final. v0.10.0 reports both. The 1.0.0 gate was not met.
+
+**Decision.**
+
+- Holdout v3 becomes dev set **`dev3`**. From now on, its details may guide fixes, and its
+  results may list per-label misses.
+- **No accuracy round is open.** Any future round needs a new holdout v4 that follows ADR-0017
+  and ADR-0021:
+  - different projects;
+  - labels committed before any run;
+  - a reviewed seeded sample;
+  - a sealed baseline from the then-current release tag.
+- **Until v4 exists,** the README keeps the v3 numbers as the latest measured generalisation
+  estimate, labelled as such. They describe v0.10.0, not code changed afterwards.
+
+**Consequences.** Any detector change made after this amendment can only be judged on v4.
+v3's numbers describe v0.10.0.

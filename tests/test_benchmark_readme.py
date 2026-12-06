@@ -77,7 +77,7 @@ def test_v3_is_the_headline_with_the_baseline_beside_it() -> None:
     block = m.readme_block(
         _res(6, 110), _res(7, 125), _res(7, 209, per_resolution=split), v3, base, dev2_before
     )
-    h3 = block.index("Holdout v3 (headline)")
+    h3 = block.index("Holdout v3 (headline; scored for v0.10.0, now dev set 3")
     d2 = block.index("Dev set 2 (formerly holdout v2")
     v1 = block.index("Holdout v1 (now a dev set)")
     dev = block.index("Dev set: `benchmarks/corpus/`")

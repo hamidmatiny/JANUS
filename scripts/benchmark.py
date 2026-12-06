@@ -171,7 +171,8 @@ def _v3_section(
     o, c = res["overall"], res["corpus"]
     bo = base["overall"] if base else None
     rows = [
-        "#### Holdout v3 (headline): real open-source code, `benchmarks/holdout-v3/`",
+        "#### Holdout v3 (headline; scored for v0.10.0, now dev set 3 per ADR-0006 am. 3): "
+        "real open-source code, `benchmarks/holdout-v3/`",
         "",
         f"{c['items']} projects, {c['labels']} labels, {c['files']} files. "
         "Baseline = the same set scored with the v0.9.0 code (sealed, `holdout-v3-baseline.json`).",

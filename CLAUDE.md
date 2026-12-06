@@ -111,10 +111,10 @@ uv run janus scan ./tests/fixtures/source
   pinned commits and SHA-verified.
 - Dev sets (ADR-0006 amendment 2): dev1 = `benchmarks/corpus/`, holdout-v1 =
   `benchmarks/holdout/`, dev2 = `benchmarks/holdout-v2/`. Their misses may guide fixes.
-- Holdout v3 (`benchmarks/holdout-v3/`) is the ONLY headline set: labels committed before any
-  run; scored once with the v0.9.0 tag (sealed baseline) and once with the final Phase 9 code;
-  aggregates only; nothing from it ever guides a fix. No rule keys on benchmark file paths,
-  project names or private identifiers.
+- Holdout v3 (`benchmarks/holdout-v3/`) was scored for v0.10.0 (sealed v0.9.0 baseline +
+  Phase 9 final) and is now dev set 3 (ADR-0006 amendment 3). No accuracy round is open; a
+  future round needs a new holdout v4 (labels committed before any run, reviewed sample,
+  sealed baseline). No rule keys on benchmark file paths, project names or private identifiers.
 - 1.0.0 gate: ADR-0020. If any criterion fails, the release is 0.10.0.
 
 ## Release rules (ADR-0018)
